@@ -85,15 +85,3 @@ La aplicación permitirá a propietarios de pisos (tanto de alquileres normales 
 - La empresa asigna la incidencia a un operario, quien también recibe una notificación.
 - Cuando el operario responde o actualiza el estado, tanto la empresa como el propietario reciben una notificación.
 
----
-
-## 5. Fases del Desarrollo
-
-### Fase 1: Configuración del Proyecto
-
-#### Instalación de Flutter y Configuración Inicial
-
-1. Instala Flutter siguiendo la guía oficial en [flutter.dev](https://flutter.dev/docs/get-started/install).
-2. Verifica la instalación con:
-   ```bash
-   flutter doctor
