@@ -68,18 +68,30 @@ Este proyecto es una aplicación multiplataforma desarrollada con **Flutter** y 
 
 ## Estructura del Proyecto
 ```plaintext
-├── lib/	            # Código fuente principal de la app.
-│   ├── main.dart	    # Archivo principal de la aplicación.
-│   ├── components/    # Componentes reutilizables.
-│   ├── screens/       # Pantallas principales (login, incidencias, etc.).
-│   ├── services/      # Lógica para interactuar con Appwrite.
-│   ├── utils/         # Utilidades y helpers.
-├── assets/            # Recursos como imágenes y fuentes.
-└── README.md          # Este archivo.
+flutter_app/
+├── lib/                                # Código fuente principal de la app
+│   ├── core/                           # Configuración global, constantes y utilidades
+│   │   ├── constants/                  # Definiciones de rutas, colores, etc.
+│   │   ├── errors/                     # Manejo de errores y excepciones
+│   │   ├── network/                    # Configuración de Appwrite y manejo de red
+│   │   └── utils/                       # Helpers y funciones reutilizables
+│   │
+│   ├── features/                        # Funcionalidades principales
+│   │   ├── auth/                        # Autenticación y gestión de usuarios
+│   │   │   ├── data/                    # Manejo de datos y modelos
+│   │   │   ├── domain/                  # Entidades y casos de uso
+│   │   │   └── presentation/            # UI y lógica de presentación
+│   │   ├── incidences/                   # Gestión de incidencias
+│   │   ├── notifications/                # Notificaciones en tiempo real
+│   │
+│   ├── injection_container.dart         # Inyección de dependencias
+│   └── main.dart                        # Punto de entrada de la aplicación
+│
+├── assets/                              # Recursos como imágenes y fuentes
+├── test/                                # Pruebas unitarias y de integración
+├── pubspec.yaml                         # Configuración y dependencias del proyecto
+└── README.md                            # Documentación del proyecto
 ```
-
----
-
 ## Ejemplo de Integración con Appwrite
 ### Registrar una incidencia
 ```dart
