@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:go_router/go_router.dart';
+import 'package:realstatemanager/confg/router/app_router.dart';
 
 class HomeScreen extends StatelessWidget {
   static const String name = 'home_screen';
@@ -8,16 +9,35 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('FixFlats', style: Theme.of(context).textTheme.titleLarge),
-        actions: [
+    return CupertinoPageScaffold(
 
-          IconButton(onPressed: (){}, icon: Icon(Icons.account_circle_outlined)),
-          IconButton(onPressed: (){}, icon: Icon(Icons.settings))
-        ],
+      navigationBar: CupertinoNavigationBar(
+        middle: Align(
+          alignment: Alignment.centerLeft, 
+          child: Text('FixFlats')
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CupertinoButton(
+              padding: EdgeInsets.zero,
+              onPressed: () {},
+              child: Icon(CupertinoIcons.person),
+            ),
+            CupertinoButton(
+              padding: EdgeInsets.zero,
+              onPressed: () {context.push('/config');},
+              child: Icon(CupertinoIcons.settings),
+            ),
+          ],
+        ),
       ),
-      body: Placeholder(),
+
+      child: Center(
+        child: Column(
+        ),
+      ),
+
     );
   }
 }
