@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:realstatemanager/presentation/providers/theme_providers.dart';
+import 'package:realstatemanager/presentation/providers/providers.dart';
 
 class ConfigScreen extends StatelessWidget {
   static const String name = 'config_screen';

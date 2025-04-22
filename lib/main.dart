@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:realstatemanager/confg/router/app_router.dart';
 import 'package:realstatemanager/confg/theme/app_theme.dart';
-import 'package:realstatemanager/presentation/providers/theme_providers.dart';
+import 'package:realstatemanager/presentation/providers/providers.dart';
 
 void main(){
   runApp(const ProviderScope(child: MainApp()));
