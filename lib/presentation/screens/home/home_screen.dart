@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:go_router/go_router.dart';
 
 class HomeScreen extends StatelessWidget {
   static const String name = 'home_screen';
@@ -14,7 +14,7 @@ class HomeScreen extends StatelessWidget {
         actions: [
 
           IconButton(onPressed: (){}, icon: Icon(Icons.account_circle_outlined)),
-          IconButton(onPressed: (){}, icon: Icon(Icons.settings))
+          IconButton(onPressed: (){context.push('/config');}, icon: Icon(Icons.settings))
         ],
       ),
       body: Placeholder(),

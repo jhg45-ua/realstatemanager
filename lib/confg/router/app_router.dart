@@ -8,6 +8,11 @@ final appRouter = GoRouter(
       name: HomeScreen.name,
       path: '/',
       builder:(context, state) => HomeScreen(),
-    )
+    ),
+    GoRoute(
+      name: ConfigScreen.name,
+      path: '/config',
+      builder:(context, state) => ConfigScreen(),
+    ),
   ]
 );
