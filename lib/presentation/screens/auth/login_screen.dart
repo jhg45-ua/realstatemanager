@@ -17,6 +17,18 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
+  void showCustomSnackbar(BuildContext context) {
+    ScaffoldMessenger.of(context).clearSnackBars();
+
+    final snackbar = SnackBar(
+      content: Text('Completa todos los campos'),
+      action: SnackBarAction(label: 'Ok!', onPressed: (){}),
+      duration: const Duration(seconds: 2),
+    );
+
+    ScaffoldMessenger.of(context).showSnackBar(snackbar);
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDarkMode = ref.watch(themeNotifierProvider).isDarkMode;
@@ -42,8 +54,8 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
             children: [
 
               // Logo
-              const Image(image: AssetImage('assets/images/logo-color-fixflats.png'), width: double.infinity,),
-              const Image(image: AssetImage('assets/images/PANTALLA-APP.png'), height: 300, width: 300,),
+              const Image(image: AssetImage('assets/images/logo-color-fixflats-light.png'), width: double.infinity,),
+              // const Image(image: AssetImage('assets/images/PANTALLA-APP.png'), height: 300, width: 300,),
 
               // Debug Space
               // Container(
@@ -79,25 +91,31 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
               const SizedBox(height: 30),
 
               // Login button
-              ElevatedButton(
-                onPressed: () {
-                  final email = _emailController.text;
-                  final password = _passwordController.text;
-
-                  if (email.isNotEmpty && password.isNotEmpty) {
-                    if (kDebugMode) {
-                      print('Login con $email, $password');
-                    }
-                    // Ir a la HomeScreen
-                    context.go('/home');
-                    // Navegar a otra pantalla aquí si quieres
-                  } else {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Completa todos los campos')),
-                    );
-                  }
-                },
-                child: const Text('Iniciar Sesión'),
+              Row(
+                children: [
+                  ElevatedButton(
+                    onPressed: () {
+                      final email = _emailController.text;
+                      final password = _passwordController.text;
+                  
+                      if (email.isNotEmpty && password.isNotEmpty) {
+                        if (kDebugMode) {
+                          print('Login con $email, $password');
+                        }
+                        // Ir a la HomeScreen
+                        context.go('/home');
+                      } else {
+                        showCustomSnackbar(context);
+                      }
+                    },
+                    child: const Text('Iniciar Sesión'),
+                  ),
+                  const SizedBox(width: 75,),
+                  ElevatedButton(
+                    onPressed: () => context.push('/signup'), 
+                    child: Text('Registrarse')
+                  ),
+                ],
               ),
             ],
           ),

@@ -2,7 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:realstatemanager/presentation/screens/screens.dart';
 
 final appRouter = GoRouter(
-  initialLocation: '/signup',
+  initialLocation: '/login',
 
   routes: [
     GoRoute(
