@@ -11,7 +11,7 @@ class CustomNavigationBar extends StatelessWidget {
     return NavigationBar(destinations: [
       Column(children: [
         IconButton(
-          onPressed: () {context.go('/');},
+          onPressed: () {context.go('/home');},
           icon: Icon(Icons.home_filled)
         ),
         Text('Home')
