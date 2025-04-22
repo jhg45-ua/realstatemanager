@@ -2,8 +2,13 @@ import 'package:go_router/go_router.dart';
 import 'package:realstatemanager/presentation/screens/screens.dart';
 
 final appRouter = GoRouter(
-  initialLocation: '/',
+  initialLocation: '/login',
   routes: [
+    GoRoute(
+      name: LoginScreen.name,
+      path: '/login',
+      builder:(context, state) => LoginScreen(),
+    ),
     GoRoute(
       name: HomeScreen.name,
       path: '/',

@@ -11,14 +11,14 @@ class CustomNavigationBar extends StatelessWidget {
     return NavigationBar(destinations: [
       Column(children: [
         IconButton(
-          onPressed: () {},
+          onPressed: () {context.go('/');},
           icon: Icon(Icons.home_filled)
         ),
         Text('Home')
       ]),
       Column(children: [
         IconButton(
-          onPressed: () {context.push('/profile');},
+          onPressed: () {context.go('/profile');},
           icon: Icon(Icons.account_circle_outlined)
         ),
         Text('Profile')
