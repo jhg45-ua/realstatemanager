@@ -10,7 +10,33 @@ class ConfigScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text('Configuration'),
       ),
-      body: Placeholder(),
+      body: _ConfigScreenView()
+    );
+  }
+}
+
+class _ConfigScreenView extends StatefulWidget {
+  const _ConfigScreenView();
+
+  @override
+  State<_ConfigScreenView> createState() => _ConfigScreenViewState();
+}
+
+class _ConfigScreenViewState extends State<_ConfigScreenView> {
+  bool isDarkMode = false;
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      children: [
+        SwitchListTile(
+          title: Text('Light/Dark mode'),
+          subtitle: Text('Change between Light or Dark mode'),
+          value: isDarkMode, 
+          onChanged: (value) => setState(() {
+            isDarkMode = !isDarkMode;
+          })
+        )
+      ],
     );
   }
 }

@@ -12,7 +12,6 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text('FixFlats', style: Theme.of(context).textTheme.titleLarge),
         actions: [
-
           IconButton(onPressed: (){}, icon: Icon(Icons.account_circle_outlined)),
           IconButton(onPressed: (){context.push('/config');}, icon: Icon(Icons.settings))
         ],
