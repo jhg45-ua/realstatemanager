@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 
 class HomeScreen extends StatelessWidget {
   static const String name = 'home_screen';
@@ -7,11 +8,14 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
     return Scaffold(
       appBar: AppBar(
-        title: const Text('FixFlats', style: TextStyle(color: Colors.lightBlue),),
+        title: Text('FixFlats', style: Theme.of(context).textTheme.titleLarge),
+        actions: [
+
+          IconButton(onPressed: (){}, icon: Icon(Icons.account_circle_outlined)),
+          IconButton(onPressed: (){}, icon: Icon(Icons.settings))
+        ],
       ),
       body: Placeholder(),
     );
