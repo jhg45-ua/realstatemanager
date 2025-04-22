@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:realstatemanager/presentation/widgets/widgets.dart';
 
 class HomeScreen extends StatelessWidget {
+  static const String userTest = 'user123';
   static const String name = 'home_screen';
 
   const HomeScreen({super.key});
@@ -9,14 +11,16 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('FixFlats', style: Theme.of(context).textTheme.titleLarge),
-        actions: [
-          IconButton(onPressed: (){}, icon: Icon(Icons.account_circle_outlined)),
-          IconButton(onPressed: (){context.push('/config');}, icon: Icon(Icons.settings))
-        ],
-      ),
+      appBar: CustomAppbar(title: 'Bienvenido: $userTest'),
       body: Placeholder(),
+
+      floatingActionButton: FloatingActionButton(
+        child: Icon(Icons.add),
+        onPressed: (){}
+      ),
+
+      bottomNavigationBar: CustomNavigationBar(),
+
     );
   }
 }

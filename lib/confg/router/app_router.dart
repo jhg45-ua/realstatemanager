@@ -14,5 +14,10 @@ final appRouter = GoRouter(
       path: '/config',
       builder:(context, state) => ConfigScreen(),
     ),
+    GoRoute(
+      name: ProfileScreen.name,
+      path: '/profile',
+      builder:(context, state) => ProfileScreen(),
+    ),
   ]
 );
