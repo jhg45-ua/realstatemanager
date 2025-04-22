@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:realstatemanager/presentation/providers/theme_providers.dart';
 
 class ConfigScreen extends StatelessWidget {
   static const String name = 'config_screen';
@@ -15,26 +17,22 @@ class ConfigScreen extends StatelessWidget {
   }
 }
 
-class _ConfigScreenView extends StatefulWidget {
+class _ConfigScreenView extends ConsumerWidget {
   const _ConfigScreenView();
 
   @override
-  State<_ConfigScreenView> createState() => _ConfigScreenViewState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isDarkMode = ref.watch(themeNotifierProvider).isDarkMode;
 
-class _ConfigScreenViewState extends State<_ConfigScreenView> {
-  bool isDarkMode = false;
-  @override
-  Widget build(BuildContext context) {
     return ListView(
       children: [
         SwitchListTile(
           title: Text('Light/Dark mode'),
           subtitle: Text('Change between Light or Dark mode'),
           value: isDarkMode, 
-          onChanged: (value) => setState(() {
-            isDarkMode = !isDarkMode;
-          })
+          onChanged: (value) {
+            ref.read(themeNotifierProvider.notifier).toggleDarkmode();
+          }
         )
       ],
     );
