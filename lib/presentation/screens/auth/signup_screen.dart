@@ -52,7 +52,8 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
             children: [
 
               // Logo
-              const Image(image: AssetImage('assets/images/PANTALLA-APP.png'), height: 300, width: 300,),
+              const Image(image: AssetImage('assets/images/logo-color-fixflats.png'), width: double.infinity,),
+              // const Image(image: AssetImage('assets/images/PANTALLA-APP.png'), height: 300, width: 300,),
 
               // Debug Space
               // Container(

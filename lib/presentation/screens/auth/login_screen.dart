@@ -42,6 +42,7 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
             children: [
 
               // Logo
+              const Image(image: AssetImage('assets/images/logo-color-fixflats.png'), width: double.infinity,),
               const Image(image: AssetImage('assets/images/PANTALLA-APP.png'), height: 300, width: 300,),
 
               // Debug Space
