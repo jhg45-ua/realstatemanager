@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:realstatemanager/presentation/widgets/widgets.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -10,7 +11,12 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppbar(title: 'Bienvenido: $userTest'),
+      appBar: CustomAppbar(
+        title: 'Bienvenido: $userTest',
+        actions: [
+          IconButton(onPressed: (){context.go('/login');}, icon: Icon(Icons.logout), tooltip: 'Cerrar Sesión',),
+        ],
+      ),
       body: Placeholder(),
 
       floatingActionButton: FloatingActionButton(

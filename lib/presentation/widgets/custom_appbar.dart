@@ -4,10 +4,12 @@ import 'package:go_router/go_router.dart';
 class CustomAppbar extends StatelessWidget implements PreferredSizeWidget {
 
   final String title;
+  final List<Widget>? actions;
 
   const CustomAppbar({
     super.key, 
     required this.title, 
+    this.actions
   });
 
   @override
@@ -15,8 +17,12 @@ class CustomAppbar extends StatelessWidget implements PreferredSizeWidget {
     return AppBar(
       title: Text(title, style: Theme.of(context).textTheme.titleLarge),
       actions: [
-          IconButton(onPressed: (){}, icon: Icon(Icons.notifications_active_outlined)),
-          IconButton(onPressed: (){context.push('/config');}, icon: Icon(Icons.settings))
+          // Acciones predeterminadas
+          IconButton(onPressed: (){}, icon: Icon(Icons.notifications_active_outlined), tooltip: 'Notificaciones',),
+          IconButton(onPressed: (){context.push('/config');}, icon: Icon(Icons.settings), tooltip: 'Configuración',),
+
+          // Si hay acciones extra se agregan
+          if (actions != null) ...actions!,
       ],
     );
   }
