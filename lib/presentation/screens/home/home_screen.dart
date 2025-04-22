@@ -1,6 +1,5 @@
 import 'package:flutter/cupertino.dart';
 import 'package:go_router/go_router.dart';
-import 'package:realstatemanager/confg/router/app_router.dart';
 
 class HomeScreen extends StatelessWidget {
   static const String name = 'home_screen';
