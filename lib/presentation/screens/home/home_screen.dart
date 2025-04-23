@@ -29,13 +29,16 @@ class HomeScreen extends StatelessWidget {
           ),
         ],
       ),
+
       body: userIncidents.isEmpty
           ? Center(child: Text('No tienes incidencias registradas'))
           : _IncidentView(userIncidents: userIncidents),
+      
       floatingActionButton: FloatingActionButton(
         child: Icon(Icons.add),
         onPressed: () {},
       ),
+
       bottomNavigationBar: CustomNavigationBar(),
     );
   }
@@ -66,13 +69,13 @@ class _IncidentView extends StatelessWidget {
             ), // O puedes usar null si prefieres
           );
     
-    
           final estadoColor = {
             'pendiente': Colors.orange,
             'trabajando': Colors.blue,
             'resuelto': Colors.green,
           }[incident.estado] ?? Colors.grey;
-    
+          
+          // Widget view
           return Card(
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             elevation: 3,
