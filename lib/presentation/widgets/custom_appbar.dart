@@ -15,7 +15,7 @@ class CustomAppbar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      title: Text(title, style: Theme.of(context).textTheme.titleLarge),
+      title: Text(title, style: Theme.of(context).textTheme.titleMedium),
       actions: [
           // Acciones predeterminadas
           IconButton(onPressed: (){}, icon: Icon(Icons.notifications_active_outlined), tooltip: 'Notificaciones',),

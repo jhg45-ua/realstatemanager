@@ -30,8 +30,8 @@ class _ConfigScreenView extends ConsumerWidget {
     return ListView(
       children: [
         SwitchListTile(
-          title: Text('Light/Dark mode'),
-          subtitle: Text('Change between Light or Dark mode'),
+          title: Text('Modo Claro/Oscuro'),
+          subtitle: Text('Cambia entre el modo claro o oscuro'),
           value: isDarkMode, 
           onChanged: (value) {
             ref.read(themeNotifierProvider.notifier).toggleDarkmode();

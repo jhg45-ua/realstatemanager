@@ -123,7 +123,7 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
 
                   if (email.isNotEmpty && password.isNotEmpty && userType != null) {
                     if (kDebugMode) {
-                      print('Signup con $email, $password, tipo: $userType');
+                      print('Signup con email: $email, contraseña: $password, tipo: $userType');
                     }
                     // Ir a la HomeScreen
                     context.go('/home');

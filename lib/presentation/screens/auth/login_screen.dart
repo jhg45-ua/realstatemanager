@@ -100,7 +100,7 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
                   
                       if (email.isNotEmpty && password.isNotEmpty) {
                         if (kDebugMode) {
-                          print('Login con $email, $password');
+                          print('Login con email: $email, contraseña: $password');
                         }
                         // Ir a la HomeScreen
                         context.go('/home');
@@ -110,7 +110,7 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
                     },
                     child: const Text('Iniciar Sesión'),
                   ),
-                  const SizedBox(width: 75,),
+                  const SizedBox(width: 70,),
                   ElevatedButton(
                     onPressed: () => context.push('/signup'), 
                     child: Text('Registrarse')
