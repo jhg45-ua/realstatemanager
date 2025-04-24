@@ -92,6 +92,7 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
 
               // Login button
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   ElevatedButton(
                     onPressed: () {
