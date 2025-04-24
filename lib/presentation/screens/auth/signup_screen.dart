@@ -1,7 +1,12 @@
+import 'package:appwrite/appwrite.dart';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'package:go_router/go_router.dart';
+
 import 'package:realstatemanager/presentation/providers/providers.dart';
 
 class SignupScreen extends ConsumerStatefulWidget {
@@ -25,6 +30,18 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
     setState(() {
       _selectedUserType = (_selectedUserType == value) ? null : value;
     });
+  }
+
+  void showCustomSnackbar(BuildContext context) {
+    ScaffoldMessenger.of(context).clearSnackBars();
+
+    final snackbar = SnackBar(
+      content: Text('Completa todos los campos'),
+      action: SnackBarAction(label: 'Ok!', onPressed: (){}),
+      duration: const Duration(seconds: 2),
+    );
+
+    ScaffoldMessenger.of(context).showSnackBar(snackbar);
   }
 
   @override
@@ -116,25 +133,41 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
 
               // Login button
               ElevatedButton(
-                onPressed: () {
-                  final email = _emailController.text;
-                  final password = _passwordController.text;
+                onPressed: () async {
+                  final inputEmail = _emailController.text.trim();
+                  final inputPasswd = _passwordController.text.trim();
                   final userType = _selectedUserType;
 
-                  if (email.isNotEmpty && password.isNotEmpty && userType != null) {
-                    if (kDebugMode) {
-                      print('Signup con email: $email, contraseña: $password, tipo: $userType');
-                    }
-                    // Ir a la HomeScreen
-                    context.go('/home');
-                    // Navegar a otra pantalla aquí si quieres
-                  } else {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Completa todos los campos')),
-                    );
-                  }
+                  if (inputEmail.isNotEmpty && inputPasswd.isNotEmpty && userType != null) {
+                    try {
+                      final account = ref.read(accountProvider);
 
-                  
+                      // Crear usuario en Appwrite
+                      final result = await account.create(
+                        userId: ID.unique(), 
+                        email: inputEmail, 
+                        password: inputPasswd,
+                        name: userType == UserType.propietario ? 'Propietario' : 'Empresa',
+                      );
+
+                      if (kDebugMode) {
+                        print('Signup con email: $inputEmail, contraseña: $inputPasswd, tipo: $userType');
+                        print('Usuario creado: ${result.toMap()}');
+                      }
+
+                      if (!mounted) return;
+                      // Ir a la HomeScreen
+                      context.go('/home');
+
+                    } on AppwriteException catch (err) {
+                      if (!mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Error: ${err.message}')) // Cambiar por custom snackbar
+                      );
+                    }
+                  } else {
+                    showCustomSnackbar(context);
+                  }
                 },
                 child: const Text('Registrarse'),
               ),
