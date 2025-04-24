@@ -38,7 +38,8 @@ dependencies:
   flutter_riverpod: ^2.6.1
   flutter_dotenv: ^5.2.1
   appwrite: ^15.0.1
-  # flutter_web_auth_2: ^3.1.2
+dependency_overrides:
+  flutter_web_auth_2: 4.1.0 # <<< this should work.
 
 dev_dependencies:
   flutter_test:
