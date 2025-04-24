@@ -21,8 +21,6 @@ final appRouter = GoRouter(
       path: '/home',
       builder:(context, state) => HomeScreen(),
     ),
-<<<<<<< HEAD
-=======
     GoRoute(
       name: ConfigScreen.name,
       path: '/config',
@@ -33,6 +31,5 @@ final appRouter = GoRouter(
       path: '/profile',
       builder:(context, state) => ProfileScreen(),
     ),
->>>>>>> master
   ]
 );

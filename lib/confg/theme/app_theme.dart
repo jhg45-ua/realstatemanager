@@ -15,8 +15,6 @@ const colorList = <Color>[
   Colors.pink,
   Colors.pinkAccent
 ];
-<<<<<<< HEAD
-=======
 
 /// Mapa de colores a nombres legibles
 Map colorNamesMap = {
@@ -32,7 +30,6 @@ Map colorNamesMap = {
   Colors.pink: 'Rosa',
   Colors.pinkAccent: 'Rosa Intenso',
 };
->>>>>>> master
 
 class AppTheme {
   final int selectedColor;
@@ -40,22 +37,6 @@ class AppTheme {
 
   AppTheme({
     this.selectedColor = 0,
-<<<<<<< HEAD
-  })  : assert(selectedColor >= 0, 'Selected color must be greater than or equal to 0'),
-        assert(selectedColor < colorList.length, 'Selected color must be less than ${colorList.length}');
-
-  CupertinoThemeData getTheme() => CupertinoThemeData(
-        primaryColor: colorList[selectedColor],
-        scaffoldBackgroundColor: CupertinoColors.systemGroupedBackground,
-        barBackgroundColor: CupertinoColors.systemGrey6,
-        textTheme: const CupertinoTextThemeData(
-          navTitleTextStyle: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
-            color: CupertinoColors.label,
-          ),
-        ),
-=======
     this.isDarkMode = false,
   })  : assert(selectedColor >= 0, 'Selected color must be greater than 0'),
         assert(selectedColor < colorList.length,
@@ -75,6 +56,5 @@ class AppTheme {
       AppTheme(
         selectedColor: selectedColor ?? this.selectedColor,
         isDarkMode: isDarkMode ?? this.isDarkMode,
->>>>>>> master
       );
 }

@@ -1,12 +1,7 @@
-<<<<<<< HEAD
-import 'package:flutter/cupertino.dart';
-import 'package:go_router/go_router.dart';
-=======
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:realstatemanager/confg/example_data/mock_db.dart';
 import 'package:realstatemanager/presentation/widgets/widgets.dart';
->>>>>>> master
 
 class HomeScreen extends StatelessWidget {
   static String userTest = mockUsers[2].nombre; // Cambia según quién se loguea
@@ -16,40 +11,6 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-<<<<<<< HEAD
-    return CupertinoPageScaffold(
-
-      navigationBar: CupertinoNavigationBar(
-        middle: Align(
-          alignment: Alignment.centerLeft, 
-          child: Text('FixFlats')
-        ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CupertinoButton(
-              padding: EdgeInsets.zero,
-              onPressed: () {},
-              child: Icon(CupertinoIcons.person),
-            ),
-            CupertinoButton(
-              padding: EdgeInsets.zero,
-              onPressed: () {context.push('/config');},
-              child: Icon(CupertinoIcons.settings),
-            ),
-          ],
-        ),
-      ),
-
-      child: Center(
-        child: Column(
-        ),
-      ),
-
-    );
-  }
-}
-=======
     // Encuentra el usuario actual basado en userTest (nombre)
     final currentUser = mockUsers.firstWhere((u) => u.nombre == userTest, orElse: () => mockUsers[0]);
     // Filtra las incidencias por el reportadoPorId del usuario
@@ -137,4 +98,3 @@ class _IncidentView extends StatelessWidget {
       );
   }
 }
->>>>>>> master
