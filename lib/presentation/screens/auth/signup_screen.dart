@@ -130,30 +130,25 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
 
                   if (inputEmail.isNotEmpty && inputPasswd.isNotEmpty && userType != null) {
                     try {
-                      final account = ref.read(accountProvider);
+                      final signupUser = ref.read(signupUserProvider);
 
-                      // Crear usuario en Appwrite
-                      final result = await account.create(
-                        userId: ID.unique(), 
+                      await signupUser(
                         email: inputEmail, 
-                        password: inputPasswd,
-                        name: userType == UserType.propietario ? 'Propietario' : 'Empresa',
+                        password: inputPasswd, 
+                        userType: userType == UserType.propietario ? 'Propietario' : 'Empresa',
                       );
 
                       if (kDebugMode) {
                         print('Signup con email: $inputEmail, contraseña: $inputPasswd, tipo: $userType');
-                        print('Usuario creado: ${result.toMap()}');
                       }
 
                       if (!mounted) return;
                       // Ir a la HomeScreen
                       context.go('/home');
 
-                    } on AppwriteException catch (err) {
+                    } catch (err) {
                       if (!mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Error: ${err.message}')) // Cambiar por custom snackbar
-                      );
+                      showCustomSnackbar(context, 'Error $err');
                     }
                   } else {
                     showCustomSnackbar(context, 'Completa todos los campos');

@@ -1,0 +1,15 @@
+import 'package:realstatemanager/domain/repositories/auth_repository.dart';
+
+class SignupUser {
+  final AuthRepository repository;
+
+  SignupUser(this.repository);
+
+  Future<void> call({
+    required String email,
+    required String password,
+    required String userType
+  }) {
+    return repository.signup(email: email, password: password, userType: userType);
+  }
+}
