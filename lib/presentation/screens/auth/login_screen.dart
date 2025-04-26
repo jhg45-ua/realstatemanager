@@ -1,8 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'package:go_router/go_router.dart';
+
 import 'package:realstatemanager/presentation/providers/providers.dart';
+import 'package:realstatemanager/presentation/widgets/widgets.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   static const String name = 'login_screen';
@@ -16,18 +20,6 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
 
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-
-  void showCustomSnackbar(BuildContext context) {
-    ScaffoldMessenger.of(context).clearSnackBars();
-
-    final snackbar = SnackBar(
-      content: Text('Completa todos los campos'),
-      action: SnackBarAction(label: 'Ok!', onPressed: (){}),
-      duration: const Duration(seconds: 2),
-    );
-
-    ScaffoldMessenger.of(context).showSnackBar(snackbar);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -106,7 +98,7 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
                         // Ir a la HomeScreen
                         context.go('/home');
                       } else {
-                        showCustomSnackbar(context);
+                        showCustomSnackbar(context, 'Completa todos los campos');
                       }
                     },
                     child: const Text('Iniciar Sesión'),

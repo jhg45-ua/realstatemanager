@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:realstatemanager/presentation/providers/providers.dart';
+import 'package:realstatemanager/presentation/widgets/widgets.dart';
 
 class SignupScreen extends ConsumerStatefulWidget {
   static const String name = 'signup_screen';
@@ -32,17 +33,6 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
     });
   }
 
-  void showCustomSnackbar(BuildContext context) {
-    ScaffoldMessenger.of(context).clearSnackBars();
-
-    final snackbar = SnackBar(
-      content: Text('Completa todos los campos'),
-      action: SnackBarAction(label: 'Ok!', onPressed: (){}),
-      duration: const Duration(seconds: 2),
-    );
-
-    ScaffoldMessenger.of(context).showSnackBar(snackbar);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -166,7 +156,7 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
                       );
                     }
                   } else {
-                    showCustomSnackbar(context);
+                    showCustomSnackbar(context, 'Completa todos los campos');
                   }
                 },
                 child: const Text('Registrarse'),
