@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:realstatemanager/domain/usecases/signup_user.dart';
 import 'package:realstatemanager/data/repositories/auth_repository_impl.dart';
 import 'package:realstatemanager/confg/appwrite_provider.dart';
 
@@ -9,7 +8,20 @@ final authRepositoryProvider = Provider<AuthRepositoryImpl>((ref) {
   return AuthRepositoryImpl(account);
 });
 
-final signupUserProvider = Provider<SignupUser>((ref) {
-  final repository = ref.watch(authRepositoryProvider);
-  return SignupUser(repository);
+final signupUserProvider = FutureProvider.family<String, SignupParams>((ref, params) async {
+  final authRepository = ref.watch(authRepositoryProvider);
+  final result = await authRepository.signup(
+    email: params.email, 
+    password: params.password, 
+    userType: params.userType
+  );
+  return result;
 });
+
+class SignupParams {
+  final String email;
+  final String password;
+  final String userType;
+
+  SignupParams({required this.email, required this.password, required this.userType});
+}

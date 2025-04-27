@@ -8,12 +8,25 @@ class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl(this.account);
 
   @override
-  Future<void> signup({required String email, required String password, required String userType}) async {
-    await account.create(
-      userId: ID.unique(), 
+  Future<String> signup({required String email, required String password, required String userType}) async {
+    try {
+      final result = await account.create(
+        userId: ID.unique(), 
+        email: email, 
+        password: password, 
+        name: userType
+      );
+      return 'Usuario creado con éxito ${result.email}';
+    } on AppwriteException catch (e) {
+      throw Exception('Error al crear la cuenta: ${e.message}');
+    }
+  }
+
+  @override
+  Future<void> login({required String email, required String password}) async {
+    await account.createEmailPasswordSession(
       email: email, 
-      password: password, 
-      name: userType
+      password: password
     );
   }
 }

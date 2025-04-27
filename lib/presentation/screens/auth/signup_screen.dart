@@ -1,5 +1,3 @@
-import 'package:appwrite/appwrite.dart';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flutter/foundation.dart';
@@ -104,16 +102,19 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
+
                       ChoiceChip(
                         label: const Text('Propietario'),
                         selected: _selectedUserType == UserType.propietario,
                         onSelected: (_) => _onUserTypeChanged(UserType.propietario),
                       ),
+
                       ChoiceChip(
                         label: const Text('Empresa'),
                         selected: _selectedUserType == UserType.empresa,
                         onSelected: (_) => _onUserTypeChanged(UserType.empresa),
                       ),
+                      
                     ],
                   ),
                 ],
@@ -121,7 +122,7 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
 
               const SizedBox(height: 20),
 
-              // Login button
+              // Boton de Registro
               ElevatedButton(
                 onPressed: () async {
                   final inputEmail = _emailController.text.trim();
@@ -129,26 +130,26 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
                   final userType = _selectedUserType;
 
                   if (inputEmail.isNotEmpty && inputPasswd.isNotEmpty && userType != null) {
-                    try {
-                      final signupUser = ref.read(signupUserProvider);
+                    final params = SignupParams(
+                      email: inputEmail, 
+                      password: inputPasswd, 
+                      userType: userType == UserType.propietario ? 'Propietario' : 'Empresa'
+                    );
 
-                      await signupUser(
-                        email: inputEmail, 
-                        password: inputPasswd, 
-                        userType: userType == UserType.propietario ? 'Propietario' : 'Empresa',
-                      );
-
-                      if (kDebugMode) {
+                    if (kDebugMode) {
                         print('Signup con email: $inputEmail, contraseña: $inputPasswd, tipo: $userType');
-                      }
+                    }
+
+                    try {
+                      final message = await ref.read(signupUserProvider(params).future);
 
                       if (!mounted) return;
-                      // Ir a la HomeScreen
+                      showCustomSnackbar(context, message);
+
                       context.go('/home');
-
-                    } catch (err) {
+                    } catch (error) {
                       if (!mounted) return;
-                      showCustomSnackbar(context, 'Error $err');
+                      showCustomSnackbar(context, error.toString());
                     }
                   } else {
                     showCustomSnackbar(context, 'Completa todos los campos');
@@ -156,6 +157,7 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
                 },
                 child: const Text('Registrarse'),
               ),
+
             ],
           ),
         ),
