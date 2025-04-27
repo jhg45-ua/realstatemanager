@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:realstatemanager/data/repositories/auth_repository_impl.dart';
 import 'package:realstatemanager/confg/appwrite_provider.dart';
+import 'package:realstatemanager/domain/usecases/usecases.dart';
 
 final authRepositoryProvider = Provider<AuthRepositoryImpl>((ref) {
   final account = ref.watch(accountProvider);
@@ -10,7 +11,9 @@ final authRepositoryProvider = Provider<AuthRepositoryImpl>((ref) {
 
 final signupUserProvider = FutureProvider.family<String, SignupParams>((ref, params) async {
   final authRepository = ref.watch(authRepositoryProvider);
-  final result = await authRepository.signup(
+  final signupUseUsecase = SignupUser(authRepository);
+
+  final result = await signupUseUsecase.call(
     email: params.email, 
     password: params.password, 
     userType: params.userType
@@ -20,7 +23,9 @@ final signupUserProvider = FutureProvider.family<String, SignupParams>((ref, par
 
 final loginUserProvider = FutureProvider.family<String, LoginParams>((ref, params) async {
   final authRepository = ref.watch(authRepositoryProvider);
-  final result = await authRepository.login(
+  final loginUserUsecase = LoginUser(authRepository);
+
+  final result = await loginUserUsecase.call(
     email: params.email, 
     password: params.password
   );

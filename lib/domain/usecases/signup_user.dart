@@ -5,11 +5,11 @@ class SignupUser {
 
   SignupUser(this.repository);
 
-  Future<void> call({
-    required String email,
-    required String password,
-    required String userType
-  }) {
-    return repository.signup(email: email, password: password, userType: userType);
+  Future<String> call({required String email, required String password, required String userType}) {
+    return repository.signup(
+      email: email, 
+      password: password, 
+      userType: userType
+    );
   }
 }
