@@ -31,6 +31,12 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
     });
   }
 
+  @override
+  void dispose() {
+    super.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
