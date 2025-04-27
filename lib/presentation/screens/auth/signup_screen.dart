@@ -152,6 +152,7 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
                       showCustomSnackbar(context, error.toString());
                     }
                   } else {
+                    if (!mounted) return;
                     showCustomSnackbar(context, 'Completa todos los campos');
                   }
                 },

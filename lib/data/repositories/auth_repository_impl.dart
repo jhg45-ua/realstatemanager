@@ -16,17 +16,22 @@ class AuthRepositoryImpl implements AuthRepository {
         password: password, 
         name: userType
       );
-      return 'Usuario creado con éxito ${result.email}';
+      return 'Usuario creado con éxito: ${result.email}';
     } on AppwriteException catch (e) {
       throw Exception('Error al crear la cuenta: ${e.message}');
     }
   }
 
   @override
-  Future<void> login({required String email, required String password}) async {
-    await account.createEmailPasswordSession(
-      email: email, 
-      password: password
-    );
+  Future<String> login({required String email, required String password}) async {
+    try {
+      await account.createEmailPasswordSession(
+        email: email, 
+        password: password
+      );
+      return 'Sesion iniciada con exito';
+    } on AppwriteException catch (e) {
+      throw Exception('Error al iniciar sesion: ${e.message}');
+    }
   }
 }

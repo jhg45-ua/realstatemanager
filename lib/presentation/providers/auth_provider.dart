@@ -18,10 +18,26 @@ final signupUserProvider = FutureProvider.family<String, SignupParams>((ref, par
   return result;
 });
 
+final loginUserProvider = FutureProvider.family<String, LoginParams>((ref, params) async {
+  final authRepository = ref.watch(authRepositoryProvider);
+  final result = await authRepository.login(
+    email: params.email, 
+    password: params.password
+  );
+  return result;
+});
+
 class SignupParams {
   final String email;
   final String password;
   final String userType;
 
   SignupParams({required this.email, required this.password, required this.userType});
+}
+
+class LoginParams {
+  final String email;
+  final String password;
+
+  LoginParams({required this.email, required this.password});
 }

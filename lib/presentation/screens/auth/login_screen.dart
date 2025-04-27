@@ -87,16 +87,32 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   ElevatedButton(
-                    onPressed: () {
-                      final email = _emailController.text;
-                      final password = _passwordController.text;
+                    onPressed: () async {
+                      final inputEmail = _emailController.text.trim();
+                      final inputPasswd = _passwordController.text.trim();
                   
-                      if (email.isNotEmpty && password.isNotEmpty) {
+                      if (inputEmail.isNotEmpty && inputPasswd.isNotEmpty) {
+                        final params = LoginParams(
+                          email: inputEmail, 
+                          password: inputPasswd
+                        );
+
                         if (kDebugMode) {
-                          print('Login con email: $email, contraseña: $password');
+                          print('Login con email: $inputEmail, contraseña: $inputPasswd');
                         }
-                        // Ir a la HomeScreen
-                        context.go('/home');
+
+                        try {
+                          final message = await ref.read(loginUserProvider(params).future);
+
+                          if (!mounted) return;
+                          showCustomSnackbar(context, message);
+
+                          // Ir a la HomeScreen
+                          context.go('/home');
+                        } catch (error) {
+                          if (!mounted) return;
+                          showCustomSnackbar(context, error.toString());
+                        }
                       } else {
                         showCustomSnackbar(context, 'Completa todos los campos');
                       }
@@ -105,7 +121,10 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
                   ),
                   const SizedBox(width: 70,),
                   ElevatedButton(
-                    onPressed: () => context.push('/signup'), 
+                    onPressed: () {
+                      if (!mounted) return;
+                      context.push('/signup');
+                    }, 
                     child: Text('Registrarse')
                   ),
                 ],
