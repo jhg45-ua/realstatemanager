@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'package:go_router/go_router.dart';
+
 import 'package:realstatemanager/confg/example_data/mock_db.dart';
+import 'package:realstatemanager/presentation/providers/auth_provider.dart';
 import 'package:realstatemanager/presentation/widgets/widgets.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends ConsumerWidget {
   static String userTest = mockUsers[2].nombre; // Cambia según quién se loguea
   static const String name = 'home_screen';
 
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     // Encuentra el usuario actual basado en userTest (nombre)
     final currentUser = mockUsers.firstWhere((u) => u.nombre == userTest, orElse: () => mockUsers[0]);
     // Filtra las incidencias por el reportadoPorId del usuario
@@ -21,8 +26,14 @@ class HomeScreen extends StatelessWidget {
         title: 'Bienvenido/a: ${currentUser.nombre}',
         actions: [
           IconButton(
-            onPressed: () {
-              context.go('/login');
+            onPressed: () async {
+              try {
+                await ref.read(logoutUserProvider.future);
+                // if (!mounted) return;
+                context.go('/login');
+              } catch (e) {
+                showCustomSnackbar(context, e.toString());
+              }
             },
             icon: Icon(Icons.logout),
             tooltip: 'Cerrar Sesión',

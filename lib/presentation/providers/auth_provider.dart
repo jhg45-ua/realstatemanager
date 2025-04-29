@@ -2,12 +2,28 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:realstatemanager/data/repositories/auth_repository_impl.dart';
 import 'package:realstatemanager/confg/appwrite_provider.dart';
+import 'package:realstatemanager/domain/usecases/logout_user.dart';
 import 'package:realstatemanager/domain/usecases/usecases.dart';
 
 final authRepositoryProvider = Provider<AuthRepositoryImpl>((ref) {
   final account = ref.watch(accountProvider);
   return AuthRepositoryImpl(account);
 });
+
+class SignupParams {
+  final String email;
+  final String password;
+  final String userType;
+
+  SignupParams({required this.email, required this.password, required this.userType});
+}
+
+class LoginParams {
+  final String email;
+  final String password;
+
+  LoginParams({required this.email, required this.password});
+}
 
 final signupUserProvider = FutureProvider.family<String, SignupParams>((ref, params) async {
   final authRepository = ref.watch(authRepositoryProvider);
@@ -32,17 +48,9 @@ final loginUserProvider = FutureProvider.family<String, LoginParams>((ref, param
   return result;
 });
 
-class SignupParams {
-  final String email;
-  final String password;
-  final String userType;
+final logoutUserProvider = FutureProvider<void>((ref) async {
+  final authRepository = ref.watch(authRepositoryProvider);
+  final logoutUseCase = LogoutUser(authRepository);
 
-  SignupParams({required this.email, required this.password, required this.userType});
-}
-
-class LoginParams {
-  final String email;
-  final String password;
-
-  LoginParams({required this.email, required this.password});
-}
+  await logoutUseCase.call();
+});
