@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:realstatemanager/data/repositories/auth_repository_impl.dart';
 import 'package:realstatemanager/confg/appwrite_provider.dart';
-import 'package:realstatemanager/domain/usecases/logout_user.dart';
 import 'package:realstatemanager/domain/usecases/usecases.dart';
 
 final authRepositoryProvider = Provider<AuthRepositoryImpl>((ref) {
@@ -53,4 +52,13 @@ final logoutUserProvider = FutureProvider<void>((ref) async {
   final logoutUseCase = LogoutUser(authRepository);
 
   await logoutUseCase.call();
+});
+
+final loginWithGoogleProvider = FutureProvider<String>((ref) async {
+  final authRepository = ref.watch(authRepositoryProvider);
+  final loginWithGoogleUseCase = LoginWithGoogle(authRepository);
+
+  final result = await loginWithGoogleUseCase.call();
+  
+  return result;
 });

@@ -3,7 +3,6 @@ import 'package:realstatemanager/presentation/screens/screens.dart';
 
 final appRouter = GoRouter(
   initialLocation: '/login',
-
   routes: [
     GoRoute(
       name: LoginScreen.name,
@@ -15,7 +14,6 @@ final appRouter = GoRouter(
       path: '/signup',
       builder:(context, state) => SignupScreen(),
     ),
-    
     GoRoute(
       name: HomeScreen.name,
       path: '/home',
@@ -31,5 +29,5 @@ final appRouter = GoRouter(
       path: '/profile',
       builder:(context, state) => ProfileScreen(),
     ),
-  ]
+  ],
 );

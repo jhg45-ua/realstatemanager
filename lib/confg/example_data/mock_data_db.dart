@@ -63,7 +63,7 @@ final List<Incident> mockIncidents = [
   ),
   Incident(
     incidenciaId: 4,
-    pisoId: 3,
+    pisoId: 2,
     descripcion: "El baño no funciona",
     estado: "trabajando",
     fechaReporte: DateTime.now().subtract(Duration(days: 3)),
@@ -73,9 +73,9 @@ final List<Incident> mockIncidents = [
   ),
   Incident(
     incidenciaId: 5,
-    pisoId: 3,
-    descripcion: "La puerta no abre",
-    estado: "pendiente",
+    pisoId: 1,
+    descripcion: "La tele esta rota",
+    estado: "resuelto",
     fechaReporte: DateTime.now().subtract(Duration(days: 1)),
     empresaId: 2,
     operarioId: 3,
@@ -84,7 +84,7 @@ final List<Incident> mockIncidents = [
   Incident(
     incidenciaId: 6,
     pisoId: 3,
-    descripcion: "El baño no funciona",
+    descripcion: "El grifo no funciona",
     estado: "resuelto",
     fechaReporte: DateTime.now().subtract(Duration(days: 3)),
     empresaId: 2,
@@ -94,7 +94,7 @@ final List<Incident> mockIncidents = [
   Incident(
     incidenciaId: 7,
     pisoId: 3,
-    descripcion: "La puerta no abre",
+    descripcion: "La ventana del cuarto no abre",
     estado: "pendiente",
     fechaReporte: DateTime.now().subtract(Duration(days: 1)),
     empresaId: 2,
@@ -104,7 +104,7 @@ final List<Incident> mockIncidents = [
   Incident(
     incidenciaId: 8,
     pisoId: 3,
-    descripcion: "El baño no funciona",
+    descripcion: "La cerradura se atasca",
     estado: "resuelto",
     fechaReporte: DateTime.now().subtract(Duration(days: 3)),
     empresaId: 2,

@@ -1,4 +1,5 @@
 import 'package:appwrite/appwrite.dart';
+import 'package:appwrite/enums.dart';
 
 import 'package:realstatemanager/domain/repositories/auth_repository.dart';
 
@@ -59,6 +60,29 @@ class AuthRepositoryImpl implements AuthRepository {
       }
     } on AppwriteException catch (e) {
       throw Exception('Error al cerrar sesión: ${e.message}');
+    }
+  }
+
+  @override
+  Future<String> loginWithGoogle() async {
+    try {
+      await account.createOAuth2Session(
+        provider: OAuthProvider.google,
+      );
+      
+      // Esperar un momento para que se complete la redirección
+      await Future.delayed(const Duration(seconds: 2));
+      
+      // Verificar que la sesión se creó correctamente
+      final user = await account.get();
+      
+      if (user.$id.isEmpty) {
+        throw Exception('No se pudo obtener la información del usuario');
+      }
+      
+      return 'Sesión iniciada con Google: ${user.email}';
+    } on AppwriteException catch (e) {
+      throw Exception('Error al iniciar sesión con Google: ${e.message}');
     }
   }
 }
