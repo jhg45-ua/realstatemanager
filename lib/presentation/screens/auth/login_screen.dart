@@ -29,6 +29,50 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
+  Future<void> _handleGoogleSignIn() async {
+    try {
+      // Mostrar indicador de carga
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => const Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+
+      final message = await ref.read(loginWithGoogleProvider.future);
+      
+      // Cerrar el indicador de carga
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      
+      // Mostrar mensaje de éxito
+      showCustomSnackbar(context, message);
+      
+      // Redirigir a home
+      if (!mounted) return;
+      context.go('/home');
+      
+    } catch (error) {
+      // Cerrar el indicador de carga si está abierto
+      if (mounted && Navigator.canPop(context)) {
+        Navigator.of(context).pop();
+      }
+      
+      if (!mounted) return;
+      
+      // Mostrar mensaje de error más descriptivo
+      String errorMessage = 'Error al iniciar sesión con Google';
+      if (error.toString().contains('network connection was lost')) {
+        errorMessage = 'Error de conexión. Por favor, verifica tu conexión a internet y los permisos de red de la aplicación.';
+      } else if (error.toString().contains('permission denied')) {
+        errorMessage = 'Permiso denegado. Por favor, verifica los permisos de red en la configuración de tu dispositivo.';
+      }
+      
+      showCustomSnackbar(context, errorMessage);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDarkMode = ref.watch(themeNotifierProvider).isDarkMode;
@@ -143,58 +187,9 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
               const SizedBox(height: 20),
 
               ElevatedButton.icon(
-                onPressed: () async {
-                  try {
-                    // Mostrar indicador de carga
-                    showDialog(
-                      context: context,
-                      barrierDismissible: false,
-                      builder: (context) => const Center(
-                        child: CircularProgressIndicator(),
-                      ),
-                    );
-
-                    final message = await ref.read(loginWithGoogleProvider.future);
-                    
-                    // Cerrar el indicador de carga
-                    if (!mounted) return;
-                    Navigator.of(context).pop();
-                    
-                    // Mostrar mensaje de éxito
-                    showCustomSnackbar(context, message);
-                    
-                    // Redirigir a home
-                    if (!mounted) return;
-                    context.go('/home');
-                  } catch (error) {
-                    // Cerrar el indicador de carga si está abierto
-                    if (mounted && Navigator.canPop(context)) {
-                      Navigator.of(context).pop();
-                    }
-                    
-                    if (!mounted) return;
-                    
-                    // Mostrar mensaje de error más descriptivo
-                    String errorMessage = 'Error al iniciar sesión con Google';
-                    if (error.toString().contains('network connection was lost')) {
-                      errorMessage = 'Error de conexión. Por favor, verifica tu conexión a internet y los permisos de red de la aplicación.';
-                    } else if (error.toString().contains('permission denied')) {
-                      errorMessage = 'Permiso denegado. Por favor, verifica los permisos de red en la configuración de tu dispositivo.';
-                    }
-                    
-                    showCustomSnackbar(context, errorMessage);
-                  }
-                },
+                onPressed: _handleGoogleSignIn,
                 icon: Brand(Brands.google),
-                // icon: Image.network(
-                //   'https://www.google.com/favicon.ico',
-                //   height: 24,
-                // ),
-                label: const Text('Continuar con Google'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: Colors.black,
-                ),
+                label: const Text('Iniciar sesión con Google'),
               ),
             ],
           ),
