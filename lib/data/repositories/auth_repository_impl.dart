@@ -1,5 +1,6 @@
 import 'package:appwrite/appwrite.dart';
 import 'package:appwrite/enums.dart';
+import 'package:flutter/material.dart';
 
 import 'package:realstatemanager/domain/repositories/auth_repository.dart';
 
@@ -17,10 +18,6 @@ class AuthRepositoryImpl implements AuthRepository {
         password: password, 
         name: userType
       );
-
-      // await account.createVerification(
-      //   url: 'http://localhost' // NO se usará, solo para que envíe el email
-      // );
       
       return 'Usuario creado con éxito: ${result.email}';
     } on AppwriteException catch (e) {
@@ -40,9 +37,8 @@ class AuthRepositoryImpl implements AuthRepository {
       final user = await account.get();
 
       if (!user.emailVerification) {
-        // Si no está verificado, cierra sesión inmediatamente
-        await account.deleteSession(sessionId: 'current');
-        throw Exception('Debes verificar tu correo antes de iniciar sesión.');
+        // En lugar de cerrar la sesión, lanzamos la excepción para mostrar el diálogo
+        throw Exception('show_verification_dialog');
       }
 
       return 'Sesion iniciada con exito: ${session.$id}';
@@ -83,6 +79,29 @@ class AuthRepositoryImpl implements AuthRepository {
       return 'Sesión iniciada con Google: ${user.email}';
     } on AppwriteException catch (e) {
       throw Exception('Error al iniciar sesión con Google: ${e.message}');
+    }
+  }
+
+  @override
+  Future<void> createEmailVerification() async {
+    try {
+      await account.createVerification(
+        url: 'http://localhost:5500/index.html'
+      );
+    } on AppwriteException catch (e) {
+      throw Exception('Error al crear la verificación de email: ${e.message}');
+    }
+  }
+
+  @override
+  Future<void> updateEmailVerification({required String userId, required String secret}) async {
+    try {
+      await account.updateVerification(
+        userId: userId,
+        secret: secret
+      );
+    } on AppwriteException catch (e) {
+      throw Exception('Error al actualizar la verificación de email: ${e.message}');
     }
   }
 }

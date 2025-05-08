@@ -4,4 +4,6 @@ abstract class AuthRepository {
   Future<String> login({required String email, required String password});
   Future<void> logout();
   Future<String> loginWithGoogle();
+  Future<void> createEmailVerification();
+  Future<void> updateEmailVerification({required String userId, required String secret});
 }
