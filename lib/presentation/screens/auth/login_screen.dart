@@ -9,6 +9,8 @@ import 'package:icons_plus/icons_plus.dart';
 import 'package:realstatemanager/presentation/providers/providers.dart';
 import 'package:realstatemanager/presentation/widgets/widgets.dart';
 
+/// Pantalla de inicio de sesión que permite a los usuarios autenticarse
+/// mediante email/contraseña o Google.
 class LoginScreen extends ConsumerStatefulWidget {
   static const String name = 'login_screen';
   const LoginScreen({super.key});
@@ -29,6 +31,8 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
+  /// Muestra un diálogo para la verificación manual del email del usuario.
+  /// Permite ingresar el User ID y Secret recibidos por correo electrónico.
   Future<void> _showVerificationDialog() async {
     final userIdController = TextEditingController();
     final secretController = TextEditingController();
@@ -135,6 +139,9 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
     );
   }
 
+  /// Maneja el proceso de inicio de sesión con Google.
+  /// Muestra un indicador de carga durante el proceso y maneja los errores
+  /// que puedan surgir durante la autenticación.
   Future<void> _handleGoogleSignIn() async {
     try {
       // Mostrar indicador de carga

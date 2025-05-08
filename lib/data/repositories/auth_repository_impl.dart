@@ -3,11 +3,15 @@ import 'package:appwrite/enums.dart';
 
 import 'package:realstatemanager/domain/repositories/auth_repository.dart';
 
+/// Implementación del repositorio de autenticación usando Appwrite
 class AuthRepositoryImpl implements AuthRepository {
   final Account account;
 
   AuthRepositoryImpl(this.account);
 
+  /// Registra un nuevo usuario con email, contraseña y tipo de usuario
+  /// - Utiliza Appwrite para crear la cuenta
+  /// - Retorna mensaje de éxito o lanza excepción en caso de error
   @override
   Future<String> signup({required String email, required String password, required String userType}) async {
     try {
@@ -24,6 +28,10 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
+  /// Inicia sesión con email y contraseña
+  /// - Verifica si el email está verificado
+  /// - Lanza excepción 'show_verification_dialog' si no está verificado
+  /// - Retorna ID de sesión o lanza error
   @override
   Future<String> login({required String email, required String password}) async {
     try {
@@ -46,6 +54,8 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
+  /// Cierra la sesión actual del usuario
+  /// - Elimina la sesión activa en Appwrite
   @override
   Future<void> logout() async {
     try {
@@ -58,6 +68,9 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
+  /// Autenticación con Google mediante OAuth2
+  /// - Maneja el flujo de redirección de Appwrite
+  /// - Verifica que se obtengan los datos del usuario correctamente
   @override
   Future<String> loginWithGoogle() async {
     try {
@@ -81,6 +94,9 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
+  /// Solicita verificación de email
+  /// - Envía correo de verificación a la dirección registrada
+  /// - Usa URL local para desarrollo (debería cambiarse en producción)
   @override
   Future<void> createEmailVerification() async {
     try {
@@ -92,6 +108,9 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
+  /// Confirma la verificación de email
+  /// - Valida el código secreto recibido por el usuario
+  /// - Actualiza el estado de verificación en Appwrite
   @override
   Future<void> updateEmailVerification({required String userId, required String secret}) async {
     try {

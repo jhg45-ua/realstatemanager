@@ -14,6 +14,7 @@ final appRouter = GoRouter(
       path: '/signup',
       builder:(context, state) => SignupScreen(),
     ),
+    
     GoRoute(
       name: HomeScreen.name,
       path: '/home',
