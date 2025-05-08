@@ -1,6 +1,5 @@
 import 'package:appwrite/appwrite.dart';
 import 'package:appwrite/enums.dart';
-import 'package:flutter/material.dart';
 
 import 'package:realstatemanager/domain/repositories/auth_repository.dart';
 
