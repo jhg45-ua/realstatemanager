@@ -35,16 +35,18 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
   /// Muestra un indicador de carga durante el proceso y maneja los errores
   /// que puedan surgir durante la autenticación.
   Future<void> _handleGoogleSignIn() async {
-    try {
-      // Mostrar indicador de carga
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (context) => const Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
+    if (!mounted) return;
+    
+    // Mostrar indicador de carga
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => const Center(
+        child: CircularProgressIndicator(),
+      ),
+    );
 
+    try {
       final message = await ref.read(loginWithGoogleProvider.future);
       
       // Cerrar el indicador de carga
@@ -59,12 +61,12 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
       context.go('/home');
       
     } catch (error) {
+      if (!mounted) return;
+      
       // Cerrar el indicador de carga si está abierto
-      if (mounted && Navigator.canPop(context)) {
+      if (Navigator.canPop(context)) {
         Navigator.of(context).pop();
       }
-      
-      if (!mounted) return;
       
       // Mostrar mensaje de error más descriptivo
       String errorMessage = 'Error al iniciar sesión con Google';
@@ -75,6 +77,44 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
       }
       
       showCustomSnackbar(context, errorMessage);
+    }
+  }
+
+  Future<void> _handleEmailLogin() async {
+    if (!mounted) return;
+
+    final inputEmail = _emailController.text.trim();
+    final inputPasswd = _passwordController.text.trim();
+
+    if (inputEmail.isEmpty || inputPasswd.isEmpty) {
+      showCustomSnackbar(context, 'Completa todos los campos');
+      return;
+    }
+
+    final params = LoginParams(
+      email: inputEmail, 
+      password: inputPasswd
+    );
+
+    if (kDebugMode) {
+      print('Login con email: $inputEmail, contraseña: $inputPasswd');
+    }
+
+    try {
+      final message = await ref.read(loginUserProvider(params).future);
+      
+      if (!mounted) return;
+      showCustomSnackbar(context, message);
+      context.go('/home');
+      
+    } catch (error) {
+      if (!mounted) return;
+      
+      if (error.toString().contains('email_not_verified')) {
+        showCustomSnackbar(context, 'Se ha reenviado un correo de verificación a tu email. Por favor, verifica tu cuenta antes de iniciar sesión., Vuelve a pulsar el botón de iniciar sesión cuando lo hayas verificado.');
+      } else {
+        showCustomSnackbar(context, error.toString());
+      }
     }
   }
 
@@ -142,50 +182,15 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   ElevatedButton(
-                    onPressed: () async {
-                      final inputEmail = _emailController.text.trim();
-                      final inputPasswd = _passwordController.text.trim();
-                  
-                      if (inputEmail.isNotEmpty && inputPasswd.isNotEmpty) {
-                        final params = LoginParams(
-                          email: inputEmail, 
-                          password: inputPasswd
-                        );
-
-                        if (kDebugMode) {
-                          print('Login con email: $inputEmail, contraseña: $inputPasswd');
-                        }
-
-                        try {
-                          final message = await ref.read(loginUserProvider(params).future);
-
-                          if (!mounted) return;
-                          showCustomSnackbar(context, message);
-
-                          // Ir a la HomeScreen
-                          context.go('/home');
-                        } catch (error) {
-                          if (!mounted) return;
-                          
-                          if (error.toString().contains('email_not_verified')) {
-                            showCustomSnackbar(context, 'Se ha reenviado un correo de verificación a tu email. Por favor, verifica tu cuenta antes de iniciar sesión.');
-                          } else {
-                            showCustomSnackbar(context, error.toString());
-                          }
-                        }
-                      } else {
-                        showCustomSnackbar(context, 'Completa todos los campos');
-                      }
-                    },
+                    onPressed: _handleEmailLogin,
                     child: const Text('Iniciar Sesión'),
                   ),
                   const SizedBox(width: 70,),
                   ElevatedButton(
                     onPressed: () {
-                      if (!mounted) return;
                       context.push('/signup');
                     }, 
-                    child: Text('Registrarse')
+                    child: const Text('Registrarse')
                   ),
                 ],
               ),

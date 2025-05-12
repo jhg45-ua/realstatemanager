@@ -8,16 +8,35 @@ import 'package:realstatemanager/confg/example_data/mock_db.dart';
 import 'package:realstatemanager/presentation/providers/auth_provider.dart';
 import 'package:realstatemanager/presentation/widgets/widgets.dart';
 
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   static String userTest = mockUsers[2].nombre; // Cambia según quién se loguea
   static const String name = 'home_screen';
 
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  Future<void> _handleLogout() async {
+    if (!mounted) return;
+
+    try {
+      await ref.read(logoutUserProvider.future);
+      
+      if (!mounted) return;
+      context.go('/login');
+    } catch (e) {
+      if (!mounted) return;
+      showCustomSnackbar(context, e.toString());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     // Encuentra el usuario actual basado en userTest (nombre)
-    final currentUser = mockUsers.firstWhere((u) => u.nombre == userTest, orElse: () => mockUsers[0]);
+    final currentUser = mockUsers.firstWhere((u) => u.nombre == HomeScreen.userTest, orElse: () => mockUsers[0]);
     // Filtra las incidencias por el reportadoPorId del usuario
     final userIncidents = mockIncidents.where((i) => i.reportadoPorId == currentUser.userId).toList();
 
@@ -26,31 +45,23 @@ class HomeScreen extends ConsumerWidget {
         title: 'Bienvenido/a: ${currentUser.nombre}',
         actions: [
           IconButton(
-            onPressed: () async {
-              try {
-                await ref.read(logoutUserProvider.future);
-                // if (!mounted) return;
-                context.go('/login');
-              } catch (e) {
-                showCustomSnackbar(context, e.toString());
-              }
-            },
-            icon: Icon(Icons.logout),
+            onPressed: _handleLogout,
+            icon: const Icon(Icons.logout),
             tooltip: 'Cerrar Sesión',
           ),
         ],
       ),
 
       body: userIncidents.isEmpty
-          ? Center(child: Text('No tienes incidencias registradas'))
+          ? const Center(child: Text('No tienes incidencias registradas'))
           : _IncidentView(userIncidents: userIncidents),
       
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: const FloatingActionButton(
+        onPressed: null,
         child: Icon(Icons.add),
-        onPressed: () {},
       ),
 
-      bottomNavigationBar: CustomNavigationBar(),
+      bottomNavigationBar: const CustomNavigationBar(),
     );
   }
 }
@@ -96,7 +107,7 @@ class _IncidentView extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(incident.descripcion),
-                  SizedBox(height: 4),
+                  const SizedBox(height: 4),
                   Text('Estado: ${incident.estado}', style: TextStyle(color: estadoColor)),
                   Text('Fecha: ${incident.fechaReporte.toLocal().toString().split(' ')[0]}'),
                 ],

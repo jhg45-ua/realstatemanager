@@ -31,6 +31,43 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
     });
   }
 
+  Future<void> _handleSignup() async {
+    if (!mounted) return;
+
+    final inputEmail = _emailController.text.trim();
+    final inputPasswd = _passwordController.text.trim();
+    final userType = _selectedUserType;
+
+    if (inputEmail.isEmpty || inputPasswd.isEmpty || userType == null) {
+      showCustomSnackbar(context, 'Completa todos los campos');
+      return;
+    }
+
+    final params = SignupParams(
+      email: inputEmail, 
+      password: inputPasswd, 
+      userType: userType == UserType.propietario ? 'Propietario' : 'Empresa'
+    );
+
+    if (kDebugMode) {
+      print('Signup con email: $inputEmail, contraseña: $inputPasswd, tipo: $userType');
+    }
+
+    try {
+      await ref.read(signupUserProvider(params).future);
+
+      if (!mounted) return;
+      showCustomSnackbar(context, 'Cuenta creada con éxito. Se ha enviado un correo de verificación a tu email.');
+
+      // Redirigir a la pantalla de inicio
+      if (!mounted) return;
+      context.go('/home');
+    } catch (error) {
+      if (!mounted) return;
+      showCustomSnackbar(context, error.toString());
+    }
+  }
+
   @override
   void dispose() {
     super.dispose();
@@ -130,39 +167,7 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
 
               // Boton de Registro
               ElevatedButton(
-                onPressed: () async {
-                  final inputEmail = _emailController.text.trim();
-                  final inputPasswd = _passwordController.text.trim();
-                  final userType = _selectedUserType;
-
-                  if (inputEmail.isNotEmpty && inputPasswd.isNotEmpty && userType != null) {
-                    final params = SignupParams(
-                      email: inputEmail, 
-                      password: inputPasswd, 
-                      userType: userType == UserType.propietario ? 'Propietario' : 'Empresa'
-                    );
-
-                    if (kDebugMode) {
-                        print('Signup con email: $inputEmail, contraseña: $inputPasswd, tipo: $userType');
-                    }
-
-                    try {
-                      final message = await ref.read(signupUserProvider(params).future);
-
-                      if (!mounted) return;
-                      showCustomSnackbar(context, 'Cuenta creada con éxito. Se ha enviado un correo de verificación a tu email.');
-
-                      // Redirigir a la pantalla de inicio
-                      context.go('/home');
-                    } catch (error) {
-                      if (!mounted) return;
-                      showCustomSnackbar(context, error.toString());
-                    }
-                  } else {
-                    if (!mounted) return;
-                    showCustomSnackbar(context, 'Completa todos los campos');
-                  }
-                },
+                onPressed: _handleSignup,
                 child: const Text('Registrarse'),
               ),
 
