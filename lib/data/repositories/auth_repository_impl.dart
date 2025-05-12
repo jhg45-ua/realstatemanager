@@ -35,6 +35,15 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<String> login({required String email, required String password}) async {
     try {
+      // Intentar cerrar la sesión actual antes de crear una nueva
+      try {
+        final session = await account.getSession(sessionId: 'current');
+        if (session.userId.isNotEmpty) {
+          await account.deleteSession(sessionId: 'current');
+        }
+      } catch (_) {
+        // Ignorar si no hay sesión activa
+      }
       final session = await account.createEmailPasswordSession(
         email: email, 
         password: password
@@ -101,7 +110,7 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> createEmailVerification() async {
     try {
       await account.createVerification(
-        url: 'http://localhost:5500/index.html'
+        url: 'https://fixflats.tech'
       );
     } on AppwriteException catch (e) {
       throw Exception('Error al crear la verificación de email: ${e.message}');
