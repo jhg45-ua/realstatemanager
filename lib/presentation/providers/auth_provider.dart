@@ -24,6 +24,13 @@ class LoginParams {
   LoginParams({required this.email, required this.password});
 }
 
+class UpdateEmailVerificationParams {
+  final String userId;
+  final String secret;
+
+  UpdateEmailVerificationParams({required this.userId, required this.secret});
+}
+
 final signupUserProvider = FutureProvider.family<String, SignupParams>((ref, params) async {
   final authRepository = ref.watch(authRepositoryProvider);
   final signupUseUsecase = SignupUser(authRepository);
@@ -60,5 +67,26 @@ final loginWithGoogleProvider = FutureProvider<String>((ref) async {
 
   final result = await loginWithGoogleUseCase.call();
   
+  return result;
+});
+
+final createEmailVerificationProvider = FutureProvider((ref) async {
+  final authRepository = ref.watch(authRepositoryProvider);
+  final createEmailVerificationUseCase = CreateEmailVerification(authRepository);
+
+  final result = await createEmailVerificationUseCase.call();
+
+  return result;
+});
+
+final updateEmailVerificationProvider = FutureProvider.family<void, UpdateEmailVerificationParams>((ref, params) async {
+  final authRepository = ref.watch(authRepositoryProvider);
+  final updateEmailVerificationUseCase = UpdateEmailVerification(authRepository);
+
+  final result = await updateEmailVerificationUseCase.call(
+    userId: params.userId,
+    secret: params.secret
+  );
+
   return result;
 });
