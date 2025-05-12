@@ -22,6 +22,17 @@ class AuthRepositoryImpl implements AuthRepository {
         name: userType
       );
       
+      // Crear sesión después de la creación de la cuenta
+      await account.createEmailPasswordSession(
+        email: email, 
+        password: password
+      );
+
+      // Enviar correo de verificación
+      await account.createVerification(
+        url: 'https://fixflats.tech'
+      );
+      
       return 'Usuario creado con éxito: ${result.email}';
     } on AppwriteException catch (e) {
       throw Exception('Error al crear la cuenta: ${e.message}');
@@ -53,8 +64,11 @@ class AuthRepositoryImpl implements AuthRepository {
       final user = await account.get();
 
       if (!user.emailVerification) {
-        // En lugar de cerrar la sesión, lanzamos la excepción para mostrar el diálogo
-        throw Exception('show_verification_dialog');
+        // Enviar correo de verificación en lugar de lanzar excepción
+        await account.createVerification(
+          url: 'https://fixflats.tech'
+        );
+        throw Exception('email_not_verified');
       }
 
       return 'Sesion iniciada con exito: ${session.$id}';

@@ -150,8 +150,9 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
                       final message = await ref.read(signupUserProvider(params).future);
 
                       if (!mounted) return;
-                      showCustomSnackbar(context, message);
+                      showCustomSnackbar(context, 'Cuenta creada con éxito. Se ha enviado un correo de verificación a tu email.');
 
+                      // Redirigir a la pantalla de inicio
                       context.go('/home');
                     } catch (error) {
                       if (!mounted) return;
