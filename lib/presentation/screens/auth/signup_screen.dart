@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:realstatemanager/presentation/providers/providers.dart';
 import 'package:realstatemanager/presentation/widgets/widgets.dart';
+import 'package:realstatemanager/domain/models/models.dart';
 
 class SignupScreen extends ConsumerStatefulWidget {
   static const String name = 'signup_screen';
@@ -15,8 +16,6 @@ class SignupScreen extends ConsumerStatefulWidget {
   @override
   ConsumerState<SignupScreen> createState() => _SignupScreenView();
 }
-
-enum UserType { propietario, empresa }
 
 class _SignupScreenView extends ConsumerState<SignupScreen> {
 
@@ -44,17 +43,28 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
     }
 
     final params = SignupParams(
-      email: inputEmail, 
-      password: inputPasswd, 
-      userType: userType == UserType.propietario ? 'Propietario' : 'Empresa'
+      email: inputEmail,
+      password: inputPasswd,
+      userType: userType.name, // owner o company
     );
 
     if (kDebugMode) {
-      print('Signup con email: $inputEmail, contraseña: $inputPasswd, tipo: $userType');
+      print('Signup con email: $inputEmail, contraseña: $inputPasswd');
     }
 
     try {
       await ref.read(signupUserProvider(params).future);
+
+      // Guardar en la base de datos personalizada tras añadir al equipo
+      final user = User(
+        name: inputEmail.split('@')[0],
+        email: inputEmail,
+        password: '',
+        userType: userType,
+        creationDate: DateTime.now(),
+        updateDate: DateTime.now(),
+      );
+      await ref.read(addUserProvider(user).future);
 
       if (!mounted) return;
       showCustomSnackbar(context, 'Cuenta creada con éxito. Se ha enviado un correo de verificación a tu email.');
@@ -145,19 +155,21 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-
                       ChoiceChip(
                         label: const Text('Propietario'),
-                        selected: _selectedUserType == UserType.propietario,
-                        onSelected: (_) => _onUserTypeChanged(UserType.propietario),
+                        selected: _selectedUserType == UserType.owner,
+                        onSelected: (_) => _onUserTypeChanged(UserType.owner),
                       ),
-
                       ChoiceChip(
                         label: const Text('Empresa'),
-                        selected: _selectedUserType == UserType.empresa,
-                        onSelected: (_) => _onUserTypeChanged(UserType.empresa),
+                        selected: _selectedUserType == UserType.company,
+                        onSelected: (_) => _onUserTypeChanged(UserType.company),
                       ),
-                      
+                      ChoiceChip(
+                        label: const Text('Operario'),
+                        selected: _selectedUserType == UserType.operator,
+                        onSelected: (_) => _onUserTypeChanged(UserType.operator),
+                      ),
                     ],
                   ),
                 ],

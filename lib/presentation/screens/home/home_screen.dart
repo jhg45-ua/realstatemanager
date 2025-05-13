@@ -38,7 +38,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     // Encuentra el usuario actual basado en userTest (nombre)
     final currentUser = mockUsers.firstWhere((u) => u.nombre == HomeScreen.userTest, orElse: () => mockUsers[0]);
     // Filtra las incidencias por el reportadoPorId del usuario
-    final userIncidents = mockIncidents.where((i) => i.reportadoPorId == currentUser.userId).toList();
+    final userMockIncidents = mockMockIncidents.where((i) => i.reportadoPorId == currentUser.userId).toList();
 
     return Scaffold(
       appBar: CustomAppbar(
@@ -52,9 +52,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ],
       ),
 
-      body: userIncidents.isEmpty
+      body: userMockIncidents.isEmpty
           ? const Center(child: Text('No tienes incidencias registradas'))
-          : _IncidentView(userIncidents: userIncidents),
+          : _MockIncidentView(userMockIncidents: userMockIncidents),
       
       floatingActionButton: const FloatingActionButton(
         onPressed: null,
@@ -66,23 +66,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 }
 
-class _IncidentView extends StatelessWidget {
-  const _IncidentView({
-    required this.userIncidents,
+class _MockIncidentView extends StatelessWidget {
+  const _MockIncidentView({
+    required this.userMockIncidents,
   });
 
-  final List<Incident> userIncidents;
+  final List<MockIncident> userMockIncidents;
 
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
-        itemCount: userIncidents.length,
+        itemCount: userMockIncidents.length,
         itemBuilder: (context, index) {
-          final incident = userIncidents[index];
+          final mockIncident = userMockIncidents[index];
     
-          final apartment = mockApartments.firstWhere(
-            (a) => a.pisoId == incident.pisoId,
-            orElse: () => Apartment(
+          final apartment = mockMockApartments.firstWhere(
+            (a) => a.pisoId == mockIncident.pisoId,
+            orElse: () => MockApartment(
               pisoId: -1, // Valor que sabes que no existe
               propietarioId: -1,
               apodo: 'Not in DB',
@@ -95,7 +95,7 @@ class _IncidentView extends StatelessWidget {
             'pendiente': Colors.orange,
             'trabajando': Colors.blue,
             'resuelto': Colors.green,
-          }[incident.estado] ?? Colors.grey;
+          }[mockIncident.estado] ?? Colors.grey;
           
           // Widget view
           return Card(
@@ -106,10 +106,10 @@ class _IncidentView extends StatelessWidget {
               subtitle: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(incident.descripcion),
+                  Text(mockIncident.descripcion),
                   const SizedBox(height: 4),
-                  Text('Estado: ${incident.estado}', style: TextStyle(color: estadoColor)),
-                  Text('Fecha: ${incident.fechaReporte.toLocal().toString().split(' ')[0]}'),
+                  Text('Estado: ${mockIncident.estado}', style: TextStyle(color: estadoColor)),
+                  Text('Fecha: ${mockIncident.fechaReporte.toLocal().toString().split(' ')[0]}'),
                 ],
               ),
               trailing: const Icon(Icons.chevron_right),

@@ -2,13 +2,13 @@
 // MODELOS
 // ---------------------------
 
-class User {
+class MockUser {
   final int userId;
   final String nombre;
   final String email;
   final String tipoUsuario;
 
-  User({
+  MockUser({
     required this.userId,
     required this.nombre,
     required this.email,
@@ -16,25 +16,25 @@ class User {
   });
 }
 
-class Owner {
+class MockOwner {
   final int propietarioId;
   final String direccion;
   final String telefono;
 
-  Owner({
+  MockOwner({
     required this.propietarioId,
     required this.direccion,
     required this.telefono,
   });
 }
 
-class MaintenanceCompany {
+class MockMaintenanceCompany {
   final int empresaId;
   final String nombreEmpresa;
   final String direccion;
   final String telefono;
 
-  MaintenanceCompany({
+  MockMaintenanceCompany({
     required this.empresaId,
     required this.nombreEmpresa,
     required this.direccion,
@@ -42,13 +42,13 @@ class MaintenanceCompany {
   });
 }
 
-class Operator {
+class MockOperator {
   final int operarioId;
   final int empresaId;
   final String nombre;
   final String telefono;
 
-  Operator({
+  MockOperator({
     required this.operarioId,
     required this.empresaId,
     required this.nombre,
@@ -56,14 +56,14 @@ class Operator {
   });
 }
 
-class Apartment {
+class MockApartment {
   final int pisoId;
   final int propietarioId;
   final String apodo;
   final String direccion;
   final String tipoAlquiler;
 
-  Apartment({
+  MockApartment({
     required this.pisoId,
     required this.propietarioId,
     required this.apodo,
@@ -72,7 +72,7 @@ class Apartment {
   });
 }
 
-class Incident {
+class MockIncident {
   final int incidenciaId;
   final int pisoId;
   final String descripcion;
@@ -83,7 +83,7 @@ class Incident {
   final int? operarioId;
   final int reportadoPorId; // NUEVO
 
-  Incident({
+  MockIncident({
     required this.incidenciaId,
     required this.pisoId,
     required this.descripcion,
