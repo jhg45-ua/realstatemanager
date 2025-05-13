@@ -5,7 +5,7 @@ class SignupUser {
 
   SignupUser(this.repository);
 
-  Future<String> call({required String email, required String password, required String userType}) {
+  Future<Map<String, String>> call({required String email, required String password, required String userType}) {
     return repository.signup(
       email: email, 
       password: password, 

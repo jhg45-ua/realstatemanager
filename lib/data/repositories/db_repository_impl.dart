@@ -15,7 +15,7 @@ class DbRepositoryImpl extends DbRepository {
       final response = await database.createDocument(
         databaseId: AppwriteConstants.databaseId, 
         collectionId: AppwriteConstants.usersCollectionId, 
-        documentId: ID.unique(),
+        documentId: user.userId ?? ID.unique(),
         data: {
           'name': user.name,
           'email': user.email,

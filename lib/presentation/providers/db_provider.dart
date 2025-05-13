@@ -11,7 +11,7 @@ final dbRepositoryProvider = Provider<DbRepositoryImpl>((ref) {
   return DbRepositoryImpl(databases);
 });
 
-final addUserProvider = FutureProvider.family<void, User>((ref, user) async {
+final addUserDbProvider = FutureProvider.family<void, User>((ref, user) async {
   final dbRepository = ref.watch(dbRepositoryProvider);
   final addUserUseCase = AddUser(dbRepository);
   await addUserUseCase.call(user);

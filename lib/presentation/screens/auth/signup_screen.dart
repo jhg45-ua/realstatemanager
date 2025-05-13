@@ -53,10 +53,12 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
     }
 
     try {
-      await ref.read(signupUserProvider(params).future);
+      final result = await ref.read(signupUserProvider(params).future);
+      final userId = result['userId']!;
 
       // Guardar en la base de datos personalizada tras añadir al equipo
       final user = User(
+        userId: userId,
         name: inputEmail.split('@')[0],
         email: inputEmail,
         password: '',
@@ -64,10 +66,10 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
         creationDate: DateTime.now(),
         updateDate: DateTime.now(),
       );
-      await ref.read(addUserProvider(user).future);
+      await ref.read(addUserDbProvider(user).future);
 
       if (!mounted) return;
-      showCustomSnackbar(context, 'Cuenta creada con éxito. Se ha enviado un correo de verificación a tu email.');
+      showCustomSnackbar(context, result['message']!);
 
       // Redirigir a la pantalla de inicio
       if (!mounted) return;

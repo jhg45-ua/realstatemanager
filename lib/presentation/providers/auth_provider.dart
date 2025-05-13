@@ -31,7 +31,7 @@ class UpdateEmailVerificationParams {
   UpdateEmailVerificationParams({required this.userId, required this.secret});
 }
 
-final signupUserProvider = FutureProvider.family<String, SignupParams>((ref, params) async {
+final signupUserProvider = FutureProvider.family<Map<String, String>, SignupParams>((ref, params) async {
   final authRepository = ref.watch(authRepositoryProvider);
   final signupUseUsecase = SignupUser(authRepository);
 

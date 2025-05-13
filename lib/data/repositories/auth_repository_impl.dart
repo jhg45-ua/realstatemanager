@@ -13,10 +13,11 @@ class AuthRepositoryImpl implements AuthRepository {
   /// - Utiliza Appwrite para crear la cuenta
   /// - Retorna mensaje de éxito o lanza excepción en caso de error
   @override
-  Future<String> signup({required String email, required String password, required String userType}) async {
+  Future<Map<String, String>> signup({required String email, required String password, required String userType}) async {
     try {
+      final userId = ID.unique();
       final result = await account.create(
-        userId: ID.unique(), 
+        userId: userId, 
         email: email, 
         password: password, 
         name: userType
@@ -33,7 +34,10 @@ class AuthRepositoryImpl implements AuthRepository {
         url: 'https://fixflats.tech'
       );
       
-      return 'Usuario creado con éxito: ${result.email}';
+      return {
+        'userId': userId,
+        'message': 'Usuario creado con éxito: ${result.email}'
+      };
     } on AppwriteException catch (e) {
       throw Exception('Error al crear la cuenta: ${e.message}');
     }
