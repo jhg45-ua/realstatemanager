@@ -5,14 +5,7 @@ const colorList = <Color>[
   Colors.blue,
   Colors.blueAccent,
   Colors.lightBlue,
-  Colors.lightBlueAccent,
-  Colors.green,
-  Colors.red,
-  Colors.purple,
-  Colors.deepPurple,
-  Colors.orange,
-  Colors.pink,
-  Colors.pinkAccent
+  Colors.lightBlueAccent
 ];
 
 /// Mapa de colores a nombres legibles
@@ -20,14 +13,7 @@ Map colorNamesMap = {
   Colors.blue: 'Azul',
   Colors.blueAccent: 'Azul Intenso',
   Colors.lightBlue: 'Celeste',
-  Colors.lightBlueAccent: 'Celeste Claro',
-  Colors.green: 'Verde',
-  Colors.red: 'Rojo',
-  Colors.purple: 'Púrpura',
-  Colors.deepPurple: 'Púrpura Oscuro',
-  Colors.orange: 'Naranja',
-  Colors.pink: 'Rosa',
-  Colors.pinkAccent: 'Rosa Intenso',
+  Colors.lightBlueAccent: 'Celeste Claro'
 };
 
 class AppTheme {

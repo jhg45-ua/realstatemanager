@@ -6,7 +6,7 @@ void showCustomSnackbar(BuildContext context, String msg) {
     final snackbar = SnackBar(
       content: Text(msg),
       action: SnackBarAction(label: 'Ok!', onPressed: (){}),
-      duration: const Duration(seconds: 2),
+      duration: const Duration(seconds: 4),
     );
 
     ScaffoldMessenger.of(context).showSnackBar(snackbar);
