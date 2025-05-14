@@ -56,6 +56,13 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
       final result = await ref.read(signupUserProvider(params).future);
       final userId = result['userId']!;
 
+      // Añadir etiqueta según el tipo de usuario seleccionado
+      final labelParams = UpdateUserLabelsParams(
+        userId: userId,
+        labels: [userType.name], // Usamos el nombre del enum como etiqueta
+      );
+      await ref.read(updateUserLabelsProvider(labelParams).future);
+
       // Guardar en la base de datos personalizada tras añadir al equipo
       final user = User(
         userId: userId,

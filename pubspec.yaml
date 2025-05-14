@@ -39,6 +39,7 @@ dependencies:
   flutter_dotenv: ^5.2.1
   appwrite: ^15.0.1
   icons_plus: ^5.0.0
+  dart_appwrite: ^15.0.0
 dependency_overrides:
   flutter_web_auth_2: 4.1.0 # <<< this should work.
 
