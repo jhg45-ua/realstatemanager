@@ -6,3 +6,5 @@ export 'package:realstatemanager/domain/usecases/create_email_verification.dart'
 export 'package:realstatemanager/domain/usecases/update_email_verification.dart';
 export 'package:realstatemanager/domain/usecases/add_user.dart';
 export 'package:realstatemanager/domain/usecases/update_user_labels.dart';
+export 'package:realstatemanager/domain/usecases/get_current_user.dart';
+export 'package:realstatemanager/domain/usecases/is_new_user.dart';

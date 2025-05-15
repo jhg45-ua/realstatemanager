@@ -31,6 +31,13 @@ class UpdateEmailVerificationParams {
   UpdateEmailVerificationParams({required this.userId, required this.secret});
 }
 
+class IsNewUserParams {
+  final String userCreatedAt;
+  final DateTime beforeAuthTime;
+
+  IsNewUserParams({required this.userCreatedAt, required this.beforeAuthTime});
+}
+
 final signupUserProvider = FutureProvider.family<Map<String, String>, SignupParams>((ref, params) async {
   final authRepository = ref.watch(authRepositoryProvider);
   final signupUseUsecase = SignupUser(authRepository);
@@ -61,11 +68,11 @@ final logoutUserProvider = FutureProvider<void>((ref) async {
   await logoutUseCase.call();
 });
 
-final loginWithGoogleProvider = FutureProvider<String>((ref) async {
+final loginWithGoogleProvider = FutureProvider.family<Map<String, dynamic>, String>((ref, userType) async {
   final authRepository = ref.watch(authRepositoryProvider);
   final loginWithGoogleUseCase = LoginWithGoogle(authRepository);
 
-  final result = await loginWithGoogleUseCase.call();
+  final result = await loginWithGoogleUseCase.call(userType: userType);
   
   return result;
 });
@@ -88,5 +95,26 @@ final updateEmailVerificationProvider = FutureProvider.family<void, UpdateEmailV
     secret: params.secret
   );
 
+  return result;
+});
+
+final getCurrentUserProvider = FutureProvider<Map<String, dynamic>>((ref) async {
+  final authRepository = ref.watch(authRepositoryProvider);
+  final getCurrentUserUseCase = GetCurrentUser(authRepository);
+
+  final result = await getCurrentUserUseCase.call();
+  
+  return result;
+});
+
+final isNewUserProvider = FutureProvider.family<bool, IsNewUserParams>((ref, params) async {
+  final authRepository = ref.watch(authRepositoryProvider);
+  final isNewUserUseCase = IsNewUser(authRepository);
+
+  final result = await isNewUserUseCase.call(
+    userCreatedAt: params.userCreatedAt, 
+    beforeAuthTime: params.beforeAuthTime
+  );
+  
   return result;
 });

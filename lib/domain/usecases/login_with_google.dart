@@ -5,7 +5,7 @@ class LoginWithGoogle {
 
   LoginWithGoogle(this.repository);
 
-  Future<String> call() {
-    return repository.loginWithGoogle();
+  Future<Map<String, dynamic>> call({required String userType}) {
+    return repository.loginWithGoogle(userType: userType);
   }
 } 

@@ -95,12 +95,27 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
+  /// Comprueba si un usuario es nuevo basándose en la fecha de creación de su cuenta
+  /// - Utiliza la marca de tiempo proporcionada antes de la autenticación
+  /// - Retorna true si el usuario fue creado después de la marca de tiempo menos un minuto
+  @override
+  Future<bool> isNewUser(String userCreatedAt, DateTime beforeAuthTime) {
+    return Future.value(
+      DateTime.parse(userCreatedAt).isAfter(beforeAuthTime.subtract(const Duration(minutes: 1)))
+    );
+  }
+
   /// Autenticación con Google mediante OAuth2
   /// - Maneja el flujo de redirección de Appwrite
   /// - Verifica que se obtengan los datos del usuario correctamente
+  /// - Establece el tipo de usuario como parte del perfil
+  /// - Detecta si es un nuevo usuario o uno existente
   @override
-  Future<String> loginWithGoogle() async {
+  Future<Map<String, dynamic>> loginWithGoogle({required String userType}) async {
     try {
+      // Guardar la hora antes de iniciar la autenticación
+      final beforeAuth = DateTime.now();
+      
       await account.createOAuth2Session(
         provider: OAuthProvider.google,
       );
@@ -115,7 +130,22 @@ class AuthRepositoryImpl implements AuthRepository {
         throw Exception('No se pudo obtener la información del usuario');
       }
       
-      return 'Sesión iniciada con Google: ${user.email}';
+      // Ahora usamos directamente la función isNewUser
+      final isNewUserResult = await isNewUser(user.$createdAt, beforeAuth);
+      
+      // Si es un nuevo usuario y se proporciona un tipo de usuario, actualizar el perfil
+      if (isNewUserResult && userType.isNotEmpty) {
+        // Extraer el nombre del email (parte antes del @)
+        final username = user.email.split('@')[0];
+        
+        // Actualizar el nombre del usuario con la parte antes del @
+        await account.updateName(name: username);
+      }
+      
+      return {
+        'message': 'Sesión iniciada con Google: ${user.email}',
+        'isNewUser': isNewUserResult,
+      };
     } on AppwriteException catch (e) {
       throw Exception('Error al iniciar sesión con Google: ${e.message}');
     }
@@ -147,6 +177,25 @@ class AuthRepositoryImpl implements AuthRepository {
       );
     } on AppwriteException catch (e) {
       throw Exception('Error al actualizar la verificación de email: ${e.message}');
+    }
+  }
+
+  /// Obtiene la información del usuario actualmente autenticado
+  /// - Retorna un mapa con los datos del usuario
+  /// - Lanza excepción si no hay usuario autenticado
+  @override
+  Future<Map<String, dynamic>> getCurrentUser() async {
+    try {
+      final user = await account.get();
+      return {
+        'id': user.$id,
+        'name': user.name,
+        'email': user.email,
+        'emailVerification': user.emailVerification,
+        'createdAt': user.$createdAt,
+      };
+    } on AppwriteException catch (e) {
+      throw Exception('Error al obtener el usuario actual: ${e.message}');
     }
   }
 }

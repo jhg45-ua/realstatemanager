@@ -8,6 +8,7 @@ import 'package:icons_plus/icons_plus.dart';
 
 import 'package:realstatemanager/presentation/providers/providers.dart';
 import 'package:realstatemanager/presentation/widgets/widgets.dart';
+import 'package:realstatemanager/domain/models/models.dart';
 
 /// Pantalla de inicio de sesión que permite a los usuarios autenticarse
 /// mediante email/contraseña o Google.
@@ -31,9 +32,71 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
+  /// Muestra un diálogo para seleccionar el tipo de usuario
+  Future<UserType?> _showUserTypeSelectionDialog() async {
+    return showDialog<UserType>(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Selecciona tu tipo de usuario'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Por favor, selecciona tu rol en la aplicación:'),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: () => Navigator.of(context).pop(UserType.owner),
+                child: const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.home),
+                    SizedBox(width: 8),
+                    Text('Propietario'),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              ElevatedButton(
+                onPressed: () => Navigator.of(context).pop(UserType.company),
+                child: const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.business),
+                    SizedBox(width: 8),
+                    Text('Empresa'),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              ElevatedButton(
+                onPressed: () => Navigator.of(context).pop(UserType.operator),
+                child: const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.build),
+                    SizedBox(width: 8),
+                    Text('Operario'),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Cancelar'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   /// Maneja el proceso de inicio de sesión con Google.
   /// Muestra un indicador de carga durante el proceso y maneja los errores
   /// que puedan surgir durante la autenticación.
+  /// Solo muestra el diálogo de selección de tipo de usuario si es la primera vez que el usuario inicia sesión.
   Future<void> _handleGoogleSignIn() async {
     if (!mounted) return;
     
@@ -47,14 +110,66 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
     );
 
     try {
-      final message = await ref.read(loginWithGoogleProvider.future);
+      // Guardar la hora antes de iniciar la autenticación
+      final beforeAuth = DateTime.now();
+      
+      // Iniciar sesión con Google sin tipo de usuario inicialmente
+      final result = await ref.read(loginWithGoogleProvider('').future);
       
       // Cerrar el indicador de carga
       if (!mounted) return;
       Navigator.of(context).pop();
       
+      // Obtener información del usuario actual
+      final userData = await ref.read(getCurrentUserProvider.future);
+      
+      // Usar el provider isNewUser para determinar si es un usuario nuevo
+      final isNewUserParams = IsNewUserParams(
+        userCreatedAt: userData['createdAt'] ?? DateTime.now().toIso8601String(),
+        beforeAuthTime: beforeAuth,
+      );
+      final isNewUser = await ref.read(isNewUserProvider(isNewUserParams).future);
+      
+      String userType = '';
+      
+      // Si es un nuevo usuario, mostrar diálogo para seleccionar tipo
+      if (isNewUser) {
+        final selectedUserType = await _showUserTypeSelectionDialog();
+        
+        // Si el usuario cancela la selección, no continuar
+        if (selectedUserType == null || !mounted) return;
+        
+        userType = selectedUserType.name;
+        
+        // Actualizar el tipo de usuario
+        await ref.read(loginWithGoogleProvider(userType).future);
+        
+        // Obtener información del usuario después de iniciar sesión
+        final updatedUserData = await ref.read(getCurrentUserProvider.future);
+        
+        // Añadir etiqueta según el tipo de usuario seleccionado
+        final labelParams = UpdateUserLabelsParams(
+          userId: updatedUserData['id'],
+          labels: [userType],
+        );
+        await ref.read(updateUserLabelsProvider(labelParams).future);
+        
+        // Guardar en la base de datos personalizada
+        final newUser = User(
+          userId: updatedUserData['id'],
+          // Usar la parte antes del @ como nombre de usuario
+          name: updatedUserData['email'].split('@')[0],
+          email: updatedUserData['email'],
+          password: '',
+          userType: selectedUserType,
+          creationDate: DateTime.now(),
+          updateDate: DateTime.now(),
+        );
+        await ref.read(addUserDbProvider(newUser).future);
+      }
+      
       // Mostrar mensaje de éxito
-      showCustomSnackbar(context, message);
+      showCustomSnackbar(context, result['message']);
       
       // Redirigir a home
       if (!mounted) return;
