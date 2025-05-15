@@ -39,12 +39,14 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
     final selectedUserType = await showDialog<UserType>(
       context: context,
       barrierDismissible: false,
+
       builder: (BuildContext context) {
         return AlertDialog(
           title: const Text('Selecciona tu tipo de usuario'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+
               const Text('Por favor, selecciona tu rol en la aplicación:'),
               const SizedBox(height: 16),
               ElevatedButton(
@@ -58,7 +60,9 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
                   ],
                 ),
               ),
+
               const SizedBox(height: 8),
+
               ElevatedButton(
                 onPressed: () => Navigator.of(context).pop(UserType.company),
                 child: const Row(
@@ -70,8 +74,10 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
                   ],
                 ),
               ),
+
               const SizedBox(height: 8),
               ElevatedButton(
+
                 onPressed: () => Navigator.of(context).pop(UserType.operator),
                 child: const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -82,8 +88,10 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
                   ],
                 ),
               ),
+
             ],
           ),
+
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
@@ -93,9 +101,11 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
         );
       },
     );
+
     if (selectedUserType != null) {
       loginController.onUserTypeChanged(selectedUserType);
     }
+
     return selectedUserType;
   }
 
@@ -197,7 +207,9 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
                           )
                         : const Text('Iniciar Sesión'),
                   ),
+                  
                   const SizedBox(width: 70),
+                  
                   ElevatedButton(
                     onPressed: () {
                       context.push('/signup');
@@ -238,7 +250,7 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
                     ? const SizedBox(
                         width: 24,
                         height: 24,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        child: CircularProgressIndicator(strokeWidth: 1),
                       )
                     : Brand(Brands.google),
                 label: const Text('Iniciar sesión con Google'),
