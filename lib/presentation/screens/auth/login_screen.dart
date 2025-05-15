@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,6 +10,7 @@ import 'package:icons_plus/icons_plus.dart';
 import 'package:realstatemanager/presentation/providers/providers.dart';
 import 'package:realstatemanager/presentation/widgets/widgets.dart';
 import 'package:realstatemanager/domain/models/models.dart';
+import 'package:realstatemanager/presentation/controllers/controllers.dart';
 
 /// Pantalla de inicio de sesión que permite a los usuarios autenticarse
 /// mediante email/contraseña o Google.
@@ -21,9 +23,10 @@ class LoginScreen extends ConsumerStatefulWidget {
 }
 
 class _LoginScreenView extends ConsumerState<LoginScreen> {
-
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+
+  bool _isGoogleLoading = false;
 
   @override
   void dispose() {
@@ -33,8 +36,8 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
   }
 
   /// Muestra un diálogo para seleccionar el tipo de usuario
-  Future<UserType?> _showUserTypeSelectionDialog() async {
-    return showDialog<UserType>(
+  Future<UserType?> _showUserTypeSelectionDialog(LoginController loginController) async {
+    final selectedUserType = await showDialog<UserType>(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
@@ -91,160 +94,39 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
         );
       },
     );
-  }
-
-  /// Maneja el proceso de inicio de sesión con Google.
-  /// Muestra un indicador de carga durante el proceso y maneja los errores
-  /// que puedan surgir durante la autenticación.
-  /// Solo muestra el diálogo de selección de tipo de usuario si es la primera vez que el usuario inicia sesión.
-  Future<void> _handleGoogleSignIn() async {
-    if (!mounted) return;
-    
-    // Mostrar indicador de carga
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => const Center(
-        child: CircularProgressIndicator(),
-      ),
-    );
-
-    try {
-      // Guardar la hora antes de iniciar la autenticación
-      final beforeAuth = DateTime.now();
-      
-      // Iniciar sesión con Google sin tipo de usuario inicialmente
-      final result = await ref.read(loginWithGoogleProvider('').future);
-      
-      // Cerrar el indicador de carga
-      if (!mounted) return;
-      Navigator.of(context).pop();
-      
-      // Obtener información del usuario actual
-      final userData = await ref.read(getCurrentUserProvider.future);
-      
-      // Usar el provider isNewUser para determinar si es un usuario nuevo
-      final isNewUserParams = IsNewUserParams(
-        userCreatedAt: userData['createdAt'] ?? DateTime.now().toIso8601String(),
-        beforeAuthTime: beforeAuth,
-      );
-      final isNewUser = await ref.read(isNewUserProvider(isNewUserParams).future);
-      
-      String userType = '';
-      
-      // Si es un nuevo usuario, mostrar diálogo para seleccionar tipo
-      if (isNewUser) {
-        final selectedUserType = await _showUserTypeSelectionDialog();
-        
-        // Si el usuario cancela la selección, no continuar
-        if (selectedUserType == null || !mounted) return;
-        
-        userType = selectedUserType.name;
-        
-        // Actualizar el tipo de usuario
-        await ref.read(loginWithGoogleProvider(userType).future);
-        
-        // Obtener información del usuario después de iniciar sesión
-        final updatedUserData = await ref.read(getCurrentUserProvider.future);
-        
-        // Añadir etiqueta según el tipo de usuario seleccionado
-        final labelParams = UpdateUserLabelsParams(
-          userId: updatedUserData['id'],
-          labels: [userType],
-        );
-        await ref.read(updateUserLabelsProvider(labelParams).future);
-        
-        // Guardar en la base de datos personalizada
-        final newUser = User(
-          userId: updatedUserData['id'],
-          // Usar la parte antes del @ como nombre de usuario
-          name: updatedUserData['email'].split('@')[0],
-          email: updatedUserData['email'],
-          password: '',
-          userType: selectedUserType,
-          creationDate: DateTime.now(),
-          updateDate: DateTime.now(),
-        );
-        await ref.read(addUserDbProvider(newUser).future);
-      }
-      
-      // Mostrar mensaje de éxito
-      showCustomSnackbar(context, result['message']);
-      
-      // Redirigir a home
-      if (!mounted) return;
-      context.go('/home');
-      
-    } catch (error) {
-      if (!mounted) return;
-      
-      // Cerrar el indicador de carga si está abierto
-      if (Navigator.canPop(context)) {
-        Navigator.of(context).pop();
-      }
-      
-      // Mostrar mensaje de error más descriptivo
-      String errorMessage = 'Error al iniciar sesión con Google';
-      if (error.toString().contains('network connection was lost')) {
-        errorMessage = 'Error de conexión. Por favor, verifica tu conexión a internet y los permisos de red de la aplicación.';
-      } else if (error.toString().contains('permission denied')) {
-        errorMessage = 'Permiso denegado. Por favor, verifica los permisos de red en la configuración de tu dispositivo.';
-      }
-      
-      showCustomSnackbar(context, errorMessage);
+    if (selectedUserType != null) {
+      loginController.onUserTypeChanged(selectedUserType);
     }
-  }
-
-  Future<void> _handleEmailLogin() async {
-    if (!mounted) return;
-
-    final inputEmail = _emailController.text.trim();
-    final inputPasswd = _passwordController.text.trim();
-
-    if (inputEmail.isEmpty || inputPasswd.isEmpty) {
-      showCustomSnackbar(context, 'Completa todos los campos');
-      return;
-    }
-
-    final params = LoginParams(
-      email: inputEmail, 
-      password: inputPasswd
-    );
-
-    if (kDebugMode) {
-      print('Login con email: $inputEmail, contraseña: $inputPasswd');
-    }
-
-    try {
-      final message = await ref.read(loginUserProvider(params).future);
-      
-      if (!mounted) return;
-      showCustomSnackbar(context, message);
-      context.go('/home');
-      
-    } catch (error) {
-      if (!mounted) return;
-      
-      if (error.toString().contains('email_not_verified')) {
-        showCustomSnackbar(context, 'Se ha reenviado un correo de verificación a tu email. Por favor, verifica tu cuenta antes de iniciar sesión., Vuelve a pulsar el botón de iniciar sesión cuando lo hayas verificado.');
-      } else {
-        showCustomSnackbar(context, error.toString());
-      }
-    }
+    return selectedUserType;
   }
 
   @override
   Widget build(BuildContext context) {
     final isDarkMode = ref.watch(themeNotifierProvider).isDarkMode;
+    final loginState = ref.watch(loginControllerProvider);
+    final loginController = ref.read(loginControllerProvider.notifier);
+
+    // Manejar errores y éxito
+    ref.listen(loginControllerProvider, (previous, current) async {
+      if (current.state == LoginState.error && current.errorMessage != null) {
+        setState(() { _isGoogleLoading = false; });
+        showCustomSnackbar(context, current.errorMessage!);
+      } else if (current.state == LoginState.success) {
+        setState(() { _isGoogleLoading = false; });
+        showCustomSnackbar(context, 'Inicio de sesión exitoso');
+        context.go('/home');
+      }
+    });
+
     return Scaffold(
       appBar: AppBar(
         actions: [
           IconButton(
-            onPressed: (){
+            onPressed: () {
               ref.read(themeNotifierProvider.notifier).toggleDarkmode();
-            }, 
-            icon: Icon(isDarkMode ? Icons.dark_mode_outlined : Icons.light_mode_outlined)
-          )
+            },
+            icon: Icon(isDarkMode ? Icons.dark_mode_outlined : Icons.light_mode_outlined),
+          ),
         ],
       ),
       
@@ -297,28 +179,69 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   ElevatedButton(
-                    onPressed: _handleEmailLogin,
-                    child: const Text('Iniciar Sesión'),
+                    onPressed: loginState.state == LoginState.loading && !_isGoogleLoading
+                        ? null
+                        : () async {
+                            final success = await loginController.handleEmailLogin(
+                              email: _emailController.text.trim(),
+                              password: _passwordController.text.trim(),
+                            );
+                            if (success) {
+                              if (kDebugMode) {
+                                print('Login exitoso con email: \\${_emailController.text.trim()}');
+                              }
+                            }
+                          },
+                    child: (loginState.state == LoginState.loading && !_isGoogleLoading)
+                        ? const CircularProgressIndicator(
+                            constraints: BoxConstraints(minHeight: 28, minWidth: 28),
+                          )
+                        : const Text('Iniciar Sesión'),
                   ),
-                  const SizedBox(width: 70,),
+                  const SizedBox(width: 70),
                   ElevatedButton(
                     onPressed: () {
                       context.push('/signup');
-                    }, 
-                    child: const Text('Registrarse')
+                    },
+                    child: const Text('Registrarse'),
                   ),
                 ],
               ),
 
               const SizedBox(height: 20),
-              
               const Text('O inicia sesión con'),
-              
               const SizedBox(height: 20),
 
               ElevatedButton.icon(
-                onPressed: _handleGoogleSignIn,
-                icon: Brand(Brands.google),
+                onPressed: _isGoogleLoading
+                    ? null
+                    : () async {
+                        setState(() { _isGoogleLoading = true; });
+                        await loginController.handleGoogleLoginWithFlow(
+                          onSelectUserType: () => _showUserTypeSelectionDialog(loginController),
+                          context: context,
+                          onSuccess: (message) {
+                            setState(() { _isGoogleLoading = false; });
+                            showCustomSnackbar(context, message);
+                            context.go('/home');
+                          },
+                          onError: (error) {
+                            setState(() { _isGoogleLoading = false; });
+                            if (error.contains('PlatformException') && error.contains('CANCELED')) {
+                              showCustomSnackbar(context, 'Inicio de sesión cancelado por el usuario');
+                            } else {
+                              showCustomSnackbar(context, error);
+                            }
+                          },
+                        );
+                      },
+                icon: _isGoogleLoading
+                    ? const SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Brand(Brands.google),
                 label: const Text('Iniciar sesión con Google'),
               ),
             ],
