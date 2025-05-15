@@ -1,0 +1,116 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:realstatemanager/domain/models/models.dart';
+import 'package:realstatemanager/presentation/providers/providers.dart';
+
+// Estados posibles del proceso de registro
+enum SignupState { initial, loading, success, error }
+
+// Provider para el controlador de registro
+final signupControllerProvider = StateNotifierProvider<SignupController, SignupControllerState>((ref) {
+  return SignupController(ref);
+});
+
+// Clase para el estado del controlador de registro
+class SignupControllerState {
+  final SignupState state;
+  final String? errorMessage;
+  final UserType? selectedUserType;
+  
+  SignupControllerState({ this.state = SignupState.initial, this.errorMessage, this.selectedUserType });
+  
+  SignupControllerState copyWith({
+    SignupState? state,
+    String? errorMessage,
+    UserType? selectedUserType,
+    bool clearError = false,
+    bool clearSelectedUserType = false,
+  }) {
+    return SignupControllerState(
+      state: state ?? this.state,
+      errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
+      selectedUserType: clearSelectedUserType ? null : selectedUserType ?? this.selectedUserType,
+    );
+  }
+}
+
+// Clase para el controlador de registro
+class SignupController extends StateNotifier<SignupControllerState> {
+  final Ref _ref;
+  
+  SignupController(this._ref) : super(SignupControllerState());
+  
+  // Maneja el cambio de tipo de usuario
+  void onUserTypeChanged(UserType value) {
+    final currentSelected = state.selectedUserType;
+    
+    // Si el tipo seleccionado es el mismo, lo deseleccionamos
+    if (currentSelected == value) {
+      state = state.copyWith(clearSelectedUserType: true);
+    } else {
+      state = state.copyWith(selectedUserType: value);
+    }
+  }
+  
+  // Maneja el proceso de registro
+  Future<bool> handleSignup({required String email, required String password}) async {
+    // Validación básica
+    if (email.isEmpty || password.isEmpty || state.selectedUserType == null) {
+      state = state.copyWith(state: SignupState.error, errorMessage: 'Completa todos los campos');
+      return false;
+    }
+    
+    // Actualizar estado a cargando
+    state = state.copyWith(
+      state: SignupState.loading,
+      clearError: true
+    );
+    
+    try {
+      final params = SignupParams(
+        email: email,
+        password: password,
+        userType: state.selectedUserType!.name,
+      );
+      
+      // Llamar al caso de uso para el registro
+      final result = await _ref.read(signupUserProvider(params).future);
+      final userId = result['userId']!;
+      
+      // Añadir etiqueta según el tipo de usuario seleccionado
+      final labelParams = UpdateUserLabelsParams(
+        userId: userId,
+        labels: [state.selectedUserType!.name],
+      );
+      await _ref.read(updateUserLabelsProvider(labelParams).future);
+      
+      // Guardar en la base de datos personalizada
+      final user = User(
+        userId: userId,
+        name: email.split('@')[0],
+        email: email,
+        password: '',
+        userType: state.selectedUserType!,
+        creationDate: DateTime.now(),
+        updateDate: DateTime.now(),
+      );
+      await _ref.read(addUserDbProvider(user).future);
+      
+      // Actualizar estado a éxito
+      state = state.copyWith(
+        state: SignupState.success,
+        clearError: true
+      );
+      
+      return true;
+    } catch (error) {
+      // Actualizar estado a error
+      state = state.copyWith(
+        state: SignupState.error,
+        errorMessage: error.toString()
+      );
+      
+      return false;
+    }
+  }
+} 
