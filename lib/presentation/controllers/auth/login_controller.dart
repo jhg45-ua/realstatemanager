@@ -134,8 +134,9 @@ class LoginController extends StateNotifier<LoginControllerState> {
         );
         await _ref.read(addUserDbProvider(newUser).future);
       } else {
-        // Si no es nuevo, puedes obtener el tipo de usuario de userData si lo necesitas
+        // Si no es nuevo, obtener el tipo de usuario de userData
         userType = userData['userType'] ?? '';
+        // No se llama a onSelectUserType para usuarios existentes
       }
 
       state = state.copyWith(state: LoginState.success, clearError: true);

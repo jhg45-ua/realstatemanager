@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 
 import 'package:realstatemanager/presentation/providers/providers.dart';
 import 'package:realstatemanager/presentation/widgets/widgets.dart';
-import 'package:realstatemanager/domain/models/models.dart';
 import 'package:realstatemanager/presentation/controllers/controllers.dart';
 
 class SignupScreen extends ConsumerStatefulWidget {
@@ -106,35 +105,6 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
 
               const SizedBox(height: 30),
 
-              // User Type (Horizontal radio buttons with deselection)
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('Selecciona tipo de usuario:'),
-                  const SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      ChoiceChip(
-                        label: const Text('Propietario'),
-                        selected: signupState.selectedUserType == UserType.owner,
-                        onSelected: (_) => signupController.onUserTypeChanged(UserType.owner),
-                      ),
-                      ChoiceChip(
-                        label: const Text('Empresa'),
-                        selected: signupState.selectedUserType == UserType.company,
-                        onSelected: (_) => signupController.onUserTypeChanged(UserType.company),
-                      ),
-                      ChoiceChip(
-                        label: const Text('Operario'),
-                        selected: signupState.selectedUserType == UserType.operator,
-                        onSelected: (_) => signupController.onUserTypeChanged(UserType.operator),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-
               const SizedBox(height: 20),
 
               // Boton de Registro
@@ -142,14 +112,16 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
                 onPressed: signupState.state == SignupState.loading 
                   ? null 
                   : () async {
+                      final selectedUserType = await UserTypeSelectionDialog.show(context);
+                      if (selectedUserType == null) return;
+                      signupController.onUserTypeChanged(selectedUserType);
                       final success = await signupController.handleSignup(
                         email: _emailController.text.trim(),
                         password: _passwordController.text.trim(),
                       );
-                      
                       if (success) {
                         if (kDebugMode) {
-                          print('Signup exitoso con email: ${_emailController.text.trim()}');
+                          print('Signup exitoso con email: \\${_emailController.text.trim()}');
                         }
                       }
                     },

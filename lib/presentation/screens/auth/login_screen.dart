@@ -8,7 +8,6 @@ import 'package:icons_plus/icons_plus.dart';
 
 import 'package:realstatemanager/presentation/providers/providers.dart';
 import 'package:realstatemanager/presentation/widgets/widgets.dart';
-import 'package:realstatemanager/domain/models/models.dart';
 import 'package:realstatemanager/presentation/controllers/controllers.dart';
 
 /// Pantalla de inicio de sesión que permite a los usuarios autenticarse
@@ -32,81 +31,6 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
-  }
-
-  /// Muestra un diálogo para seleccionar el tipo de usuario
-  Future<UserType?> _showUserTypeSelectionDialog(LoginController loginController) async {
-    final selectedUserType = await showDialog<UserType>(
-      context: context,
-      barrierDismissible: false,
-
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Selecciona tu tipo de usuario'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-
-              const Text('Por favor, selecciona tu rol en la aplicación:'),
-              const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: () => Navigator.of(context).pop(UserType.owner),
-                child: const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.home),
-                    SizedBox(width: 8),
-                    Text('Propietario'),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 8),
-
-              ElevatedButton(
-                onPressed: () => Navigator.of(context).pop(UserType.company),
-                child: const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.business),
-                    SizedBox(width: 8),
-                    Text('Empresa'),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 8),
-              ElevatedButton(
-
-                onPressed: () => Navigator.of(context).pop(UserType.operator),
-                child: const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.build),
-                    SizedBox(width: 8),
-                    Text('Operario'),
-                  ],
-                ),
-              ),
-
-            ],
-          ),
-
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cancelar'),
-            ),
-          ],
-        );
-      },
-    );
-
-    if (selectedUserType != null) {
-      loginController.onUserTypeChanged(selectedUserType);
-    }
-
-    return selectedUserType;
   }
 
   @override
@@ -229,7 +153,12 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
                     : () async {
                         setState(() { _isGoogleLoading = true; });
                         await loginController.handleGoogleLoginWithFlow(
-                          onSelectUserType: () => _showUserTypeSelectionDialog(loginController),
+                          onSelectUserType: () async {
+                            final selectedUserType = await UserTypeSelectionDialog.show(context);
+                            if (selectedUserType == null) return null;
+                            loginController.onUserTypeChanged(selectedUserType);
+                            return selectedUserType;
+                          },
                           context: context,
                           onSuccess: (message) {
                             setState(() { _isGoogleLoading = false; });
