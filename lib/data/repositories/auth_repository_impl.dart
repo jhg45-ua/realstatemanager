@@ -13,14 +13,19 @@ class AuthRepositoryImpl implements AuthRepository {
   /// - Utiliza Appwrite para crear la cuenta
   /// - Retorna mensaje de éxito o lanza excepción en caso de error
   @override
-  Future<Map<String, String>> signup({required String email, required String password, required String userType}) async {
+  Future<Map<String, String>> signup({
+    required String email, 
+    required String password, 
+    required String userType,
+    required String name,
+  }) async {
     try {
       final userId = ID.unique();
       final result = await account.create(
         userId: userId, 
         email: email, 
         password: password, 
-        name: userType
+        name: name
       );
       
       // Crear sesión después de la creación de la cuenta
@@ -135,10 +140,10 @@ class AuthRepositoryImpl implements AuthRepository {
       
       // Si es un nuevo usuario y se proporciona un tipo de usuario, actualizar el perfil
       if (isNewUserResult && userType.isNotEmpty) {
-        // Extraer el nombre del email (parte antes del @)
-        final username = user.email.split('@')[0];
+        // Usar el nombre real del usuario de Google
+        final username = user.name;
         
-        // Actualizar el nombre del usuario con la parte antes del @
+        // Actualizar el nombre del usuario con su nombre real
         await account.updateName(name: username);
       }
       

@@ -86,46 +86,53 @@ class LoginController extends StateNotifier<LoginControllerState> {
       // Guardar la hora antes de iniciar la autenticación
       final beforeAuth = DateTime.now();
 
-      // Intentar login con Google sin tipo de usuario
+      // Primero intentar login con Google sin tipo de usuario
       final result = await _ref.read(loginWithGoogleProvider('').future);
 
       // Obtener información del usuario actual
       var userData = await _ref.read(getCurrentUserProvider.future);
 
-      // Verificar si es un usuario nuevo
+      // Verificar si el usuario ya tiene un tipo asignado en la base de datos
+      final existingUserType = userData['userType'];
+      if (existingUserType != null && existingUserType.isNotEmpty) {
+        // Si ya tiene tipo asignado, no es necesario pedirlo de nuevo
+        state = state.copyWith(state: LoginState.success, clearError: true);
+        if (onSuccess != null) onSuccess(result['message'] ?? 'Inicio de sesión exitoso');
+        return true;
+      }
+
+      // Si no tiene tipo asignado, verificar si es usuario nuevo
       final isNewUserParams = IsNewUserParams(
         userCreatedAt: userData['createdAt'] ?? DateTime.now().toIso8601String(),
         beforeAuthTime: beforeAuth,
       );
       final isNewUser = await _ref.read(isNewUserProvider(isNewUserParams).future);
 
-      String userType = '';
-
       if (isNewUser) {
-        // Si es nuevo, pedir tipo de usuario SOLO UNA VEZ
+        // Si es nuevo, pedir tipo de usuario
         final selectedUserType = await onSelectUserType();
         if (selectedUserType == null) {
           state = state.copyWith(state: LoginState.initial);
           return false;
         }
         state = state.copyWith(selectedUserType: selectedUserType);
-        userType = selectedUserType.name;
+
         // Actualizar el tipo de usuario en Google
-        await _ref.read(loginWithGoogleProvider(userType).future);
+        await _ref.read(loginWithGoogleProvider(selectedUserType.name).future);
         // Volver a obtener la info del usuario tras el segundo login
         userData = await _ref.read(getCurrentUserProvider.future);
 
         // Añadir etiqueta según el tipo de usuario seleccionado
         final labelParams = UpdateUserLabelsParams(
           userId: userData['id'],
-          labels: [userType],
+          labels: [selectedUserType.name],
         );
         await _ref.read(updateUserLabelsProvider(labelParams).future);
 
         // Guardar en la base de datos personalizada
         final newUser = User(
           userId: userData['id'],
-          name: userData['email'].split('@')[0],
+          name: userData['name'],
           email: userData['email'],
           password: '',
           userType: selectedUserType,
@@ -133,10 +140,6 @@ class LoginController extends StateNotifier<LoginControllerState> {
           updateDate: DateTime.now(),
         );
         await _ref.read(addUserDbProvider(newUser).future);
-      } else {
-        // Si no es nuevo, obtener el tipo de usuario de userData
-        userType = userData['userType'] ?? '';
-        // No se llama a onSelectUserType para usuarios existentes
       }
 
       state = state.copyWith(state: LoginState.success, clearError: true);

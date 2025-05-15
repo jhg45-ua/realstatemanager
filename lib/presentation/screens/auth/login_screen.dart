@@ -126,8 +126,10 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
                             }
                           },
                     child: (loginState.state == LoginState.loading && !_isGoogleLoading)
-                        ? const CircularProgressIndicator(
-                            constraints: BoxConstraints(minHeight: 28, minWidth: 28),
+                        ? const SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(strokeWidth: 1),
                           )
                         : const Text('Iniciar Sesión'),
                   ),

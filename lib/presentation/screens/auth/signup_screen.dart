@@ -21,12 +21,14 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
 
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _nameController = TextEditingController();
 
   @override
   void dispose() {
     super.dispose();
     _emailController.dispose();
     _passwordController.dispose();
+    _nameController.dispose();
   }
 
   @override
@@ -82,6 +84,17 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
 
               const SizedBox(height: 20),
 
+              // Name
+              TextField(
+                controller: _nameController,
+                decoration: const InputDecoration(
+                  labelText: 'Nombre',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
               // Email
               TextField(
                 controller: _emailController,
@@ -118,6 +131,7 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
                       final success = await signupController.handleSignup(
                         email: _emailController.text.trim(),
                         password: _passwordController.text.trim(),
+                        name: _nameController.text.trim(),
                       );
                       if (success) {
                         if (kDebugMode) {
@@ -126,9 +140,11 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
                       }
                     },
                 child: signupState.state == SignupState.loading
-                  ? const CircularProgressIndicator(
-                    constraints: BoxConstraints(minHeight: 28, minWidth: 28),
-                  )
+                  ? const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(strokeWidth: 1),
+                    )
                   : const Text('Registrarse'),
               ),
 

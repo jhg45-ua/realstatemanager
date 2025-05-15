@@ -13,8 +13,14 @@ class SignupParams {
   final String email;
   final String password;
   final String userType;
+  final String name;
 
-  SignupParams({required this.email, required this.password, required this.userType});
+  SignupParams({
+    required this.email, 
+    required this.password, 
+    required this.userType,
+    required this.name,
+  });
 }
 
 class LoginParams {
@@ -45,7 +51,8 @@ final signupUserProvider = FutureProvider.family<Map<String, String>, SignupPara
   final result = await signupUseUsecase.call(
     email: params.email, 
     password: params.password, 
-    userType: params.userType
+    userType: params.userType,
+    name: params.name,
   );
   return result;
 });

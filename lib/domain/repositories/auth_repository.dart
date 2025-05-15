@@ -1,5 +1,10 @@
 abstract class AuthRepository {
-  Future<Map<String, String>> signup({required String email, required String password, required String userType});
+  Future<Map<String, String>> signup({
+    required String email, 
+    required String password, 
+    required String userType,
+    required String name,
+  });
   Future<String> login({required String email, required String password});
   Future<void> logout();
   Future<Map<String, dynamic>> loginWithGoogle({required String userType});

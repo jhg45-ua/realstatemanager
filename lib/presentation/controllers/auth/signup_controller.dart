@@ -53,9 +53,13 @@ class SignupController extends StateNotifier<SignupControllerState> {
   }
   
   // Maneja el proceso de registro
-  Future<bool> handleSignup({required String email, required String password}) async {
+  Future<bool> handleSignup({
+    required String email, 
+    required String password,
+    required String name,
+  }) async {
     // Validación básica
-    if (email.isEmpty || password.isEmpty || state.selectedUserType == null) {
+    if (email.isEmpty || password.isEmpty || name.isEmpty || state.selectedUserType == null) {
       state = state.copyWith(state: SignupState.error, errorMessage: 'Completa todos los campos');
       return false;
     }
@@ -71,6 +75,7 @@ class SignupController extends StateNotifier<SignupControllerState> {
         email: email,
         password: password,
         userType: state.selectedUserType!.name,
+        name: name,
       );
       
       // Llamar al caso de uso para el registro
@@ -87,7 +92,7 @@ class SignupController extends StateNotifier<SignupControllerState> {
       // Guardar en la base de datos personalizada
       final user = User(
         userId: userId,
-        name: email.split('@')[0],
+        name: name,
         email: email,
         password: '',
         userType: state.selectedUserType!,
