@@ -13,7 +13,11 @@ class IncidentsScreen extends StatefulWidget {
 }
 
 class _IncidentsScreenState extends State<IncidentsScreen> {
+  
+  // Lista de fotos adjuntas
   List<String> uploadedPhotos = [];
+
+  // Prioridad seleccionada
   String selectedPriority = 'Baja';
 
   @override
@@ -50,24 +54,42 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
 
+              // Fotos adjuntas con icono de eliminar solo si hay fotos
               const SizedBox(height: 8),
               if (uploadedPhotos.isNotEmpty)
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
-                  children: uploadedPhotos
-                      .map((photo) => Container(
-                            width: 80,
-                            height: 80,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8),
-                              image: DecorationImage(
-                                image: FileImage(File(photo)),
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-                          ))
-                      .toList(),
+                  children: uploadedPhotos.asMap()
+                  .map((index, photos) => MapEntry(
+                    index, 
+                    Stack(
+                      children: [
+                        Container(
+                          width: 80,
+                          height: 80,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(8),
+                            image: DecorationImage(image: FileImage(File(photos)), fit: BoxFit.cover)
+                          ),
+                        ),
+                        Positioned(
+                          right: 0,
+                          child: IconButton(
+                            onPressed: () {
+                              setState(() {
+                                uploadedPhotos.removeAt(index);
+                              });
+                            }, 
+                            icon: Icon(
+                              Icons.delete_outlined, 
+                              color: Colors.white,
+                            )
+                          ),
+                        )
+                      ],
+                    )
+                  )).values.toList(),
                 ),
                 
               const SizedBox(height: 8),
