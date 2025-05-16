@@ -88,19 +88,18 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
               ),
               
               const SizedBox(height: 8),
-              DropdownButtonFormField(
+              DropdownButtonFormField<String>(
                 value: selectedPriority,
-
                 decoration: InputDecoration(
                   labelText: 'Selecciona la prioridad',
-                  labelStyle: TextStyle(color: Colors.grey[800]),
+                  labelStyle: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide(color: Colors.grey[400]!),
+                    borderSide: BorderSide(color: Theme.of(context).dividerColor),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide(color: Colors.grey[400]!),
+                    borderSide: BorderSide(color: Theme.of(context).dividerColor),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
@@ -108,10 +107,10 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
                   ),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                 ),
-                dropdownColor: Colors.white,
-                icon: Icon(Icons.arrow_drop_down, color: Colors.grey[800]),
+                dropdownColor: Theme.of(context).scaffoldBackgroundColor,
+                icon: Icon(Icons.arrow_drop_down, color: Theme.of(context).textTheme.bodyLarge?.color),
                 iconSize: 24,
-                style: TextStyle(color: Colors.grey[800], fontSize: 16),
+                style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: 16),
                 items: [
                   DropdownMenuItem(
                     value: 'Baja',
