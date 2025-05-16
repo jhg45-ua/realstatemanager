@@ -1,0 +1,158 @@
+import 'package:flutter/material.dart';
+import 'package:realstatemanager/presentation/widgets/widgets.dart';
+
+class IncidentsScreen extends StatefulWidget {
+  static const String name = 'incidents_screen';
+
+  const IncidentsScreen({super.key});
+
+  @override
+  State<IncidentsScreen> createState() => _IncidentsScreenState();
+}
+
+class _IncidentsScreenState extends State<IncidentsScreen> {
+  List<String> uploadedPhotos = [];
+  String selectedPriority = 'Baja';
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Reportar Incidente')),
+      body: UnfocusOnTap(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+
+              Text(
+                'Descripción del incidente',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+
+              TextFormField(
+                maxLines: 5,
+                decoration: InputDecoration(
+                  hintText: 'Describe el incidente aquí...',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  contentPadding: const EdgeInsets.all(12),
+                ),
+              ),
+              
+              const SizedBox(height: 20),
+              Text(
+                'Fotos adjuntas',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+
+              const SizedBox(height: 8),
+              if (uploadedPhotos.isNotEmpty)
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: uploadedPhotos
+                      .map((photo) => Container(
+                            width: 80,
+                            height: 80,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8),
+                              image: DecorationImage(
+                                image: NetworkImage(photo),
+                                fit: BoxFit.cover,
+                              ),
+                            ),
+                          ))
+                      .toList(),
+                ),
+                
+              const SizedBox(height: 8),
+              ElevatedButton.icon(
+                onPressed: () {},
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                icon: const Icon(Icons.photo),
+                label: const Text('Añadir fotos'),
+              ),
+
+              const SizedBox(height: 20),
+              Text(
+                'Prioridad',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+              
+              const SizedBox(height: 8),
+              DropdownButtonFormField(
+                value: selectedPriority,
+
+                decoration: InputDecoration(
+                  labelText: 'Selecciona la prioridad',
+                  labelStyle: TextStyle(color: Colors.grey[800]),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(color: Colors.grey[400]!),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(color: Colors.grey[400]!),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(color: Theme.of(context).primaryColor),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+                ),
+                dropdownColor: Colors.white,
+                icon: Icon(Icons.arrow_drop_down, color: Colors.grey[800]),
+                iconSize: 24,
+                style: TextStyle(color: Colors.grey[800], fontSize: 16),
+                items: [
+                  DropdownMenuItem(
+                    value: 'Baja',
+                    child: Text('Baja', style: TextStyle(color: Colors.green)),
+                  ),
+                  DropdownMenuItem(
+                    value: 'Media',
+                    child: Text('Media', style: TextStyle(color: Colors.orange)),
+                  ),
+                  DropdownMenuItem(
+                    value: 'Alta',
+                    child: Text('Alta', style: TextStyle(color: Colors.red)),
+                  ),
+                ],
+                onChanged: (String? value) {
+                  setState(() {
+                    selectedPriority = value!;
+                  });
+                },
+              ),
+              
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  style: ElevatedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  child: const Text('Enviar Incidencia'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

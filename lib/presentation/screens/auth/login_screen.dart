@@ -63,130 +63,132 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
         ],
       ),
       
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
+      body: UnfocusOnTap(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
 
-              // Logo
-              const Image(image: AssetImage('assets/images/logo-color-fixflats-light.png'), width: double.infinity,),
-              // const Image(image: AssetImage('assets/images/PANTALLA-APP.png'), height: 300, width: 300,),
+                // Logo
+                const Image(image: AssetImage('assets/images/logo-color-fixflats-light.png'), width: double.infinity,),
+                // const Image(image: AssetImage('assets/images/PANTALLA-APP.png'), height: 300, width: 300,),
 
-              // Debug Space
-              // Container(
-              //   height: 340, 
-              //   width: 340, 
-              //   color: Colors.blue[400],
-              //   child: Center(child: Text('Logo Placeholder')),
-              // ),
+                // Debug Space
+                // Container(
+                //   height: 340, 
+                //   width: 340, 
+                //   color: Colors.blue[400],
+                //   child: Center(child: Text('Logo Placeholder')),
+                // ),
 
-              const SizedBox(height: 20),
+                const SizedBox(height: 20),
 
-              // Email
-              TextField(
-                controller: _emailController,
-                decoration: const InputDecoration(
-                  labelText: 'Correo electrónico',
-                  border: OutlineInputBorder(),
+                // Email
+                TextField(
+                  controller: _emailController,
+                  decoration: const InputDecoration(
+                    labelText: 'Correo electrónico',
+                    border: OutlineInputBorder(),
+                  ),
                 ),
-              ),
 
-              const SizedBox(height: 20),
+                const SizedBox(height: 20),
 
-              // Password
-              TextField(
-                controller: _passwordController,
-                obscureText: true,
-                decoration: const InputDecoration(
-                  labelText: 'Contraseña',
-                  border: OutlineInputBorder(),
+                // Password
+                TextField(
+                  controller: _passwordController,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Contraseña',
+                    border: OutlineInputBorder(),
+                  ),
                 ),
-              ),
 
-              const SizedBox(height: 30),
+                const SizedBox(height: 30),
 
-              // Login button
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  ElevatedButton(
-                    onPressed: loginState.state == LoginState.loading && !_isGoogleLoading
-                        ? null
-                        : () async {
-                            final success = await loginController.handleEmailLogin(
-                              email: _emailController.text.trim(),
-                              password: _passwordController.text.trim(),
-                            );
-                            if (success) {
-                              if (kDebugMode) {
-                                print('Login exitoso con email: \\${_emailController.text.trim()}');
+                // Login button
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    ElevatedButton(
+                      onPressed: loginState.state == LoginState.loading && !_isGoogleLoading
+                          ? null
+                          : () async {
+                              final success = await loginController.handleEmailLogin(
+                                email: _emailController.text.trim(),
+                                password: _passwordController.text.trim(),
+                              );
+                              if (success) {
+                                if (kDebugMode) {
+                                  print('Login exitoso con email: \\${_emailController.text.trim()}');
+                                }
                               }
-                            }
-                          },
-                    child: (loginState.state == LoginState.loading && !_isGoogleLoading)
-                        ? const SizedBox(
-                            width: 24,
-                            height: 24,
-                            child: CircularProgressIndicator(strokeWidth: 1),
-                          )
-                        : const Text('Iniciar Sesión'),
-                  ),
-                  
-                  const SizedBox(width: 70),
-                  
-                  ElevatedButton(
-                    onPressed: () {
-                      context.push('/signup');
-                    },
-                    child: const Text('Registrarse'),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 20),
-              const Text('O inicia sesión con'),
-              const SizedBox(height: 20),
-
-              ElevatedButton.icon(
-                onPressed: _isGoogleLoading
-                    ? null
-                    : () async {
-                        setState(() { _isGoogleLoading = true; });
-                        await loginController.handleGoogleLoginWithFlow(
-                          onSelectUserType: () async {
-                            final selectedUserType = await UserTypeSelectionDialog.show(context);
-                            if (selectedUserType == null) return null;
-                            loginController.onUserTypeChanged(selectedUserType);
-                            return selectedUserType;
-                          },
-                          context: context,
-                          onSuccess: (message) {
-                            setState(() { _isGoogleLoading = false; });
-                            showCustomSnackbar(context, message);
-                            context.go('/home');
-                          },
-                          onError: (error) {
-                            setState(() { _isGoogleLoading = false; });
-                            if (error.contains('PlatformException') && error.contains('CANCELED')) {
-                              showCustomSnackbar(context, 'Inicio de sesión cancelado por el usuario');
-                            } else {
-                              showCustomSnackbar(context, error);
-                            }
-                          },
-                        );
+                            },
+                      child: (loginState.state == LoginState.loading && !_isGoogleLoading)
+                          ? const SizedBox(
+                              width: 24,
+                              height: 24,
+                              child: CircularProgressIndicator(strokeWidth: 1),
+                            )
+                          : const Text('Iniciar Sesión'),
+                    ),
+                    
+                    const SizedBox(width: 70),
+                    
+                    ElevatedButton(
+                      onPressed: () {
+                        context.push('/signup');
                       },
-                icon: _isGoogleLoading
-                    ? const SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(strokeWidth: 1),
-                      )
-                    : Brand(Brands.google),
-                label: const Text('Iniciar sesión con Google'),
-              ),
-            ],
+                      child: const Text('Registrarse'),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 20),
+                const Text('O inicia sesión con'),
+                const SizedBox(height: 20),
+
+                ElevatedButton.icon(
+                  onPressed: _isGoogleLoading
+                      ? null
+                      : () async {
+                          setState(() { _isGoogleLoading = true; });
+                          await loginController.handleGoogleLoginWithFlow(
+                            onSelectUserType: () async {
+                              final selectedUserType = await UserTypeSelectionDialog.show(context);
+                              if (selectedUserType == null) return null;
+                              loginController.onUserTypeChanged(selectedUserType);
+                              return selectedUserType;
+                            },
+                            context: context,
+                            onSuccess: (message) {
+                              setState(() { _isGoogleLoading = false; });
+                              showCustomSnackbar(context, message);
+                              context.go('/home');
+                            },
+                            onError: (error) {
+                              setState(() { _isGoogleLoading = false; });
+                              if (error.contains('PlatformException') && error.contains('CANCELED')) {
+                                showCustomSnackbar(context, 'Inicio de sesión cancelado por el usuario');
+                              } else {
+                                showCustomSnackbar(context, error);
+                              }
+                            },
+                          );
+                        },
+                  icon: _isGoogleLoading
+                      ? const SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(strokeWidth: 1),
+                        )
+                      : Brand(Brands.google),
+                  label: const Text('Iniciar sesión con Google'),
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -63,92 +63,94 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
         ],
       ),
       
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
+      body: UnfocusOnTap(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
 
-              // Logo
-              // const Image(image: AssetImage('assets/images/logo-color-fixflats-light.png'), width: double.infinity,),
-              const Image(image: AssetImage('assets/images/PANTALLA-APP.png'), height: 250, width: 300,),
+                // Logo
+                // const Image(image: AssetImage('assets/images/logo-color-fixflats-light.png'), width: double.infinity,),
+                const Image(image: AssetImage('assets/images/PANTALLA-APP.png'), height: 250, width: 300,),
 
-              // Debug Space
-              // Container(
-              //   height: 340, 
-              //   width: 340, 
-              //   color: Colors.blue[400],
-              //   child: Center(child: Text('Logo Placeholder')),
-              // ),
+                // Debug Space
+                // Container(
+                //   height: 340, 
+                //   width: 340, 
+                //   color: Colors.blue[400],
+                //   child: Center(child: Text('Logo Placeholder')),
+                // ),
 
-              const SizedBox(height: 20),
+                const SizedBox(height: 20),
 
-              // Name
-              TextField(
-                controller: _nameController,
-                decoration: const InputDecoration(
-                  labelText: 'Nombre',
-                  border: OutlineInputBorder(),
+                // Name
+                TextField(
+                  controller: _nameController,
+                  decoration: const InputDecoration(
+                    labelText: 'Nombre',
+                    border: OutlineInputBorder(),
+                  ),
                 ),
-              ),
 
-              const SizedBox(height: 20),
+                const SizedBox(height: 20),
 
-              // Email
-              TextField(
-                controller: _emailController,
-                decoration: const InputDecoration(
-                  labelText: 'Correo electrónico',
-                  border: OutlineInputBorder(),
+                // Email
+                TextField(
+                  controller: _emailController,
+                  decoration: const InputDecoration(
+                    labelText: 'Correo electrónico',
+                    border: OutlineInputBorder(),
+                  ),
                 ),
-              ),
 
-              const SizedBox(height: 20),
+                const SizedBox(height: 20),
 
-              // Password
-              TextField(
-                controller: _passwordController,
-                obscureText: true,
-                decoration: const InputDecoration(
-                  labelText: 'Contraseña',
-                  border: OutlineInputBorder(),
+                // Password
+                TextField(
+                  controller: _passwordController,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Contraseña',
+                    border: OutlineInputBorder(),
+                  ),
                 ),
-              ),
 
-              const SizedBox(height: 30),
+                const SizedBox(height: 30),
 
-              const SizedBox(height: 20),
+                const SizedBox(height: 20),
 
-              // Boton de Registro
-              ElevatedButton(
-                onPressed: signupState.state == SignupState.loading 
-                  ? null 
-                  : () async {
-                      final selectedUserType = await UserTypeSelectionDialog.show(context);
-                      if (selectedUserType == null) return;
-                      signupController.onUserTypeChanged(selectedUserType);
-                      final success = await signupController.handleSignup(
-                        email: _emailController.text.trim(),
-                        password: _passwordController.text.trim(),
-                        name: _nameController.text.trim(),
-                      );
-                      if (success) {
-                        if (kDebugMode) {
-                          print('Signup exitoso con email: \\${_emailController.text.trim()}');
+                // Boton de Registro
+                ElevatedButton(
+                  onPressed: signupState.state == SignupState.loading 
+                    ? null 
+                    : () async {
+                        final selectedUserType = await UserTypeSelectionDialog.show(context);
+                        if (selectedUserType == null) return;
+                        signupController.onUserTypeChanged(selectedUserType);
+                        final success = await signupController.handleSignup(
+                          email: _emailController.text.trim(),
+                          password: _passwordController.text.trim(),
+                          name: _nameController.text.trim(),
+                        );
+                        if (success) {
+                          if (kDebugMode) {
+                            print('Signup exitoso con email: \\${_emailController.text.trim()}');
+                          }
                         }
-                      }
-                    },
-                child: signupState.state == SignupState.loading
-                  ? const SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(strokeWidth: 1),
-                    )
-                  : const Text('Registrarse'),
-              ),
+                      },
+                  child: signupState.state == SignupState.loading
+                    ? const SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(strokeWidth: 1),
+                      )
+                    : const Text('Registrarse'),
+                ),
 
-            ],
+              ],
+            ),
           ),
         ),
       ),

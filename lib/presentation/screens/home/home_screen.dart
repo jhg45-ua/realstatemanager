@@ -56,8 +56,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ? const Center(child: Text('No tienes incidencias registradas'))
           : _MockIncidentView(userMockIncidents: userMockIncidents),
       
-      floatingActionButton: const FloatingActionButton(
-        onPressed: null,
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => context.push('/incidents'),
         child: Icon(Icons.add),
       ),
 
