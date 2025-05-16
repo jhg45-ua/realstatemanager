@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// A widget that unfocuses any active text field when tapping outside of it.
-/// Wrap this widget around any screen or widget that contains text fields.
+// Widget que desenfoca cualquier campo de texto activo cuando se toca fuera de él.
+// Coloca este widget alrededor de cualquier pantalla o widget que contenga campos de texto.
 class UnfocusOnTap extends StatelessWidget {
   final Widget child;
 
@@ -15,7 +15,7 @@ class UnfocusOnTap extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
       onTap: () {
-        // Unfocus any active text field when tapping outside
+        // Desenfoca cualquier campo de texto activo cuando se toca fuera de él
         FocusScope.of(context).unfocus();
       },
       child: child,

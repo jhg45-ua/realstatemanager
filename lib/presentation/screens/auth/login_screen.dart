@@ -130,7 +130,7 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
                           ? const SizedBox(
                               width: 24,
                               height: 24,
-                              child: CircularProgressIndicator(strokeWidth: 1),
+                              child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Text('Iniciar Sesión'),
                     ),
@@ -182,9 +182,13 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
                       ? const SizedBox(
                           width: 24,
                           height: 24,
-                          child: CircularProgressIndicator(strokeWidth: 1),
+                          child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : Brand(Brands.google),
+                      : SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: Brand(Brands.google),
+                        ),
                   label: const Text('Iniciar sesión con Google'),
                 ),
               ],

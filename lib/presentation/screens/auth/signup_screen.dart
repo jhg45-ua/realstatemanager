@@ -144,7 +144,7 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
                     ? const SizedBox(
                         width: 24,
                         height: 24,
-                        child: CircularProgressIndicator(strokeWidth: 1),
+                        child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Text('Registrarse'),
                 ),

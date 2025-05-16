@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:realstatemanager/presentation/widgets/widgets.dart';
+import 'package:image_picker/image_picker.dart';
+import 'dart:io';
 
 class IncidentsScreen extends StatefulWidget {
   static const String name = 'incidents_screen';
@@ -60,7 +62,7 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(8),
                               image: DecorationImage(
-                                image: NetworkImage(photo),
+                                image: FileImage(File(photo)),
                                 fit: BoxFit.cover,
                               ),
                             ),
@@ -70,7 +72,7 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
                 
               const SizedBox(height: 8),
               ElevatedButton.icon(
-                onPressed: () {},
+                onPressed: _pickImages,
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   shape: RoundedRectangleBorder(
@@ -107,7 +109,6 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
                   ),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                 ),
-                dropdownColor: Theme.of(context).scaffoldBackgroundColor,
                 icon: Icon(Icons.arrow_drop_down, color: Theme.of(context).textTheme.bodyLarge?.color),
                 iconSize: 24,
                 style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: 16),
@@ -129,6 +130,7 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
                   setState(() {
                     selectedPriority = value!;
                   });
+                  FocusScope.of(context).unfocus();
                 },
               ),
               
@@ -153,5 +155,15 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _pickImages() async {
+    final ImagePicker picker = ImagePicker();
+    final List<XFile>? images = await picker.pickMultiImage();
+    if (images != null) {
+      setState(() {
+        uploadedPhotos.addAll(images.map((image) => image.path).toList());
+      });
+    }
   }
 }

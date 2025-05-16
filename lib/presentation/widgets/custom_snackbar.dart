@@ -10,4 +10,4 @@ void showCustomSnackbar(BuildContext context, String msg) {
     );
 
     ScaffoldMessenger.of(context).showSnackBar(snackbar);
-  }
+}
