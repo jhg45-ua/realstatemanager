@@ -181,8 +181,8 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
 
   Future<void> _pickImages() async {
     final ImagePicker picker = ImagePicker();
-    final List<XFile>? images = await picker.pickMultiImage();
-    if (images != null) {
+    final List<XFile> images = await picker.pickMultiImage();
+    if (images.isNotEmpty) {
       setState(() {
         uploadedPhotos.addAll(images.map((image) => image.path).toList());
       });

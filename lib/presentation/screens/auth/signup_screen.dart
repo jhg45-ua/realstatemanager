@@ -122,9 +122,9 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
                 const SizedBox(height: 20),
 
                 // Boton de Registro
-                ElevatedButton(
-                  onPressed: signupState.state == SignupState.loading 
-                    ? null 
+                LoadingButton(
+                  onPressed: signupState.state == SignupState.loading
+                    ? null
                     : () async {
                         final selectedUserType = await UserTypeSelectionDialog.show(context);
                         if (selectedUserType == null) return;
@@ -140,13 +140,8 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
                           }
                         }
                       },
-                  child: signupState.state == SignupState.loading
-                    ? const SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Text('Registrarse'),
+                  isLoading: signupState.state == SignupState.loading,
+                  text: 'Registrarse',
                 ),
 
               ],

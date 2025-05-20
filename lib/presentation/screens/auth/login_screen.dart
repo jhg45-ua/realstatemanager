@@ -110,38 +110,34 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
 
                 // Login button
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    ElevatedButton(
-                      onPressed: loginState.state == LoginState.loading && !_isGoogleLoading
-                          ? null
-                          : () async {
-                              final success = await loginController.handleEmailLogin(
-                                email: _emailController.text.trim(),
-                                password: _passwordController.text.trim(),
-                              );
-                              if (success) {
-                                if (kDebugMode) {
-                                  print('Login exitoso con email: \\${_emailController.text.trim()}');
+                    Expanded(
+                      child: LoadingButton(
+                        onPressed: loginState.state == LoginState.loading || _isGoogleLoading
+                            ? null
+                            : () async {
+                                final success = await loginController.handleEmailLogin(
+                                  email: _emailController.text.trim(),
+                                  password: _passwordController.text.trim(),
+                                );
+                                if (success) {
+                                  if (kDebugMode) {
+                                    print('Login exitoso con email: ${_emailController.text.trim()}');
+                                  }
                                 }
-                              }
-                            },
-                      child: (loginState.state == LoginState.loading && !_isGoogleLoading)
-                          ? const SizedBox(
-                              width: 24,
-                              height: 24,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Text('Iniciar Sesión'),
+                              },
+                        isLoading: loginState.state == LoginState.loading && !_isGoogleLoading,
+                        text: 'Iniciar Sesión',
+                      ),
                     ),
-                    
-                    const SizedBox(width: 70),
-                    
-                    ElevatedButton(
-                      onPressed: () {
-                        context.push('/signup');
-                      },
-                      child: const Text('Registrarse'),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () {
+                          context.push('/signup');
+                        },
+                        child: const Text('Registrarse'),
+                      ),
                     ),
                   ],
                 ),
@@ -150,7 +146,7 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
                 const Text('O inicia sesión con'),
                 const SizedBox(height: 20),
 
-                ElevatedButton.icon(
+                LoadingButton(
                   onPressed: _isGoogleLoading
                       ? null
                       : () async {
@@ -178,18 +174,9 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
                             },
                           );
                         },
-                  icon: _isGoogleLoading
-                      ? const SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: Brand(Brands.google),
-                        ),
-                  label: const Text('Iniciar sesión con Google'),
+                  isLoading: _isGoogleLoading,
+                  text: 'Iniciar sesión con Google',
+                  iconWidget: Brand(Brands.google),
                 ),
               ],
             ),
