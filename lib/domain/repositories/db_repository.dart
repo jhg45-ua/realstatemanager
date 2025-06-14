@@ -5,4 +5,7 @@ abstract class DbRepository {
   Future<void> addOwner(Owner owner, String userId);
   Future<void> addMaintenanceCompany(Company company, String userId);
   Future<void> addOperator(Operator operator, String userId);
+  Future<Map<String, dynamic>> getUserById(String userId);
+  Future<Map<String, dynamic>> getOwnerById(String ownerId);
+  Future<Map<String, dynamic>> getCompanyById(String userId);
 }

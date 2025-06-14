@@ -85,4 +85,60 @@ class DbRepositoryImpl extends DbRepository {
       throw Exception(e.message);
     }
   }
+
+  @override
+  Future<Map<String, dynamic>> getUserById(String userId) async {
+    try {
+      final response = await database.getDocument(
+        databaseId: AppwriteConstants.databaseId,
+        collectionId: AppwriteConstants.usersCollectionId,
+        documentId: userId,
+      );
+      return response.data;
+    } on AppwriteException catch (e) {
+      throw Exception(e.message);
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> getOwnerById(String userId) async {
+    try {
+      final response = await database.listDocuments(
+        databaseId: AppwriteConstants.databaseId,
+        collectionId: AppwriteConstants.ownersCollectionId,
+        queries: [
+          Query.equal('userId', userId),
+        ],
+      );
+      
+      if (response.documents.isEmpty) {
+        throw Exception('No se encontró el propietario con userId: $userId');
+      }
+      
+      return response.documents.first.data;
+    } on AppwriteException catch (e) {
+      throw Exception(e.message);
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> getCompanyById(String userId) async {
+    try {
+      final response = await database.listDocuments(
+        databaseId: AppwriteConstants.databaseId,
+        collectionId: AppwriteConstants.companiesCollectionId,
+        queries: [
+          Query.equal('userId', userId),
+        ],
+      );
+      
+      if (response.documents.isEmpty) {
+        throw Exception('No se encontró la compañía con userId: $userId');
+      }
+      
+      return response.documents.first.data;
+    } on AppwriteException catch (e) {
+      throw Exception(e.message);
+    }
+  }
 }

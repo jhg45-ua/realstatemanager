@@ -16,7 +16,13 @@ class AddUser {
         await repository.addOwner(user as Owner, userId);
         break;
       case UserType.company:
-        await repository.addMaintenanceCompany(user as Company, userId);
+        // Crear un nuevo objeto Company con los datos del usuario
+        final company = Company(
+          userId: userId,
+          companyId: userId, // Usamos el mismo ID para la compañía
+          companyName: user.name, // Usamos el nombre del usuario como nombre de la compañía
+        );
+        await repository.addMaintenanceCompany(company, userId);
         break;
       case UserType.operator:
         await repository.addOperator(user as Operator, userId);

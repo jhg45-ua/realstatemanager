@@ -4,15 +4,31 @@ import 'package:realstatemanager/data/repositories/db_repository_impl.dart';
 import 'package:realstatemanager/confg/appwrite_provider.dart';
 import 'package:realstatemanager/domain/usecases/usecases.dart';
 import 'package:realstatemanager/domain/models/models.dart';
+import 'package:realstatemanager/domain/usecases/db/add_user.dart';
 
 
 final dbRepositoryProvider = Provider<DbRepositoryImpl>((ref) {
-  final databases = ref.watch(databaseProvider);
-  return DbRepositoryImpl(databases);
+  final database = ref.watch(databaseProvider);
+  return DbRepositoryImpl(database);
 });
 
 final addUserDbProvider = FutureProvider.family<void, User>((ref, user) async {
-  final dbRepository = ref.watch(dbRepositoryProvider);
-  final addUserUseCase = AddUser(dbRepository);
-  await addUserUseCase.call(user);
+  final repository = ref.watch(dbRepositoryProvider);
+  final addUser = AddUser(repository);
+  await addUser(user);
+});
+
+final getUserByIdProvider = FutureProvider.family<Map<String, dynamic>, String>((ref, userId) async {
+  final repository = ref.watch(dbRepositoryProvider);
+  return repository.getUserById(userId);
+});
+
+final getOwnerByIdProvider = FutureProvider.family<Map<String, dynamic>, String>((ref, userId) async {
+  final repository = ref.watch(dbRepositoryProvider);
+  return repository.getOwnerById(userId);
+});
+
+final getCompanyByIdProvider = FutureProvider.family<Map<String, dynamic>, String>((ref, userId) async {
+  final repository = ref.watch(dbRepositoryProvider);
+  return repository.getCompanyById(userId);
 });

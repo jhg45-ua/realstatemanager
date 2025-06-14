@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:realstatemanager/confg/example_data/mock_db.dart';
 import 'package:realstatemanager/presentation/providers/auth_provider.dart';
+import 'package:realstatemanager/presentation/providers/db_provider.dart';
 import 'package:realstatemanager/presentation/widgets/widgets.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -19,6 +21,69 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Primero obtenemos el usuario actual para tener su ID
+    ref.read(getCurrentUserProvider.future).then((currentUser) {
+      final userId = currentUser['id'];
+      // Luego usamos ese ID para obtener los datos completos de la base de datos
+      ref.read(getUserByIdProvider(userId).future).then((userData) {
+        if (kDebugMode) {
+          print('DEBUG - Datos del usuario desde la base de datos:');
+          print('Document ID: ${userData['\$id']}'); // ID del documento en Appwrite
+          print('Nombre: ${userData['name']}');
+          print('Email: ${userData['email']}');
+          print('Tipo de usuario: ${userData['userType']}');
+          print('Fecha de creación: ${userData['creationDate']}');
+          print('Fecha de actualización: ${userData['updateDate']}');
+
+          // Si el usuario es propietario, obtenemos sus datos específicos
+          if (userData['userType'] == 'owner') {
+            // Usamos el ID específico del propietario
+            ref.read(getOwnerByIdProvider(userId).future).then((ownerData) {
+              if (kDebugMode) {
+                print('\nDEBUG - Datos específicos del propietario:');
+                print('Document ID: ${ownerData['\$id']}');
+                print('Dirección: ${ownerData['address']}');
+                print('Teléfono: ${ownerData['phone']}');
+              }
+            }).catchError((error) {
+              if (kDebugMode) {
+                print('DEBUG - Error al obtener datos del propietario: $error');
+              }
+            });
+          }
+          // Si el usuario es compañía, obtenemos sus datos específicos
+          else if (userData['userType'] == 'company') {
+            // Usamos el ID específico de la compañía
+            ref.read(getCompanyByIdProvider(userId).future).then((companyData) {
+              if (kDebugMode) {
+                print('\nDEBUG - Datos específicos de la compañía:');
+                print('Document ID: ${companyData['\$id']}');
+                print('Nombre de la compañía: ${companyData['companyName']}');
+                print('Dirección: ${companyData['address']}');
+                print('Teléfono: ${companyData['phone']}');
+              }
+            }).catchError((error) {
+              if (kDebugMode) {
+                print('DEBUG - Error al obtener datos de la compañía: $error');
+              }
+            });
+          }
+        }
+      }).catchError((error) {
+        if (kDebugMode) {
+          print('DEBUG - Error al obtener datos del usuario de la base de datos: $error');
+        }
+      });
+    }).catchError((error) {
+      if (kDebugMode) {
+        print('DEBUG - Error al obtener el usuario actual: $error');
+      }
+    });
+  }
+
   Future<void> _handleLogout() async {
     if (!mounted) return;
 
@@ -120,3 +185,4 @@ class _MockIncidentView extends StatelessWidget {
       );
   }
 }
+
