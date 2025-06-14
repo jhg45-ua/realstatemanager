@@ -15,7 +15,7 @@ class DbRepositoryImpl extends DbRepository {
       final response = await database.createDocument(
         databaseId: AppwriteConstants.databaseId, 
         collectionId: AppwriteConstants.usersCollectionId, 
-        documentId: user.userId ?? ID.unique(),
+        documentId: user.userId,
         data: {
           'name': user.name,
           'email': user.email,
@@ -32,15 +32,15 @@ class DbRepositoryImpl extends DbRepository {
   }
 
   @override
-  Future<void> addOwner(User user, String userId) async {
+  Future<void> addOwner(Owner owner, String userId) async {
     try {
       await database.createDocument(
         databaseId: AppwriteConstants.databaseId,
         collectionId: AppwriteConstants.ownersCollectionId,
         documentId: ID.unique(),
         data: {
-          'address': '',
-          'phone': '',
+          'address': owner.address ?? '',
+          'phone': owner.phone ?? '',
           'userId': userId,
         }
       );
@@ -50,16 +50,16 @@ class DbRepositoryImpl extends DbRepository {
   }
 
   @override
-  Future<void> addMaintenanceCompany(User user, String userId) async {
+  Future<void> addMaintenanceCompany(Company company, String userId) async {
     try {
       await database.createDocument(
         databaseId: AppwriteConstants.databaseId,
         collectionId: AppwriteConstants.companiesCollectionId,
         documentId: ID.unique(),
         data: {
-          'companyName': user.name,
-          'address': '',
-          'phone': '',
+          'companyName': company.companyName ?? '',
+          'address': company.address ?? '',
+          'phone': company.phone ?? '',
           'userId': userId,
         }
       );
@@ -69,17 +69,16 @@ class DbRepositoryImpl extends DbRepository {
   }
 
   @override
-  Future<void> addOperator(User user, String userId) async {
+  Future<void> addOperator(Operator operator, String userId) async {
     try {
       await database.createDocument(
         databaseId: AppwriteConstants.databaseId,
         collectionId: AppwriteConstants.operatorsCollectionId,
         documentId: ID.unique(),
         data: {
-          'name': user.name,
-          'phone': '',
           'userId': userId,
           'companyId': '',
+          'phone': operator.phone ?? '',
         }
       );
     } on AppwriteException catch (e) {

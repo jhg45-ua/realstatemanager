@@ -1,7 +1,7 @@
 enum UserType { owner, company, operator }
 
 class User {
-  final String? userId; // Puede ser null al crear, luego se asigna el id del documento
+  final String userId;
   final String name;
   final String email;
   final String password;
@@ -10,7 +10,7 @@ class User {
   final DateTime updateDate;
 
   User({
-    this.userId,
+    required this.userId,
     required this.name,
     required this.email,
     required this.password,
