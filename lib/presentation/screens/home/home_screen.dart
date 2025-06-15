@@ -71,6 +71,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               }
             });
           }
+          // Si el usuario es operador, obtenemos sus datos específicos
+          else if (userData['userType'] == 'operator') {
+            // Usamos el ID específico del operador
+            ref.read(getOperatorByIdProvider(userId).future).then((operatorData) {
+              if (kDebugMode) {
+                print('\nDEBUG - Datos específicos del operador:');
+                print('Document ID: ${operatorData['\$id']}');
+                print('ID de usuario: ${operatorData['userId']}');
+                print('ID de compañía: ${operatorData['companyId']}');
+                print('Teléfono: ${operatorData['phone']}');
+              }
+            }).catchError((error) {
+              if (kDebugMode) {
+                print('DEBUG - Error al obtener datos del operador: $error');
+              }
+            });
+          }
         }
       }).catchError((error) {
         if (kDebugMode) {

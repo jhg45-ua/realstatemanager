@@ -77,7 +77,7 @@ class DbRepositoryImpl extends DbRepository {
         documentId: ID.unique(),
         data: {
           'userId': userId,
-          'companyId': '',
+          'companyId': operator.companyId,
           'phone': operator.phone ?? '',
         }
       );
@@ -138,6 +138,27 @@ class DbRepositoryImpl extends DbRepository {
       
       return response.documents.first.data;
     } on AppwriteException catch (e) {
+      throw Exception(e.message);
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> getOperatorById(String userId) async {
+    try {
+      final response = await database.listDocuments(
+        databaseId: AppwriteConstants.databaseId,
+        collectionId: AppwriteConstants.operatorsCollectionId,
+        queries: [
+          Query.equal('userId', userId),
+        ],
+      );
+      
+      if (response.documents.isEmpty) {
+        throw Exception('No se encontró el operador con userId: $userId');
+      }
+      
+      return response.documents.first.data;
+    } on AppwriteException catch (e) {  
       throw Exception(e.message);
     }
   }

@@ -8,4 +8,5 @@ abstract class DbRepository {
   Future<Map<String, dynamic>> getUserById(String userId);
   Future<Map<String, dynamic>> getOwnerById(String ownerId);
   Future<Map<String, dynamic>> getCompanyById(String userId);
+  Future<Map<String, dynamic>> getOperatorById(String userId);
 }

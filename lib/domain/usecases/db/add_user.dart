@@ -6,7 +6,7 @@ class AddUser {
 
   AddUser(this.repository);
 
-  Future<void> call(User user) async {
+  Future<void> call(User user, {String? companyId}) async {
     // Primero añadimos el usuario a la colección general de usuarios y obtenemos el userId
     final userId = await repository.addUser(user);
 
@@ -25,7 +25,12 @@ class AddUser {
         await repository.addMaintenanceCompany(company, userId);
         break;
       case UserType.operator:
-        await repository.addOperator(user as Operator, userId);
+        final operator = Operator(
+          userId: userId,
+          companyId: companyId ?? '', // Usar el companyId pasado como argumento
+          phone: '',
+        );
+        await repository.addOperator(operator, userId);
         break;
     }
   }
