@@ -76,8 +76,8 @@ class DbRepositoryImpl extends DbRepository {
         collectionId: AppwriteConstants.operatorsCollectionId,
         documentId: ID.unique(),
         data: {
-          'userId': userId,
-          'companyId': operator.companyId,
+          'userId': userId, // Guardar como string simple
+          'companyId': operator.companyId, // Ahora siempre será un string (puede ser vacío)
           'phone': operator.phone ?? '',
         }
       );

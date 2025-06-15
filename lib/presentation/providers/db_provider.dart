@@ -17,6 +17,19 @@ final addUserDbProvider = FutureProvider.family<void, User>((ref, user) async {
   await addUser(user);
 });
 
+class AddUserWithCompanyParams {
+  final User user;
+  final String? companyId;
+
+  AddUserWithCompanyParams({required this.user, this.companyId});
+}
+
+final addUserWithCompanyDbProvider = FutureProvider.family<void, AddUserWithCompanyParams>((ref, params) async {
+  final repository = ref.watch(dbRepositoryProvider);
+  final addUser = AddUser(repository);
+  await addUser(params.user, companyId: params.companyId);
+});
+
 final getUserByIdProvider = FutureProvider.family<Map<String, dynamic>, String>((ref, userId) async {
   final repository = ref.watch(dbRepositoryProvider);
   final getUserById = GetUserById(repository);

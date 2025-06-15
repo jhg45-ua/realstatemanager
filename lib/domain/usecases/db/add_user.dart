@@ -27,7 +27,7 @@ class AddUser {
       case UserType.operator:
         final operator = Operator(
           userId: userId,
-          companyId: companyId ?? '', // Usar el companyId pasado como argumento
+          companyId: companyId ?? '', // Usar cadena vacía si no se proporciona companyId
           phone: '',
         );
         await repository.addOperator(operator, userId);

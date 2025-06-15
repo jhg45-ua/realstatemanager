@@ -30,23 +30,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       // Luego usamos ese ID para obtener los datos completos de la base de datos
       ref.read(getUserByIdProvider(userId).future).then((userData) {
         if (kDebugMode) {
-          print('DEBUG - Datos del usuario desde la base de datos:');
-          print('Document ID: ${userData['\$id']}'); // ID del documento en Appwrite
-          print('Nombre: ${userData['name']}');
-          print('Email: ${userData['email']}');
-          print('Tipo de usuario: ${userData['userType']}');
-          print('Fecha de creación: ${userData['creationDate']}');
-          print('Fecha de actualización: ${userData['updateDate']}');
+          print('DEBUG - Objeto completo del usuario desde la base de datos:');
+          print(userData);
 
           // Si el usuario es propietario, obtenemos sus datos específicos
           if (userData['userType'] == 'owner') {
             // Usamos el ID específico del propietario
             ref.read(getOwnerByIdProvider(userId).future).then((ownerData) {
               if (kDebugMode) {
-                print('\nDEBUG - Datos específicos del propietario:');
-                print('Document ID: ${ownerData['\$id']}');
-                print('Dirección: ${ownerData['address']}');
-                print('Teléfono: ${ownerData['phone']}');
+                print('\nDEBUG - Objeto completo del propietario:');
+                print(ownerData);
               }
             }).catchError((error) {
               if (kDebugMode) {
@@ -59,11 +52,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             // Usamos el ID específico de la compañía
             ref.read(getCompanyByIdProvider(userId).future).then((companyData) {
               if (kDebugMode) {
-                print('\nDEBUG - Datos específicos de la compañía:');
-                print('Document ID: ${companyData['\$id']}');
-                print('Nombre de la compañía: ${companyData['companyName']}');
-                print('Dirección: ${companyData['address']}');
-                print('Teléfono: ${companyData['phone']}');
+                print('\nDEBUG - Objeto completo de la compañía:');
+                print(companyData);
               }
             }).catchError((error) {
               if (kDebugMode) {
@@ -76,11 +66,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             // Usamos el ID específico del operador
             ref.read(getOperatorByIdProvider(userId).future).then((operatorData) {
               if (kDebugMode) {
-                print('\nDEBUG - Datos específicos del operador:');
-                print('Document ID: ${operatorData['\$id']}');
-                print('ID de usuario: ${operatorData['userId']}');
-                print('ID de compañía: ${operatorData['companyId']}');
-                print('Teléfono: ${operatorData['phone']}');
+                print('\nDEBUG - Objeto completo del operador:');
+                print(operatorData);
               }
             }).catchError((error) {
               if (kDebugMode) {
