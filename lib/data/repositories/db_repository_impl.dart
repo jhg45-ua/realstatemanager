@@ -39,8 +39,8 @@ class DbRepositoryImpl extends DbRepository {
         collectionId: AppwriteConstants.ownersCollectionId,
         documentId: ID.unique(),
         data: {
-          'address': owner.address ?? '',
-          'phone': owner.phone ?? '',
+          'address': owner.address,
+          'phone': owner.phone,
           'userId': userId,
         }
       );
@@ -50,16 +50,16 @@ class DbRepositoryImpl extends DbRepository {
   }
 
   @override
-  Future<void> addMaintenanceCompany(Company company, String userId) async {
+  Future<void> addMaintenanceCompany(MaintenanceCompany company, String userId) async {
     try {
       await database.createDocument(
         databaseId: AppwriteConstants.databaseId,
         collectionId: AppwriteConstants.companiesCollectionId,
         documentId: ID.unique(),
         data: {
-          'companyName': company.companyName ?? '',
-          'address': company.address ?? '',
-          'phone': company.phone ?? '',
+          'companyName': company.companyName,
+          'address': company.address,
+          'phone': company.phone,
           'userId': userId,
         }
       );
@@ -78,7 +78,7 @@ class DbRepositoryImpl extends DbRepository {
         data: {
           'userId': userId, // Guardar como string simple
           'companyId': operator.companyId, // Ahora siempre será un string (puede ser vacío)
-          'phone': operator.phone ?? '',
+          'phone': operator.phone,
         }
       );
     } on AppwriteException catch (e) {

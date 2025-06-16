@@ -92,11 +92,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (!mounted) return;
 
     try {
+      // Obtener información del usuario antes de cerrar sesión
+      final currentUser = await ref.read(getCurrentUserProvider.future);
+      final userName = currentUser['name'] ?? 'Usuario desconocido';
+      final userEmail = currentUser['email'] ?? 'Email desconocido';
+      
+      if (kDebugMode) {
+        print('DEBUG - Cerrando sesión de la cuenta: $userName ($userEmail)');
+      }
+      
       await ref.read(logoutUserProvider.future);
+      
+      if (kDebugMode) {
+        print('DEBUG - Sesión cerrada exitosamente para: $userName');
+      }
       
       if (!mounted) return;
       context.go('/login');
     } catch (e) {
+      if (kDebugMode) {
+        print('DEBUG - Error al cerrar sesión: $e');
+      }
       if (!mounted) return;
       showCustomSnackbar(context, e.toString());
     }
