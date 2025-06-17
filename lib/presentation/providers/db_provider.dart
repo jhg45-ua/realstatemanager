@@ -53,3 +53,59 @@ final getOperatorByIdProvider = FutureProvider.family<Map<String, dynamic>, Stri
   final getOperatorById = GetOperatorById(repository);
   return await getOperatorById(userId);
 });
+
+// Providers para actualización
+class UpdateUserParams {
+  final String userId;
+  final Map<String, dynamic> userData;
+
+  UpdateUserParams({required this.userId, required this.userData});
+  
+  @override
+  String toString() => 'UpdateUserParams(userId: $userId, userData: $userData)';
+}
+
+final updateUserProvider = FutureProvider.family<void, UpdateUserParams>((ref, params) async {
+  final repository = ref.watch(dbRepositoryProvider);
+  final updateUser = UpdateUser(repository);
+  await updateUser(params.userId, params.userData);
+});
+
+class UpdateOwnerParams {
+  final String userId;
+  final Map<String, dynamic> ownerData;
+
+  UpdateOwnerParams({required this.userId, required this.ownerData});
+}
+
+final updateOwnerProvider = FutureProvider.family<void, UpdateOwnerParams>((ref, params) async {
+  final repository = ref.watch(dbRepositoryProvider);
+  final updateOwner = UpdateOwner(repository);
+  await updateOwner(params.userId, params.ownerData);
+});
+
+class UpdateCompanyParams {
+  final String userId;
+  final Map<String, dynamic> companyData;
+
+  UpdateCompanyParams({required this.userId, required this.companyData});
+}
+
+final updateCompanyProvider = FutureProvider.family<void, UpdateCompanyParams>((ref, params) async {
+  final repository = ref.watch(dbRepositoryProvider);
+  final updateCompany = UpdateCompany(repository);
+  await updateCompany(params.userId, params.companyData);
+});
+
+class UpdateOperatorParams {
+  final String userId;
+  final Map<String, dynamic> operatorData;
+
+  UpdateOperatorParams({required this.userId, required this.operatorData});
+}
+
+final updateOperatorProvider = FutureProvider.family<void, UpdateOperatorParams>((ref, params) async {
+  final repository = ref.watch(dbRepositoryProvider);
+  final updateOperator = UpdateOperator(repository);
+  await updateOperator(params.userId, params.operatorData);
+});

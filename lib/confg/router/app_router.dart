@@ -31,6 +31,11 @@ final appRouter = GoRouter(
       builder:(context, state) => ProfileScreen(),
     ),
     GoRoute(
+      name: EditProfileScreen.name,
+      path: '/edit-profile',
+      builder:(context, state) => EditProfileScreen(),
+    ),
+    GoRoute(
       name: IncidentsScreen.name,
       path: '/incidents',
       builder:(context, state) => IncidentsScreen(),

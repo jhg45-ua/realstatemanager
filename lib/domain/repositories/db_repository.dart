@@ -9,4 +9,10 @@ abstract class DbRepository {
   Future<Map<String, dynamic>> getOwnerById(String ownerId);
   Future<Map<String, dynamic>> getCompanyById(String userId);
   Future<Map<String, dynamic>> getOperatorById(String userId);
+  
+  // Métodos para actualizar datos
+  Future<void> updateUser(String userId, Map<String, dynamic> userData);
+  Future<void> updateOwner(String userId, Map<String, dynamic> ownerData);
+  Future<void> updateCompany(String userId, Map<String, dynamic> companyData);
+  Future<void> updateOperator(String userId, Map<String, dynamic> operatorData);
 }

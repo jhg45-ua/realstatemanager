@@ -31,12 +31,23 @@ class ProfileController extends ChangeNotifier {
 
       // Obtenemos el usuario actual para tener su ID
       final currentUser = await _ref.read(getCurrentUserProvider.future);
-      final userId = currentUser['id'];
+      
+      if (kDebugMode) {
+        print('DEBUG - currentUser: $currentUser');
+      }
+      
+      final userId = currentUser['\$id'] ?? currentUser['id'];
+      
+      if (userId == null || userId.toString().isEmpty) {
+        throw Exception('No se pudo obtener el ID del usuario actual');
+      }
+      
+      final userIdString = userId.toString();
       
       // Si el usuario cambió, limpiamos los datos anteriores
-      if (_currentUserId != userId) {
+      if (_currentUserId != userIdString) {
         _clearUserData();
-        _currentUserId = userId;
+        _currentUserId = userIdString;
         
         // Invalidar los providers de datos del usuario anterior
         _ref.invalidate(getUserByIdProvider);
@@ -46,12 +57,12 @@ class ProfileController extends ChangeNotifier {
       }
       
       // Obtenemos los datos completos de la base de datos
-      final userDbData = await _ref.read(getUserByIdProvider(userId).future);
+      final userDbData = await _ref.read(getUserByIdProvider(userIdString).future);
       
       Map<String, dynamic>? specificData;
       
       // Según el tipo de usuario, obtenemos sus datos específicos
-      specificData = await _loadSpecificUserData(userId, userDbData['userType']);
+      specificData = await _loadSpecificUserData(userIdString, userDbData['userType']);
       
       _userData = userDbData;
       _specificUserData = specificData;
@@ -242,6 +253,224 @@ class ProfileController extends ChangeNotifier {
         return Colors.orange.shade600;
       default:
         return Colors.grey.shade600;
+    }
+  }
+
+  /// Actualiza los datos del perfil del usuario
+  Future<void> updateUserProfile({
+    required String name,
+    required String email,
+    String? phone,
+    String? address,
+    String? companyName,
+  }) async {
+    try {
+      _setLoading(true);
+      _setError(null);
+
+      if (kDebugMode) {
+        print('DEBUG - Iniciando actualización de perfil');
+        print('DEBUG - Datos recibidos: name=$name, email=$email, phone=$phone, address=$address, companyName=$companyName');
+        print('DEBUG - userData: $_userData');
+      }
+
+      if (_userData == null) {
+        throw Exception('No hay datos de usuario cargados');
+      }
+
+      final userId = _userData!['\$id']; // Usar directamente el $id del documento
+      final userType = _userData!['userType'];
+
+      if (kDebugMode) {
+        print('DEBUG - userId: $userId, userType: $userType');
+      }
+
+      // Validar que tenemos los datos necesarios
+      if (userId == null || userId.toString().isEmpty) {
+        throw Exception('ID de usuario no válido - \$id no encontrado');
+      }
+      
+      if (userType == null || userType.toString().isEmpty) {
+        throw Exception('Tipo de usuario no válido');
+      }
+
+      // Actualizar datos básicos del usuario
+      final userUpdateParams = UpdateUserParams(
+        userId: userId.toString(),
+        userData: {
+          'name': name,
+          'email': email,
+        },
+      );
+      
+      if (kDebugMode) {
+        print('DEBUG - Actualizando datos básicos del usuario con params: $userUpdateParams');
+      }
+      
+      await _ref.read(updateUserProvider(userUpdateParams).future);
+      
+      if (kDebugMode) {
+        print('DEBUG - Datos básicos actualizados exitosamente');
+      }
+
+      // Actualizar datos específicos según el tipo de usuario
+      if (phone != null || address != null || companyName != null) {
+        switch (userType.toString()) {
+          case 'owner':
+            if (phone != null || address != null) {
+              final ownerUpdateParams = UpdateOwnerParams(
+                userId: userId.toString(),
+                ownerData: {
+                  if (phone != null) 'phone': phone,
+                  if (address != null) 'address': address,
+                },
+              );
+              await _ref.read(updateOwnerProvider(ownerUpdateParams).future);
+            }
+            break;
+            
+          case 'company':
+            final companyUpdateData = <String, dynamic>{};
+            if (companyName != null) companyUpdateData['companyName'] = companyName;
+            if (phone != null) companyUpdateData['phone'] = phone;
+            if (address != null) companyUpdateData['address'] = address;
+            
+            if (companyUpdateData.isNotEmpty) {
+              final companyUpdateParams = UpdateCompanyParams(
+                userId: userId.toString(),
+                companyData: companyUpdateData,
+              );
+              await _ref.read(updateCompanyProvider(companyUpdateParams).future);
+            }
+            break;
+            
+          case 'operator':
+            if (phone != null) {
+              final operatorUpdateParams = UpdateOperatorParams(
+                userId: userId.toString(),
+                operatorData: {'phone': phone},
+              );
+              await _ref.read(updateOperatorProvider(operatorUpdateParams).future);
+            }
+            break;
+        }
+      }
+
+      // Actualizar datos localmente después de la actualización exitosa en la BD
+      _userData!['name'] = name;
+      _userData!['email'] = email;
+      
+      if (_specificUserData != null) {
+        if (phone != null) _specificUserData!['phone'] = phone;
+        if (address != null) _specificUserData!['address'] = address;
+        if (companyName != null && userType == 'company') {
+          _specificUserData!['companyName'] = companyName;
+        }
+      }
+
+      // Invalidar los providers para refrescar los datos desde la BD
+      _ref.invalidate(getUserByIdProvider);
+      _ref.invalidate(getOwnerByIdProvider);
+      _ref.invalidate(getCompanyByIdProvider);
+      _ref.invalidate(getOperatorByIdProvider);
+
+      _setLoading(false);
+      notifyListeners();
+      
+    } catch (error) {
+      _setError('Error al actualizar perfil: ${error.toString()}');
+      _setLoading(false);
+    }
+  }
+
+  /// Versión simplificada para probar solo actualización de datos básicos
+  Future<void> updateBasicUserData({
+    required String name,
+    required String email,
+  }) async {
+    try {
+      _setLoading(true);
+      _setError(null);
+
+      if (kDebugMode) {
+        print('DEBUG - Iniciando actualización básica');
+        print('DEBUG - name: $name, email: $email');
+        print('DEBUG - userData actual: $_userData');
+      }
+
+      if (_userData == null) {
+        throw Exception('No hay datos de usuario cargados');
+      }
+
+      // Usar siempre el $id del documento, que es el ID real en Appwrite
+      final userId = _userData!['\$id'];
+      
+      if (kDebugMode) {
+        print('DEBUG - userId obtenido de \$id: $userId (tipo: ${userId.runtimeType})');
+        print('DEBUG - userData completo: $_userData');
+      }
+
+      if (userId == null) {
+        throw Exception('ID de usuario es null - no se encontró \$id en userData');
+      }
+
+      final userIdString = userId.toString();
+      
+      if (userIdString.isEmpty) {
+        throw Exception('ID de usuario está vacío');
+      }
+
+      if (kDebugMode) {
+        print('DEBUG - userIdString: $userIdString');
+      }
+
+      // Crear parámetros de actualización
+      final userUpdateParams = UpdateUserParams(
+        userId: userIdString,
+        userData: {
+          'name': name,
+          'email': email,
+        },
+      );
+      
+      if (kDebugMode) {
+        print('DEBUG - Parámetros creados: $userUpdateParams');
+        print('DEBUG - Intentando actualizar documento con ID: $userIdString');
+      }
+
+      // Ejecutar actualización
+      await _ref.read(updateUserProvider(userUpdateParams).future);
+      
+      if (kDebugMode) {
+        print('DEBUG - Actualización completada exitosamente');
+        print('DEBUG - Verificando si los datos se actualizaron en BD...');
+      }
+
+      // Verificar la actualización recargando los datos
+      try {
+        final updatedUserData = await _ref.read(getUserByIdProvider(userIdString).future);
+        if (kDebugMode) {
+          print('DEBUG - Datos actualizados desde BD: $updatedUserData');
+        }
+      } catch (e) {
+        if (kDebugMode) {
+          print('DEBUG - Error verificando actualización: $e');
+        }
+      }
+
+      // Actualizar datos localmente
+      _userData!['name'] = name;
+      _userData!['email'] = email;
+
+      _setLoading(false);
+      notifyListeners();
+      
+    } catch (error) {
+      if (kDebugMode) {
+        print('DEBUG - Error en updateBasicUserData: $error');
+      }
+      _setError('Error al actualizar datos básicos: ${error.toString()}');
+      _setLoading(false);
     }
   }
 }

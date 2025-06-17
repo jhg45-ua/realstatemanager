@@ -12,3 +12,7 @@ export 'package:realstatemanager/domain/usecases/db/get_user_by_id.dart';
 export 'package:realstatemanager/domain/usecases/db/get_owner_by_id.dart';
 export 'package:realstatemanager/domain/usecases/db/get_company_by_id.dart';
 export 'package:realstatemanager/domain/usecases/db/get_operator_by_id.dart';
+export 'package:realstatemanager/domain/usecases/db/update_user.dart';
+export 'package:realstatemanager/domain/usecases/db/update_owner.dart';
+export 'package:realstatemanager/domain/usecases/db/update_company.dart';
+export 'package:realstatemanager/domain/usecases/db/update_operator.dart';

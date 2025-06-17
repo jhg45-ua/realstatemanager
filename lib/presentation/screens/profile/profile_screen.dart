@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:realstatemanager/presentation/widgets/widgets.dart';
 import 'package:realstatemanager/presentation/providers/auth_provider.dart';
@@ -90,7 +91,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             child: Column(
               children: [
                 // Información del usuario principal
-                _buildModernDataSection(
+                _buildDataSection(
                   title: 'Información Personal',
                   data: controller.getBasicUserData(),
                   icon: Icons.person_outline,
@@ -108,7 +109,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 
                 // Información específica según el tipo de usuario
                 if (controller.specificUserData != null)
-                  _buildModernDataSection(
+                  _buildDataSection(
                     title: controller.getSpecificDataTitle(),
                     data: controller.getBasicSpecificData(),
                     icon: controller.getSpecificDataIcon(),
@@ -316,12 +317,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
-  Widget _buildModernDataSection({
-    required String title,
-    required Map<String, dynamic> data,
-    required IconData icon,
-    required Gradient gradient,
-  }) {
+  Widget _buildDataSection({required String title, required Map<String, dynamic> data, required IconData icon, required Gradient gradient}) {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -374,14 +370,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             const SizedBox(height: 20),
             
             // Datos
-            ...data.entries.map((entry) => _buildModernDataRow(entry.key, entry.value)),
+            ...data.entries.map((entry) => _buildDataRow(entry.key, entry.value)),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildModernDataRow(String key, dynamic value) {
+  Widget _buildDataRow(String key, dynamic value) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Row(
@@ -484,13 +480,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   icon: Icons.edit_outlined,
                   label: 'Editar Perfil',
                   onTap: () {
-                    // TODO: Implementar edición de perfil
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Función en desarrollo'),
-                        duration: Duration(seconds: 2),
-                      ),
-                    );
+                    context.push('/edit-profile');
                   },
                 ),
               ),
@@ -511,11 +501,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
-  Widget _buildActionButton({
-    required IconData icon,
-    required String label,
-    required VoidCallback onTap,
-  }) {
+  Widget _buildActionButton({required IconData icon, required String label, required VoidCallback onTap}) {
     return Material(
       color: Colors.transparent,
       child: InkWell(
