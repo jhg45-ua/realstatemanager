@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -66,6 +67,27 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         specificData = await ref.read(getCompanyByIdProvider(userId).future);
       } else if (userDbData['userType'] == 'operator') {
         specificData = await ref.read(getOperatorByIdProvider(userId).future);
+        
+        // Para operarios, extraer el nombre de la empresa si existe companyId
+        if (specificData != null && specificData.containsKey('companyId')) {
+          try {
+            // companyId ya es un objeto con los datos de la empresa
+            final companyData = specificData['companyId'];
+            if (companyData is Map<String, dynamic> && companyData.containsKey('companyName')) {
+              specificData['companyName'] = companyData['companyName'] ?? 'Empresa sin nombre';
+              if (kDebugMode) {
+                print('DEBUG - Nombre de la empresa obtenido: ${specificData['companyName']}');
+              }
+            } else {
+              specificData['companyName'] = 'Empresa no disponible';
+            }
+          } catch (companyError) {
+            if (kDebugMode) {
+              print('Error extrayendo datos de la empresa: $companyError');
+            }
+            specificData['companyName'] = 'Empresa no disponible';
+          }
+        }
       }
       
       setState(() {
@@ -260,9 +282,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     } else if (userType == 'operator') {
       return {
         'Teléfono': data['phone'] ?? 'No especificado',
-        'ID de Compañía': data['companyId']?.isEmpty == true || data['companyId'] == null 
-            ? 'No asignado' 
-            : data['companyId'],
+        'Empresa': data['companyName'] ?? 'No asignado',
       };
     }
     

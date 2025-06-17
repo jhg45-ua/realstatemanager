@@ -103,6 +103,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       
       await ref.read(logoutUserProvider.future);
       
+      // Limpiar cache de todos los providers de datos de usuario
+      ref.invalidate(getCurrentUserProvider);
+      ref.invalidate(getUserByIdProvider);
+      ref.invalidate(getOwnerByIdProvider);
+      ref.invalidate(getCompanyByIdProvider);
+      ref.invalidate(getOperatorByIdProvider);
+      
       if (kDebugMode) {
         print('DEBUG - Sesión cerrada exitosamente para: $userName');
       }
