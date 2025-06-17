@@ -1,10 +1,13 @@
 import 'package:appwrite/appwrite.dart';
+import 'package:logging/logging.dart';
 
 import 'package:realstatemanager/confg/appwrite_provider.dart';
+import 'package:realstatemanager/confg/logging_config.dart';
 import 'package:realstatemanager/domain/models/models.dart';
 import 'package:realstatemanager/domain/repositories/db_repository.dart';
 
 class DbRepositoryImpl extends DbRepository {
+  static final Logger _logger = LoggingConfig.getLogger('DbRepositoryImpl');
   final Databases database;
 
   DbRepositoryImpl(this.database);
@@ -170,10 +173,10 @@ class DbRepositoryImpl extends DbRepository {
         throw Exception('UserId no puede estar vacío');
       }
       
-      print('DEBUG - Actualizando documento con ID: $userId');
-      print('DEBUG - Datos a actualizar: $userData');
-      print('DEBUG - Colección: ${AppwriteConstants.usersCollectionId}');
-      print('DEBUG - Base de datos: ${AppwriteConstants.databaseId}');
+      _logger.fine('Updating document with ID: $userId');
+      _logger.fine('Data to update: $userData');
+      _logger.fine('Collection: ${AppwriteConstants.usersCollectionId}');
+      _logger.fine('Database: ${AppwriteConstants.databaseId}');
       
       final response = await database.updateDocument(
         databaseId: AppwriteConstants.databaseId,
@@ -182,15 +185,16 @@ class DbRepositoryImpl extends DbRepository {
         data: userData,
       );
       
-      print('DEBUG - Respuesta de actualización: ${response.data}');
+      _logger.info('Document updated successfully');
+      _logger.fine('Update response: ${response.data}');
       
     } on AppwriteException catch (e) {
-      print('DEBUG - Error de Appwrite: ${e.message}');
-      print('DEBUG - Código de error: ${e.code}');
-      print('DEBUG - Tipo de error: ${e.type}');
+      _logger.warning('Appwrite error: ${e.message}');
+      _logger.fine('Error code: ${e.code}');
+      _logger.fine('Error type: ${e.type}');
       throw Exception('Error de Appwrite: ${e.message}');
     } catch (e) {
-      print('DEBUG - Error general: $e');
+      _logger.severe('General error updating user: $e');
       throw Exception('Error al actualizar usuario: $e');
     }
   }

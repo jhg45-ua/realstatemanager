@@ -1,10 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:logging/logging.dart';
 
 import 'package:go_router/go_router.dart';
 
+import 'package:realstatemanager/confg/logging_config.dart';
 import 'package:realstatemanager/presentation/providers/providers.dart';
 import 'package:realstatemanager/presentation/widgets/widgets.dart';
 import 'package:realstatemanager/presentation/controllers/controllers.dart';
@@ -18,6 +19,7 @@ class SignupScreen extends ConsumerStatefulWidget {
 }
 
 class _SignupScreenView extends ConsumerState<SignupScreen> {
+  static final Logger _logger = LoggingConfig.getLogger('SignupScreen');
 
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -135,9 +137,7 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
                           name: _nameController.text.trim(),
                         );
                         if (success) {
-                          if (kDebugMode) {
-                            print('Signup exitoso con email: \\${_emailController.text.trim()}');
-                          }
+                          _logger.info('Signup successful with email: ${_emailController.text.trim()}');
                         }
                       },
                   isLoading: signupState.state == SignupState.loading,

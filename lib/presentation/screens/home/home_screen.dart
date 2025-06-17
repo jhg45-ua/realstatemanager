@@ -1,11 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:logging/logging.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:go_router/go_router.dart';
 
 import 'package:realstatemanager/confg/example_data/mock_db.dart';
+import 'package:realstatemanager/confg/logging_config.dart';
 import 'package:realstatemanager/presentation/providers/auth_provider.dart';
 import 'package:realstatemanager/presentation/providers/db_provider.dart';
 import 'package:realstatemanager/presentation/widgets/widgets.dart';
@@ -21,6 +23,8 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
+  static final Logger _logger = LoggingConfig.getLogger('HomeScreen');
+  
   @override
   void initState() {
     super.initState();
@@ -30,20 +34,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       // Luego usamos ese ID para obtener los datos completos de la base de datos
       ref.read(getUserByIdProvider(userId).future).then((userData) {
         if (kDebugMode) {
-          print('DEBUG - Objeto completo del usuario desde la base de datos:');
-          print(userData);
+          _logger.info('Complete user object from database:');
+          _logger.fine('User data: $userData');
 
           // Si el usuario es propietario, obtenemos sus datos específicos
           if (userData['userType'] == 'owner') {
             // Usamos el ID específico del propietario
             ref.read(getOwnerByIdProvider(userId).future).then((ownerData) {
               if (kDebugMode) {
-                print('\nDEBUG - Objeto completo del propietario:');
-                print(ownerData);
+                _logger.info('Complete owner object:');
+                _logger.fine('Owner data: $ownerData');
               }
             }).catchError((error) {
               if (kDebugMode) {
-                print('DEBUG - Error al obtener datos del propietario: $error');
+                _logger.warning('Error getting owner data: $error');
               }
             });
           }
@@ -52,12 +56,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             // Usamos el ID específico de la compañía
             ref.read(getCompanyByIdProvider(userId).future).then((companyData) {
               if (kDebugMode) {
-                print('\nDEBUG - Objeto completo de la compañía:');
-                print(companyData);
+                _logger.info('Complete company object:');
+                _logger.fine('Company data: $companyData');
               }
             }).catchError((error) {
               if (kDebugMode) {
-                print('DEBUG - Error al obtener datos de la compañía: $error');
+                _logger.warning('Error getting company data: $error');
               }
             });
           }
@@ -66,24 +70,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             // Usamos el ID específico del operador
             ref.read(getOperatorByIdProvider(userId).future).then((operatorData) {
               if (kDebugMode) {
-                print('\nDEBUG - Objeto completo del operador:');
-                print(operatorData);
+                _logger.info('Complete operator object:');
+                _logger.fine('Operator data: $operatorData');
               }
             }).catchError((error) {
               if (kDebugMode) {
-                print('DEBUG - Error al obtener datos del operador: $error');
+                _logger.warning('Error getting operator data: $error');
               }
             });
           }
         }
       }).catchError((error) {
         if (kDebugMode) {
-          print('DEBUG - Error al obtener datos del usuario de la base de datos: $error');
+          _logger.warning('Error getting user data from database: $error');
         }
       });
     }).catchError((error) {
       if (kDebugMode) {
-        print('DEBUG - Error al obtener el usuario actual: $error');
+        _logger.warning('Error getting current user: $error');
       }
     });
   }
@@ -98,7 +102,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       final userEmail = currentUser['email'] ?? 'Email desconocido';
       
       if (kDebugMode) {
-        print('DEBUG - Cerrando sesión de la cuenta: $userName ($userEmail)');
+        _logger.info('Logging out account: $userName ($userEmail)');
       }
       
       await ref.read(logoutUserProvider.future);
@@ -111,14 +115,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ref.invalidate(getOperatorByIdProvider);
       
       if (kDebugMode) {
-        print('DEBUG - Sesión cerrada exitosamente para: $userName');
+        _logger.info('Session closed successfully for: $userName');
       }
       
       if (!mounted) return;
       context.go('/login');
     } catch (e) {
       if (kDebugMode) {
-        print('DEBUG - Error al cerrar sesión: $e');
+        _logger.severe('Error logging out: $e');
       }
       if (!mounted) return;
       showCustomSnackbar(context, e.toString());

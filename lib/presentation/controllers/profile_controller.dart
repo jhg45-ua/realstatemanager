@@ -1,12 +1,14 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:logging/logging.dart';
 
+import 'package:realstatemanager/confg/logging_config.dart';
 import 'package:realstatemanager/presentation/providers/auth_provider.dart';
 import 'package:realstatemanager/presentation/providers/db_provider.dart';
 
 class ProfileController extends ChangeNotifier {
   final Ref _ref;
+  static final Logger _logger = LoggingConfig.getLogger('ProfileController');
   
   ProfileController(this._ref);
 
@@ -32,9 +34,7 @@ class ProfileController extends ChangeNotifier {
       // Obtenemos el usuario actual para tener su ID
       final currentUser = await _ref.read(getCurrentUserProvider.future);
       
-      if (kDebugMode) {
-        print('DEBUG - currentUser: $currentUser');
-      }
+      _logger.info('Current user data retrieved: $currentUser');
       
       final userId = currentUser['\$id'] ?? currentUser['id'];
       
@@ -94,16 +94,12 @@ class ProfileController extends ChangeNotifier {
             final companyData = specificData['companyId'];
             if (companyData is Map<String, dynamic> && companyData.containsKey('companyName')) {
               specificData['companyName'] = companyData['companyName'] ?? 'Empresa sin nombre';
-              if (kDebugMode) {
-                print('DEBUG - Nombre de la empresa obtenido: ${specificData['companyName']}');
-              }
+              _logger.info('Company name extracted: ${specificData['companyName']}');
             } else {
               specificData['companyName'] = 'Empresa no disponible';
             }
           } catch (companyError) {
-            if (kDebugMode) {
-              print('Error extrayendo datos de la empresa: $companyError');
-            }
+            _logger.warning('Error extracting company data: $companyError');
             specificData['companyName'] = 'Empresa no disponible';
           }
         }
@@ -268,11 +264,9 @@ class ProfileController extends ChangeNotifier {
       _setLoading(true);
       _setError(null);
 
-      if (kDebugMode) {
-        print('DEBUG - Iniciando actualización de perfil');
-        print('DEBUG - Datos recibidos: name=$name, email=$email, phone=$phone, address=$address, companyName=$companyName');
-        print('DEBUG - userData: $_userData');
-      }
+      _logger.info('Starting profile update');
+      _logger.fine('Update data: name=$name, email=$email, phone=$phone, address=$address, companyName=$companyName');
+      _logger.fine('Current userData: $_userData');
 
       if (_userData == null) {
         throw Exception('No hay datos de usuario cargados');
@@ -281,9 +275,7 @@ class ProfileController extends ChangeNotifier {
       final userId = _userData!['\$id']; // Usar directamente el $id del documento
       final userType = _userData!['userType'];
 
-      if (kDebugMode) {
-        print('DEBUG - userId: $userId, userType: $userType');
-      }
+      _logger.fine('Profile update - userId: $userId, userType: $userType');
 
       // Validar que tenemos los datos necesarios
       if (userId == null || userId.toString().isEmpty) {
@@ -303,15 +295,11 @@ class ProfileController extends ChangeNotifier {
         },
       );
       
-      if (kDebugMode) {
-        print('DEBUG - Actualizando datos básicos del usuario con params: $userUpdateParams');
-      }
+      _logger.fine('Updating basic user data with params: $userUpdateParams');
       
       await _ref.read(updateUserProvider(userUpdateParams).future);
       
-      if (kDebugMode) {
-        print('DEBUG - Datos básicos actualizados exitosamente');
-      }
+      _logger.info('Basic user data updated successfully');
 
       // Actualizar datos específicos según el tipo de usuario
       if (phone != null || address != null || companyName != null) {
@@ -392,11 +380,9 @@ class ProfileController extends ChangeNotifier {
       _setLoading(true);
       _setError(null);
 
-      if (kDebugMode) {
-        print('DEBUG - Iniciando actualización básica');
-        print('DEBUG - name: $name, email: $email');
-        print('DEBUG - userData actual: $_userData');
-      }
+      _logger.info('Starting basic user data update');
+      _logger.fine('Basic update data - name: $name, email: $email');
+      _logger.fine('Current userData: $_userData');
 
       if (_userData == null) {
         throw Exception('No hay datos de usuario cargados');
@@ -405,10 +391,8 @@ class ProfileController extends ChangeNotifier {
       // Usar siempre el $id del documento, que es el ID real en Appwrite
       final userId = _userData!['\$id'];
       
-      if (kDebugMode) {
-        print('DEBUG - userId obtenido de \$id: $userId (tipo: ${userId.runtimeType})');
-        print('DEBUG - userData completo: $_userData');
-      }
+      _logger.fine('userId obtained from \$id: $userId (type: ${userId.runtimeType})');
+      _logger.fine('Complete userData: $_userData');
 
       if (userId == null) {
         throw Exception('ID de usuario es null - no se encontró \$id en userData');
@@ -420,9 +404,7 @@ class ProfileController extends ChangeNotifier {
         throw Exception('ID de usuario está vacío');
       }
 
-      if (kDebugMode) {
-        print('DEBUG - userIdString: $userIdString');
-      }
+      _logger.fine('userIdString: $userIdString');
 
       // Crear parámetros de actualización
       final userUpdateParams = UpdateUserParams(
@@ -433,29 +415,21 @@ class ProfileController extends ChangeNotifier {
         },
       );
       
-      if (kDebugMode) {
-        print('DEBUG - Parámetros creados: $userUpdateParams');
-        print('DEBUG - Intentando actualizar documento con ID: $userIdString');
-      }
+      _logger.fine('Update parameters created: $userUpdateParams');
+      _logger.fine('Attempting to update document with ID: $userIdString');
 
       // Ejecutar actualización
       await _ref.read(updateUserProvider(userUpdateParams).future);
       
-      if (kDebugMode) {
-        print('DEBUG - Actualización completada exitosamente');
-        print('DEBUG - Verificando si los datos se actualizaron en BD...');
-      }
+      _logger.info('Basic update completed successfully');
+      _logger.fine('Verifying if data was updated in database...');
 
       // Verificar la actualización recargando los datos
       try {
         final updatedUserData = await _ref.read(getUserByIdProvider(userIdString).future);
-        if (kDebugMode) {
-          print('DEBUG - Datos actualizados desde BD: $updatedUserData');
-        }
+        _logger.fine('Updated data from database: $updatedUserData');
       } catch (e) {
-        if (kDebugMode) {
-          print('DEBUG - Error verificando actualización: $e');
-        }
+        _logger.warning('Error verifying update: $e');
       }
 
       // Actualizar datos localmente
@@ -466,9 +440,7 @@ class ProfileController extends ChangeNotifier {
       notifyListeners();
       
     } catch (error) {
-      if (kDebugMode) {
-        print('DEBUG - Error en updateBasicUserData: $error');
-      }
+      _logger.severe('Error in updateBasicUserData: $error');
       _setError('Error al actualizar datos básicos: ${error.toString()}');
       _setLoading(false);
     }
