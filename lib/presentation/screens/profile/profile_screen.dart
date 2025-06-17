@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:realstatemanager/presentation/widgets/widgets.dart';
 import 'package:realstatemanager/presentation/providers/auth_provider.dart';
-import 'package:realstatemanager/presentation/providers/db_provider.dart';
+import 'package:realstatemanager/presentation/controllers/profile_controller.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   static const String name = 'profile_screen';
@@ -17,96 +15,19 @@ class ProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
-  Map<String, dynamic>? userData;
-  Map<String, dynamic>? specificUserData;
-  String? errorMessage;
-  bool isLoading = true;
-  String? currentUserId;
-
   @override
   void initState() {
     super.initState();
-    _loadUserData();
-  }
-
-  Future<void> _loadUserData() async {
-    try {
-      setState(() {
-        isLoading = true;
-        errorMessage = null;
-      });
-
-      // Primero obtenemos el usuario actual para tener su ID
-      final currentUser = await ref.read(getCurrentUserProvider.future);
-      final userId = currentUser['id'];
-      
-      // Si el usuario cambió, limpiamos los datos anteriores e invalidamos providers
-      if (currentUserId != userId) {
-        setState(() {
-          userData = null;
-          specificUserData = null;
-          currentUserId = userId;
-        });
-        
-        // Invalidar los providers de datos del usuario anterior
-        ref.invalidate(getUserByIdProvider);
-        ref.invalidate(getOwnerByIdProvider);
-        ref.invalidate(getCompanyByIdProvider);
-        ref.invalidate(getOperatorByIdProvider);
-      }
-      
-      // Luego usamos ese ID para obtener los datos completos de la base de datos
-      final userDbData = await ref.read(getUserByIdProvider(userId).future);
-      
-      Map<String, dynamic>? specificData;
-      
-      // Según el tipo de usuario, obtenemos sus datos específicos
-      if (userDbData['userType'] == 'owner') {
-        specificData = await ref.read(getOwnerByIdProvider(userId).future);
-      } else if (userDbData['userType'] == 'company') {
-        specificData = await ref.read(getCompanyByIdProvider(userId).future);
-      } else if (userDbData['userType'] == 'operator') {
-        specificData = await ref.read(getOperatorByIdProvider(userId).future);
-        
-        // Para operarios, extraer el nombre de la empresa si existe companyId
-        if (specificData != null && specificData.containsKey('companyId')) {
-          try {
-            // companyId ya es un objeto con los datos de la empresa
-            final companyData = specificData['companyId'];
-            if (companyData is Map<String, dynamic> && companyData.containsKey('companyName')) {
-              specificData['companyName'] = companyData['companyName'] ?? 'Empresa sin nombre';
-              if (kDebugMode) {
-                print('DEBUG - Nombre de la empresa obtenido: ${specificData['companyName']}');
-              }
-            } else {
-              specificData['companyName'] = 'Empresa no disponible';
-            }
-          } catch (companyError) {
-            if (kDebugMode) {
-              print('Error extrayendo datos de la empresa: $companyError');
-            }
-            specificData['companyName'] = 'Empresa no disponible';
-          }
-        }
-      }
-      
-      setState(() {
-        userData = userDbData;
-        specificUserData = specificData;
-        isLoading = false;
-      });
-      
-    } catch (error) {
-      setState(() {
-        errorMessage = error.toString();
-        isLoading = false;
-      });
-    }
+    // Cargar datos al inicializar
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(profileControllerProvider).loadUserData();
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final getCurrentUser = ref.watch(getCurrentUserProvider);
+    final profileController = ref.watch(profileControllerProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -117,132 +38,51 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         centerTitle: true,
       ),
       extendBodyBehindAppBar: true,
-
       body: UnfocusOnTap(
         child: getCurrentUser.when(
-          data: (currentUser) {
-            final userId = currentUser['id'];
-            // Si el usuario cambió, recargar datos
-            if (currentUserId != userId) {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                _loadUserData();
-              });
-            }
-            return _buildProfileContent();
-          },
+          data: (currentUser) => _buildProfileContent(profileController),
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, stackTrace) => Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.error, size: 64, color: Colors.red),
-                const SizedBox(height: 16),
-                Text('Error al cargar usuario'),
-                const SizedBox(height: 16),
-                ElevatedButton(
-                  onPressed: () {
-                    ref.invalidate(getCurrentUserProvider);
-                  },
-                  child: const Text('Reintentar'),
-                ),
-              ],
-            ),
-          ),
+          error: (error, stackTrace) => _buildErrorState(() {
+            ref.invalidate(getCurrentUserProvider);
+          }),
         ),
       ),
-
       bottomNavigationBar: CustomNavigationBar(),
     );
   }
 
-  Widget _buildProfileContent() {
-    if (isLoading) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            CircularProgressIndicator(
-              strokeWidth: 3,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Cargando perfil...',
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: Colors.grey[600],
-              ),
-            ),
-          ],
-        ),
-      );
+  Widget _buildErrorState(VoidCallback onRetry) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.error, size: 64, color: Colors.red),
+          const SizedBox(height: 16),
+          const Text('Error al cargar usuario'),
+          const SizedBox(height: 16),
+          ElevatedButton(
+            onPressed: onRetry,
+            child: const Text('Reintentar'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProfileContent(ProfileController controller) {
+    if (controller.isLoading) {
+      return _buildLoadingState();
     }
 
-    if (errorMessage != null) {
-      return Center(
-        child: Container(
-          margin: const EdgeInsets.all(24),
-          padding: const EdgeInsets.all(32),
-          decoration: BoxDecoration(
-            color: Colors.red.shade50,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.red.shade200),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.red.shade100,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.error_outline,
-                  size: 48,
-                  color: Colors.red.shade600,
-                ),
-              ),
-              const SizedBox(height: 24),
-              Text(
-                'Error al cargar datos',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: Colors.red.shade700,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                errorMessage!,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Colors.red.shade600,
-                ),
-              ),
-              const SizedBox(height: 24),
-              ElevatedButton.icon(
-                onPressed: _loadUserData,
-                icon: const Icon(Icons.refresh),
-                label: const Text('Reintentar'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red.shade600,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
+    if (controller.errorMessage != null) {
+      return _buildErrorContent(controller);
     }
 
     return SingleChildScrollView(
       child: Column(
         children: [
           // Header con avatar y información principal
-          _buildProfileHeader(),
+          _buildProfileHeader(controller),
           
           // Contenido principal
           Padding(
@@ -252,7 +92,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 // Información del usuario principal
                 _buildModernDataSection(
                   title: 'Información Personal',
-                  data: userData!,
+                  data: controller.getBasicUserData(),
                   icon: Icons.person_outline,
                   gradient: LinearGradient(
                     colors: [
@@ -267,11 +107,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 const SizedBox(height: 20),
                 
                 // Información específica según el tipo de usuario
-                if (specificUserData != null)
+                if (controller.specificUserData != null)
                   _buildModernDataSection(
-                    title: _getSpecificDataTitle(),
-                    data: specificUserData!,
-                    icon: _getSpecificDataIcon(),
+                    title: controller.getSpecificDataTitle(),
+                    data: controller.getBasicSpecificData(),
+                    icon: controller.getSpecificDataIcon(),
                     gradient: LinearGradient(
                       colors: [
                         Theme.of(context).colorScheme.secondary.withValues(alpha: 0.1),
@@ -285,7 +125,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 const SizedBox(height: 20),
                 
                 // Acciones rápidas
-                _buildQuickActions(),
+                _buildQuickActions(controller),
               ],
             ),
           ),
@@ -294,10 +134,92 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
-  Widget _buildProfileHeader() {
-    final userName = userData?['name'] ?? 'Usuario';
-    final userEmail = userData?['email'] ?? '';
-    final userType = _getUserTypeDisplayName(userData?['userType']);
+  Widget _buildLoadingState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          CircularProgressIndicator(
+            strokeWidth: 3,
+            color: Theme.of(context).colorScheme.primary,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'Cargando perfil...',
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+              color: Colors.grey[600],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildErrorContent(ProfileController controller) {
+    return Center(
+      child: Container(
+        margin: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(32),
+        decoration: BoxDecoration(
+          color: Colors.red.shade50,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.red.shade200),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.red.shade100,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.error_outline,
+                size: 48,
+                color: Colors.red.shade600,
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              'Error al cargar datos',
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: Colors.red.shade700,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              controller.errorMessage!,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Colors.red.shade600,
+              ),
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton.icon(
+              onPressed: () => controller.loadUserData(),
+              icon: const Icon(Icons.refresh),
+              label: const Text('Reintentar'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red.shade600,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildProfileHeader(ProfileController controller) {
+    final userName = controller.userData?['name'] ?? 'Usuario';
+    final userEmail = controller.userData?['email'] ?? '';
+    final userType = controller.getUserTypeDisplayName(controller.userData?['userType']);
     
     return Container(
       width: double.infinity,
@@ -325,7 +247,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 width: 100,
                 height: 100,
                 decoration: BoxDecoration(
-                  color: _getAvatarBackgroundColor(userData?['userType']),
+                  color: controller.getAvatarBackgroundColor(),
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
@@ -336,9 +258,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ],
                 ),
                 child: Icon(
-                  _getAvatarIcon(userData?['userType']),
+                  controller.getAvatarIcon(),
                   size: 50,
-                  color: _getAvatarIconColor(userData?['userType']),
+                  color: controller.getAvatarIconColor(),
                 ),
               ),
               
@@ -400,15 +322,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     required IconData icon,
     required Gradient gradient,
   }) {
-    // Filtrar solo los campos básicos según el tipo de sección
-    Map<String, dynamic> filteredData;
-    
-    if (title == 'Información Personal') {
-      filteredData = _getBasicUserData(data);
-    } else {
-      filteredData = _getBasicSpecificData(data);
-    }
-
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -461,7 +374,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             const SizedBox(height: 20),
             
             // Datos
-            ...filteredData.entries.map((entry) => _buildModernDataRow(entry.key, entry.value)),
+            ...data.entries.map((entry) => _buildModernDataRow(entry.key, entry.value)),
           ],
         ),
       ),
@@ -516,7 +429,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
-  Widget _buildQuickActions() {
+  Widget _buildQuickActions(ProfileController controller) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
@@ -588,7 +501,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 child: _buildActionButton(
                   icon: Icons.refresh_outlined,
                   label: 'Actualizar',
-                  onTap: _loadUserData,
+                  onTap: () => controller.loadUserData(),
                 ),
               ),
             ],
@@ -640,113 +553,4 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
-  Map<String, dynamic> _getBasicUserData(Map<String, dynamic> data) {
-    return {
-      'Nombre': data['name'],
-      'Email': data['email'],
-      'Tipo de Usuario': _getUserTypeDisplayName(data['userType']),
-      'Fecha de Registro': _formatDate(data['creationDate']),
-    };
-  }
-
-  Map<String, dynamic> _getBasicSpecificData(Map<String, dynamic> data) {
-    final userType = userData?['userType'];
-    
-    if (userType == 'owner') {
-      return {
-        'Dirección': data['address'] ?? 'No especificada',
-        'Teléfono': data['phone'] ?? 'No especificado',
-      };
-    } else if (userType == 'company') {
-      return {
-        'Nombre de la Compañía': data['companyName'] ?? 'No especificado',
-        'Dirección': data['address'] ?? 'No especificada',
-        'Teléfono': data['phone'] ?? 'No especificado',
-      };
-    } else if (userType == 'operator') {
-      return {
-        'Teléfono': data['phone'] ?? 'No especificado',
-        'Empresa': data['companyName'] ?? 'No asignado',
-      };
-    }
-    
-    return {};
-  }
-
-  String _getUserTypeDisplayName(String? userType) {
-    switch (userType) {
-      case 'owner':
-        return 'Propietario';
-      case 'company':
-        return 'Empresa';
-      case 'operator':
-        return 'Operario';
-      default:
-        return 'No especificado';
-    }
-  }
-
-  String _formatDate(String? dateString) {
-    if (dateString == null) return 'No disponible';
-    
-    try {
-      final date = DateTime.parse(dateString);
-      return '${date.day}/${date.month}/${date.year}';
-    } catch (e) {
-      return 'Fecha inválida';
-    }
-  }
-
-  String _getSpecificDataTitle() {
-    if (userData?['userType'] == 'owner') return 'Datos del Propietario';
-    if (userData?['userType'] == 'company') return 'Datos de la Compañía';
-    if (userData?['userType'] == 'operator') return 'Datos del Operador';
-    return 'Datos Específicos';
-  }
-
-  IconData _getSpecificDataIcon() {
-    if (userData?['userType'] == 'owner') return Icons.home;
-    if (userData?['userType'] == 'company') return Icons.business;
-    if (userData?['userType'] == 'operator') return Icons.build;
-    return Icons.info;
-  }
-
-  IconData _getAvatarIcon(String? userType) {
-    switch (userType) {
-      case 'owner':
-        return Icons.home_outlined; // Ícono de casa para propietarios
-      case 'company':
-        return Icons.business_outlined; // Ícono de edificio para empresas
-      case 'operator':
-        return Icons.engineering_outlined; // Ícono de ingeniero/operario
-      default:
-        return Icons.person_outlined; // Ícono por defecto
-    }
-  }
-
-  Color _getAvatarBackgroundColor(String? userType) {
-    switch (userType) {
-      case 'owner':
-        return Colors.green.shade50; // Verde suave para propietarios
-      case 'company':
-        return Colors.blue.shade50; // Azul suave para empresas
-      case 'operator':
-        return Colors.orange.shade50; // Naranja suave para operarios
-      default:
-        return Colors.grey.shade50; // Gris suave por defecto
-    }
-  }
-
-  Color _getAvatarIconColor(String? userType) {
-    switch (userType) {
-      case 'owner':
-        return Colors.green.shade600; // Verde para propietarios
-      case 'company':
-        return Colors.blue.shade600; // Azul para empresas
-      case 'operator':
-        return Colors.orange.shade600; // Naranja para operarios
-      default:
-        return Colors.grey.shade600; // Gris por defecto
-    }
-  }
 }
