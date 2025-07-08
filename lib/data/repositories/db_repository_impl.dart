@@ -349,13 +349,13 @@ class DbRepositoryImpl extends DbRepository {
       return response.documents.map((doc) {
         return Incident.fromJson({
           'incidentId': doc.$id,
-          'description': doc.data['description'],
-          'state': _mapStateFromAppwrite(doc.data['state']),
-          'reportDate': doc.data['reportDate'],
+          'description': doc.data['description'] ?? '',
+          'state': _mapStateFromAppwrite(doc.data['state'] ?? 'todo'),
+          'reportDate': doc.data['reportDate'] ?? DateTime.now().toIso8601String(),
           'resolveDate': doc.data['resolveDate'],
-          'apartmentId': doc.data['apartmentId'],
-          'companyId': doc.data['companyId'],
-          'operatorId': doc.data['operatorId'],
+          'apartmentId': doc.data['apartmentId'] ?? '',
+          'companyId': doc.data['companyId'] ?? '',
+          'operatorId': doc.data['operatorId'] ?? '',
         });
       }).toList();
     } on AppwriteException catch (e) {
@@ -377,13 +377,13 @@ class DbRepositoryImpl extends DbRepository {
       return response.documents.map((doc) {
         return Incident.fromJson({
           'incidentId': doc.$id,
-          'description': doc.data['description'],
-          'state': _mapStateFromAppwrite(doc.data['state']),
-          'reportDate': doc.data['reportDate'],
+          'description': doc.data['description'] ?? '',
+          'state': _mapStateFromAppwrite(doc.data['state'] ?? 'todo'),
+          'reportDate': doc.data['reportDate'] ?? DateTime.now().toIso8601String(),
           'resolveDate': doc.data['resolveDate'],
-          'apartmentId': doc.data['apartmentId'],
-          'companyId': doc.data['companyId'],
-          'operatorId': doc.data['operatorId'],
+          'apartmentId': doc.data['apartmentId'] ?? '',
+          'companyId': doc.data['companyId'] ?? '',
+          'operatorId': doc.data['operatorId'] ?? '',
         });
       }).toList();
     } on AppwriteException catch (e) {
@@ -405,13 +405,13 @@ class DbRepositoryImpl extends DbRepository {
       return response.documents.map((doc) {
         return Incident.fromJson({
           'incidentId': doc.$id,
-          'description': doc.data['description'],
-          'state': _mapStateFromAppwrite(doc.data['state']),
-          'reportDate': doc.data['reportDate'],
+          'description': doc.data['description'] ?? '',
+          'state': _mapStateFromAppwrite(doc.data['state'] ?? 'todo'),
+          'reportDate': doc.data['reportDate'] ?? DateTime.now().toIso8601String(),
           'resolveDate': doc.data['resolveDate'],
-          'apartmentId': doc.data['apartmentId'],
-          'companyId': doc.data['companyId'],
-          'operatorId': doc.data['operatorId'],
+          'apartmentId': doc.data['apartmentId'] ?? '',
+          'companyId': doc.data['companyId'] ?? '',
+          'operatorId': doc.data['operatorId'] ?? '',
         });
       }).toList();
     } on AppwriteException catch (e) {
@@ -444,13 +444,13 @@ class DbRepositoryImpl extends DbRepository {
       
       return Incident.fromJson({
         'incidentId': response.$id,
-        'description': response.data['description'],
-        'state': _mapStateFromAppwrite(response.data['state']),
-        'reportDate': response.data['reportDate'],
+        'description': response.data['description'] ?? '',
+        'state': _mapStateFromAppwrite(response.data['state'] ?? 'todo'),
+        'reportDate': response.data['reportDate'] ?? DateTime.now().toIso8601String(),
         'resolveDate': response.data['resolveDate'],
-        'apartmentId': response.data['apartmentId'],
-        'companyId': response.data['companyId'],
-        'operatorId': response.data['operatorId'],
+        'apartmentId': response.data['apartmentId'] ?? '',
+        'companyId': response.data['companyId'] ?? '',
+        'operatorId': response.data['operatorId'] ?? '',
       });
     } on AppwriteException catch (e) {
       throw Exception(e.message);
@@ -468,13 +468,13 @@ class DbRepositoryImpl extends DbRepository {
       return response.documents.map((doc) {
         return Incident.fromJson({
           'incidentId': doc.$id,
-          'description': doc.data['description'],
-          'state': _mapStateFromAppwrite(doc.data['state']),
-          'reportDate': doc.data['reportDate'],
+          'description': doc.data['description'] ?? '',
+          'state': _mapStateFromAppwrite(doc.data['state'] ?? 'todo'),
+          'reportDate': doc.data['reportDate'] ?? DateTime.now().toIso8601String(),
           'resolveDate': doc.data['resolveDate'],
-          'apartmentId': doc.data['apartmentId'],
-          'companyId': doc.data['companyId'],
-          'operatorId': doc.data['operatorId'],
+          'apartmentId': doc.data['apartmentId'] ?? '',
+          'companyId': doc.data['companyId'] ?? '',
+          'operatorId': doc.data['operatorId'] ?? '',
         });
       }).toList();
     } on AppwriteException catch (e) {

@@ -24,21 +24,23 @@ class Incident {
   // Constructor factory para crear un Incident desde JSON
   factory Incident.fromJson(Map<String, dynamic> json) {
     return Incident(
-      incidentId: json['incidentId'] as String,
-      description: json['description'] as String,
+      incidentId: json['incidentId'] as String? ?? '',
+      description: json['description'] as String? ?? '',
       state: json['state'] is IncidentState 
           ? json['state'] as IncidentState
           : IncidentState.values.firstWhere(
               (e) => e.toString().split('.').last == json['state'],
               orElse: () => IncidentState.todo,
             ),
-      reportDate: DateTime.parse(json['reportDate'] as String),
+      reportDate: json['reportDate'] != null 
+          ? DateTime.parse(json['reportDate'] as String)
+          : DateTime.now(),
       resolveDate: json['resolveDate'] != null 
           ? DateTime.parse(json['resolveDate'] as String)
           : null,
-      apartmentId: json['apartmentId'] as String,
-      companyId: json['companyId'] as String,
-      operatorId: json['operatorId'] as String,
+      apartmentId: json['apartmentId'] as String? ?? '',
+      companyId: json['companyId'] as String? ?? '',
+      operatorId: json['operatorId'] as String? ?? '',
     );
   }
 
