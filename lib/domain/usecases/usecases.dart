@@ -8,6 +8,7 @@ export 'package:realstatemanager/domain/usecases/db/add_user.dart';
 export 'package:realstatemanager/domain/usecases/auth/update_user_labels.dart';
 export 'package:realstatemanager/domain/usecases/auth/get_current_user.dart';
 export 'package:realstatemanager/domain/usecases/auth/is_new_user.dart';
+export 'package:realstatemanager/domain/usecases/incidents/incidents_usecases.dart';
 export 'package:realstatemanager/domain/usecases/db/get_user_by_id.dart';
 export 'package:realstatemanager/domain/usecases/db/get_owner_by_id.dart';
 export 'package:realstatemanager/domain/usecases/db/get_company_by_id.dart';

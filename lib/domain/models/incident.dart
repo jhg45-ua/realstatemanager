@@ -1,4 +1,4 @@
-enum IncidentState { open, inProgress, resolved, closed }
+enum IncidentState { todo, inProgress, done }
 
 class Incident {
   final String incidentId;
@@ -26,9 +26,12 @@ class Incident {
     return Incident(
       incidentId: json['incidentId'] as String,
       description: json['description'] as String,
-      state: IncidentState.values.firstWhere(
-        (e) => e.toString().split('.').last == json['state'],
-      ),
+      state: json['state'] is IncidentState 
+          ? json['state'] as IncidentState
+          : IncidentState.values.firstWhere(
+              (e) => e.toString().split('.').last == json['state'],
+              orElse: () => IncidentState.todo,
+            ),
       reportDate: DateTime.parse(json['reportDate'] as String),
       resolveDate: json['resolveDate'] != null 
           ? DateTime.parse(json['resolveDate'] as String)
@@ -77,10 +80,10 @@ class Incident {
   }
 
   // Método auxiliar para verificar si el incidente está resuelto
-  bool get isResolved => state == IncidentState.resolved || state == IncidentState.closed;
+  bool get isResolved => state == IncidentState.done;
 
   // Método auxiliar para verificar si el incidente está activo
-  bool get isActive => state == IncidentState.open || state == IncidentState.inProgress;
+  bool get isActive => state == IncidentState.todo || state == IncidentState.inProgress;
 
   @override
   bool operator ==(Object other) {

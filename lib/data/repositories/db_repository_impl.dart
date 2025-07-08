@@ -285,4 +285,200 @@ class DbRepositoryImpl extends DbRepository {
       throw Exception(e.message);
     }
   }
+
+  @override
+  Future<String> addIncident(Incident incident) async {
+    try {
+      final response = await database.createDocument(
+        databaseId: AppwriteConstants.databaseId,
+        collectionId: AppwriteConstants.incidentsCollectionId,
+        documentId: ID.unique(),
+        data: {
+          'description': incident.description,
+          'state': _mapStateToAppwrite(incident.state),
+          'reportDate': incident.reportDate.toIso8601String(),
+          'resolveDate': incident.resolveDate?.toIso8601String(),
+          'apartmentId': incident.apartmentId,
+          'companyId': incident.companyId,
+          'operatorId': incident.operatorId,
+        }
+      );
+      return response.$id;
+    } on AppwriteException catch (e) {
+      throw Exception(e.message);
+    }
+  }
+
+  // Método auxiliar para mapear el estado del enum a los valores de Appwrite
+  String _mapStateToAppwrite(IncidentState state) {
+    switch (state) {
+      case IncidentState.todo:
+        return 'todo';
+      case IncidentState.inProgress:
+        return 'in_progress';
+      case IncidentState.done:
+        return 'done';
+    }
+  }
+
+  // Método auxiliar para mapear los valores de Appwrite al enum
+  IncidentState _mapStateFromAppwrite(String state) {
+    switch (state) {
+      case 'todo':
+        return IncidentState.todo;
+      case 'in_progress':
+        return IncidentState.inProgress;
+      case 'done':
+        return IncidentState.done;
+      default:
+        return IncidentState.todo;
+    }
+  }
+
+  @override
+  Future<List<Incident>> getIncidentsByApartment(String apartmentId) async {
+    try {
+      final response = await database.listDocuments(
+        databaseId: AppwriteConstants.databaseId,
+        collectionId: AppwriteConstants.incidentsCollectionId,
+        queries: [
+          Query.equal('apartmentId', apartmentId),
+        ],
+      );
+      
+      return response.documents.map((doc) {
+        return Incident.fromJson({
+          'incidentId': doc.$id,
+          'description': doc.data['description'],
+          'state': _mapStateFromAppwrite(doc.data['state']),
+          'reportDate': doc.data['reportDate'],
+          'resolveDate': doc.data['resolveDate'],
+          'apartmentId': doc.data['apartmentId'],
+          'companyId': doc.data['companyId'],
+          'operatorId': doc.data['operatorId'],
+        });
+      }).toList();
+    } on AppwriteException catch (e) {
+      throw Exception(e.message);
+    }
+  }
+
+  @override
+  Future<List<Incident>> getIncidentsByCompany(String companyId) async {
+    try {
+      final response = await database.listDocuments(
+        databaseId: AppwriteConstants.databaseId,
+        collectionId: AppwriteConstants.incidentsCollectionId,
+        queries: [
+          Query.equal('companyId', companyId),
+        ],
+      );
+      
+      return response.documents.map((doc) {
+        return Incident.fromJson({
+          'incidentId': doc.$id,
+          'description': doc.data['description'],
+          'state': _mapStateFromAppwrite(doc.data['state']),
+          'reportDate': doc.data['reportDate'],
+          'resolveDate': doc.data['resolveDate'],
+          'apartmentId': doc.data['apartmentId'],
+          'companyId': doc.data['companyId'],
+          'operatorId': doc.data['operatorId'],
+        });
+      }).toList();
+    } on AppwriteException catch (e) {
+      throw Exception(e.message);
+    }
+  }
+
+  @override
+  Future<List<Incident>> getIncidentsByOperator(String operatorId) async {
+    try {
+      final response = await database.listDocuments(
+        databaseId: AppwriteConstants.databaseId,
+        collectionId: AppwriteConstants.incidentsCollectionId,
+        queries: [
+          Query.equal('operatorId', operatorId),
+        ],
+      );
+      
+      return response.documents.map((doc) {
+        return Incident.fromJson({
+          'incidentId': doc.$id,
+          'description': doc.data['description'],
+          'state': _mapStateFromAppwrite(doc.data['state']),
+          'reportDate': doc.data['reportDate'],
+          'resolveDate': doc.data['resolveDate'],
+          'apartmentId': doc.data['apartmentId'],
+          'companyId': doc.data['companyId'],
+          'operatorId': doc.data['operatorId'],
+        });
+      }).toList();
+    } on AppwriteException catch (e) {
+      throw Exception(e.message);
+    }
+  }
+
+  @override
+  Future<void> updateIncident(String incidentId, Map<String, dynamic> incidentData) async {
+    try {
+      await database.updateDocument(
+        databaseId: AppwriteConstants.databaseId,
+        collectionId: AppwriteConstants.incidentsCollectionId,
+        documentId: incidentId,
+        data: incidentData,
+      );
+    } on AppwriteException catch (e) {
+      throw Exception(e.message);
+    }
+  }
+
+  @override
+  Future<Incident> getIncidentById(String incidentId) async {
+    try {
+      final response = await database.getDocument(
+        databaseId: AppwriteConstants.databaseId,
+        collectionId: AppwriteConstants.incidentsCollectionId,
+        documentId: incidentId,
+      );
+      
+      return Incident.fromJson({
+        'incidentId': response.$id,
+        'description': response.data['description'],
+        'state': _mapStateFromAppwrite(response.data['state']),
+        'reportDate': response.data['reportDate'],
+        'resolveDate': response.data['resolveDate'],
+        'apartmentId': response.data['apartmentId'],
+        'companyId': response.data['companyId'],
+        'operatorId': response.data['operatorId'],
+      });
+    } on AppwriteException catch (e) {
+      throw Exception(e.message);
+    }
+  }
+
+  @override
+  Future<List<Incident>> getAllIncidents() async {
+    try {
+      final response = await database.listDocuments(
+        databaseId: AppwriteConstants.databaseId,
+        collectionId: AppwriteConstants.incidentsCollectionId,
+      );
+      
+      return response.documents.map((doc) {
+        return Incident.fromJson({
+          'incidentId': doc.$id,
+          'description': doc.data['description'],
+          'state': _mapStateFromAppwrite(doc.data['state']),
+          'reportDate': doc.data['reportDate'],
+          'resolveDate': doc.data['resolveDate'],
+          'apartmentId': doc.data['apartmentId'],
+          'companyId': doc.data['companyId'],
+          'operatorId': doc.data['operatorId'],
+        });
+      }).toList();
+    } on AppwriteException catch (e) {
+      throw Exception(e.message);
+    }
+  }
 }

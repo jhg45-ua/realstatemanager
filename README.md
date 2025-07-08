@@ -68,29 +68,88 @@ Este proyecto es una aplicación multiplataforma desarrollada con **Flutter** y 
 
 ## Estructura del Proyecto
 ```plaintext
-flutter_app/
+realstatemanager/
 ├── lib/                                # Código fuente principal de la app
-│   ├── core/                           # Configuración global, constantes y utilidades
-│   │   ├── constants/                  # Definiciones de rutas, colores, etc.
-│   │   ├── errors/                     # Manejo de errores y excepciones
-│   │   ├── network/                    # Configuración de Appwrite y manejo de red
-│   │   └── utils/                       # Helpers y funciones reutilizables
+│   ├── confg/                          # Configuración global de la aplicación
+│   │   ├── appwrite_provider.dart      # Configuración de Appwrite
+│   │   ├── logging_config.dart         # Configuración de logging
+│   │   ├── router/                     # Navegación y rutas
+│   │   │   └── app_router.dart         # Configuración de rutas
+│   │   ├── theme/                      # Tema de la aplicación
+│   │   │   └── app_theme.dart          # Configuración del tema
+│   │   └── example_data/               # Datos de ejemplo y mock
+│   │       ├── mock_data_db.dart       # Datos mock para la base de datos
+│   │       ├── mock_db.dart            # Base de datos mock
+│   │       └── mock_model_db.dart      # Modelos mock
 │   │
-│   ├── features/                        # Funcionalidades principales
-│   │   ├── auth/                        # Autenticación y gestión de usuarios
-│   │   │   ├── data/                    # Manejo de datos y modelos
-│   │   │   ├── domain/                  # Entidades y casos de uso
-│   │   │   └── presentation/            # UI y lógica de presentación
-│   │   ├── incidences/                   # Gestión de incidencias
-│   │   ├── notifications/                # Notificaciones en tiempo real
+│   ├── data/                           # Capa de datos
+│   │   └── repositories/               # Implementaciones de repositorios
+│   │       ├── auth_repository_impl.dart
+│   │       ├── db_repository_impl.dart
+│   │       └── users_repository_impl.dart
 │   │
-│   ├── injection_container.dart         # Inyección de dependencias
-│   └── main.dart                        # Punto de entrada de la aplicación
+│   ├── domain/                         # Capa de dominio
+│   │   ├── models/                     # Modelos de dominio
+│   │   │   ├── apartment.dart          # Modelo de apartamento
+│   │   │   ├── incident.dart           # Modelo de incidencia
+│   │   │   ├── maintenance_company.dart # Modelo de empresa de mantenimiento
+│   │   │   ├── model_relationships.dart # Relaciones entre modelos
+│   │   │   ├── models.dart             # Exportación de modelos
+│   │   │   ├── operator.dart           # Modelo de operador
+│   │   │   ├── owner.dart              # Modelo de propietario
+│   │   │   └── user.dart               # Modelo de usuario
+│   │   ├── repositories/               # Contratos de repositorios
+│   │   │   ├── auth_repository.dart    # Repositorio de autenticación
+│   │   │   ├── db_repository.dart      # Repositorio de base de datos
+│   │   │   └── users_repository.dart   # Repositorio de usuarios
+│   │   └── usecases/                   # Casos de uso
+│   │       ├── auth/                   # Casos de uso de autenticación
+│   │       ├── db/                     # Casos de uso de base de datos
+│   │       └── usecases.dart           # Exportación de casos de uso
+│   │
+│   ├── presentation/                   # Capa de presentación
+│   │   ├── controllers/                # Controladores de lógica de UI
+│   │   │   ├── auth/                   # Controladores de autenticación
+│   │   │   ├── profile/                # Controladores de perfil
+│   │   │   └── controllers.dart        # Exportación de controladores
+│   │   ├── providers/                  # Providers de estado
+│   │   │   ├── auth_provider.dart      # Provider de autenticación
+│   │   │   ├── db_provider.dart        # Provider de base de datos
+│   │   │   ├── providers.dart          # Exportación de providers
+│   │   │   ├── theme_providers.dart    # Provider de tema
+│   │   │   └── users_provider.dart     # Provider de usuarios
+│   │   ├── screens/                    # Pantallas de la aplicación
+│   │   │   ├── auth/                   # Pantallas de autenticación
+│   │   │   ├── config/                 # Pantallas de configuración
+│   │   │   ├── home/                   # Pantalla principal
+│   │   │   ├── incidents/              # Pantallas de incidencias
+│   │   │   ├── profile/                # Pantallas de perfil
+│   │   │   └── screens.dart            # Exportación de pantallas
+│   │   ├── widgets/                    # Widgets reutilizables
+│   │   │   ├── custom_appbar.dart      # AppBar personalizado
+│   │   │   ├── custom_navigationbar.dart # Barra de navegación personalizada
+│   │   │   ├── custom_snackbar.dart    # SnackBar personalizado
+│   │   │   ├── loading_button.dart     # Botón con loading
+│   │   │   ├── unfocus_on_tap.dart     # Widget para quitar focus
+│   │   │   ├── user_type_selection_dialog.dart # Diálogo de selección de tipo de usuario
+│   │   │   └── widgets.dart            # Exportación de widgets
+│   │   └── utils/                      # Utilidades de presentación
+│   │
+│   └── main.dart                       # Punto de entrada de la aplicación
 │
-├── assets/                              # Recursos como imágenes y fuentes
-├── test/                                # Pruebas unitarias y de integración
-├── pubspec.yaml                         # Configuración y dependencias del proyecto
-└── README.md                            # Documentación del proyecto
+├── assets/                             # Recursos como imágenes y fuentes
+│   └── images/                         # Imágenes de la aplicación
+│       ├── logo-color-fixflats-light.png
+│       └── PANTALLA-APP.png
+├── android/                            # Configuración para Android
+├── ios/                                # Configuración para iOS
+├── web/                                # Configuración para Web
+├── windows/                            # Configuración para Windows
+├── linux/                              # Configuración para Linux
+├── macos/                              # Configuración para macOS
+├── test/                               # Pruebas unitarias y de integración
+├── pubspec.yaml                        # Configuración y dependencias del proyecto
+└── README.md                           # Documentación del proyecto
 ```
 ## Ejemplo de Integración con Appwrite
 ### Registrar una incidencia

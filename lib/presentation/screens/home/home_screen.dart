@@ -141,6 +141,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         title: 'Bienvenido/a: ${currentUser.nombre}',
         actions: [
           IconButton(
+            onPressed: () => context.push('/incident-list'),
+            icon: const Icon(Icons.list),
+            tooltip: 'Lista de Incidencias',
+          ),
+          IconButton(
             onPressed: _handleLogout,
             icon: const Icon(Icons.logout),
             tooltip: 'Cerrar Sesión',

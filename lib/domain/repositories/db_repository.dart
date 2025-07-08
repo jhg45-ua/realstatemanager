@@ -15,4 +15,13 @@ abstract class DbRepository {
   Future<void> updateOwner(String userId, Map<String, dynamic> ownerData);
   Future<void> updateCompany(String userId, Map<String, dynamic> companyData);
   Future<void> updateOperator(String userId, Map<String, dynamic> operatorData);
+  
+  // Métodos para incidencias
+  Future<String> addIncident(Incident incident);
+  Future<List<Incident>> getIncidentsByApartment(String apartmentId);
+  Future<List<Incident>> getIncidentsByCompany(String companyId);
+  Future<List<Incident>> getIncidentsByOperator(String operatorId);
+  Future<void> updateIncident(String incidentId, Map<String, dynamic> incidentData);
+  Future<Incident> getIncidentById(String incidentId);
+  Future<List<Incident>> getAllIncidents();
 }
