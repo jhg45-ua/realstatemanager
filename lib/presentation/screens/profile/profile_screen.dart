@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:realstatemanager/presentation/widgets/widgets.dart';
 import 'package:realstatemanager/presentation/providers/auth_provider.dart';
-import 'package:realstatemanager/presentation/controllers/profile_controller.dart';
+import 'package:realstatemanager/presentation/controllers/controllers.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   static const String name = 'profile_screen';

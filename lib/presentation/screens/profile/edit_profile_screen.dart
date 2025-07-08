@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:realstatemanager/presentation/widgets/widgets.dart';
-import 'package:realstatemanager/presentation/controllers/profile_controller.dart';
+import 'package:realstatemanager/presentation/controllers/controllers.dart';
 
 class EditProfileScreen extends ConsumerStatefulWidget {
   static const String name = 'edit_profile_screen';
@@ -16,63 +16,25 @@ class EditProfileScreen extends ConsumerStatefulWidget {
 
 class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController();
-  final _emailController = TextEditingController();
-  final _phoneController = TextEditingController();
-  final _addressController = TextEditingController();
-  final _companyNameController = TextEditingController();
-
-  bool _isLoading = false;
-  bool _isInitialized = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _initializeForm();
+      ref.read(editProfileControllerProvider).initializeForm();
     });
   }
 
   @override
-  void dispose() {
-    _nameController.dispose();
-    _emailController.dispose();
-    _phoneController.dispose();
-    _addressController.dispose();
-    _companyNameController.dispose();
-    super.dispose();
-  }
-
-  void _initializeForm() {
-    final profileController = ref.read(profileControllerProvider);
-    
-    if (profileController.userData != null) {
-      _nameController.text = profileController.userData!['name'] ?? '';
-      _emailController.text = profileController.userData!['email'] ?? '';
-      
-      // Llenar datos específicos según el tipo de usuario
-      if (profileController.specificUserData != null) {
-        final specificData = profileController.specificUserData!;
-        _phoneController.text = specificData['phone'] ?? '';
-        _addressController.text = specificData['address'] ?? '';
-        
-        if (profileController.userData!['userType'] == 'company') {
-          _companyNameController.text = specificData['companyName'] ?? '';
-        }
-      }
-      
-      setState(() {
-        _isInitialized = true;
-      });
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final editController = ref.watch(editProfileControllerProvider);
     final profileController = ref.watch(profileControllerProvider);
 
-    if (!_isInitialized && profileController.userData != null) {
-      _initializeForm();
+    // Inicializar el formulario si no está inicializado y hay datos disponibles
+    if (!editController.isInitialized && profileController.userData != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        editController.initializeForm();
+      });
     }
 
     return Scaffold(
@@ -83,7 +45,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         foregroundColor: Theme.of(context).colorScheme.primary,
         centerTitle: true,
         actions: [
-          if (_isLoading)
+          if (editController.isLoading)
             const Padding(
               padding: EdgeInsets.all(16.0),
               child: SizedBox(
@@ -103,7 +65,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Header con información del usuario
-                _buildUserHeader(profileController),
+                _buildUserHeader(editController),
                 
                 const SizedBox(height: 32),
                 
@@ -113,8 +75,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 const SizedBox(height: 24),
                 
                 // Información específica según tipo de usuario
-                if (profileController.userData != null)
-                  _buildSpecificInfoSection(profileController.userData!['userType']),
+                if (editController.getCurrentUserType() != null)
+                  _buildSpecificInfoSection(editController),
                 
                 const SizedBox(height: 40),
                 
@@ -128,9 +90,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     );
   }
 
-  Widget _buildUserHeader(ProfileController controller) {
-    final userName = controller.userData?['name'] ?? 'Usuario';
-    final userType = controller.getUserTypeDisplayName(controller.userData?['userType']);
+  Widget _buildUserHeader(EditProfileController editController) {
+    final headerData = editController.getUserHeaderData();
+    final avatarInfo = editController.getAvatarInfo();
     
     return Container(
       width: double.infinity,
@@ -156,13 +118,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             width: 60,
             height: 60,
             decoration: BoxDecoration(
-              color: controller.getAvatarBackgroundColor(),
+              color: avatarInfo['backgroundColor'],
               shape: BoxShape.circle,
             ),
             child: Icon(
-              controller.getAvatarIcon(),
+              avatarInfo['icon'],
               size: 30,
-              color: controller.getAvatarIconColor(),
+              color: avatarInfo['iconColor'],
             ),
           ),
           
@@ -174,7 +136,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  userName,
+                  headerData['name']!,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: Theme.of(context).colorScheme.primary,
@@ -182,7 +144,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  userType,
+                  headerData['userType']!,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
                     fontWeight: FontWeight.w500,
@@ -197,12 +159,14 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   }
 
   Widget _buildBasicInfoSection() {
+    final editController = ref.read(editProfileControllerProvider);
+    
     return _buildSection(
       title: 'Información Básica',
       icon: Icons.person_outline,
       children: [
         TextFormField(
-          controller: _nameController,
+          controller: editController.nameController,
           decoration: InputDecoration(
             labelText: 'Nombre completo',
             prefixIcon: const Icon(Icons.person),
@@ -211,21 +175,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             ),
             contentPadding: const EdgeInsets.all(16),
           ),
-          validator: (value) {
-            if (value == null || value.trim().isEmpty) {
-              return 'El nombre es requerido';
-            }
-            if (value.trim().length < 2) {
-              return 'El nombre debe tener al menos 2 caracteres';
-            }
-            return null;
-          },
+          validator: editController.validateName,
         ),
         
         const SizedBox(height: 16),
         
         TextFormField(
-          controller: _emailController,
+          controller: editController.emailController,
           keyboardType: TextInputType.emailAddress,
           decoration: InputDecoration(
             labelText: 'Email',
@@ -235,40 +191,34 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             ),
             contentPadding: const EdgeInsets.all(16),
           ),
-          validator: (value) {
-            if (value == null || value.trim().isEmpty) {
-              return 'El email es requerido';
-            }
-            if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
-              return 'Ingrese un email válido';
-            }
-            return null;
-          },
+          validator: editController.validateEmail,
         ),
       ],
     );
   }
 
-  Widget _buildSpecificInfoSection(String userType) {
+  Widget _buildSpecificInfoSection(EditProfileController editController) {
+    final userType = editController.getCurrentUserType();
+    
     switch (userType) {
       case 'owner':
-        return _buildOwnerSection();
+        return _buildOwnerSection(editController);
       case 'company':
-        return _buildCompanySection();
+        return _buildCompanySection(editController);
       case 'operator':
-        return _buildOperatorSection();
+        return _buildOperatorSection(editController);
       default:
         return const SizedBox.shrink();
     }
   }
 
-  Widget _buildOwnerSection() {
+  Widget _buildOwnerSection(EditProfileController editController) {
     return _buildSection(
       title: 'Información del Propietario',
       icon: Icons.home,
       children: [
         TextFormField(
-          controller: _phoneController,
+          controller: editController.phoneController,
           keyboardType: TextInputType.phone,
           decoration: InputDecoration(
             labelText: 'Teléfono',
@@ -278,20 +228,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             ),
             contentPadding: const EdgeInsets.all(16),
           ),
-          validator: (value) {
-            if (value != null && value.isNotEmpty) {
-              if (value.length < 10) {
-                return 'El teléfono debe tener al menos 10 dígitos';
-              }
-            }
-            return null;
-          },
+          validator: editController.validatePhone,
         ),
         
         const SizedBox(height: 16),
         
         TextFormField(
-          controller: _addressController,
+          controller: editController.addressController,
           maxLines: 2,
           decoration: InputDecoration(
             labelText: 'Dirección',
@@ -301,24 +244,19 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             ),
             contentPadding: const EdgeInsets.all(16),
           ),
-          validator: (value) {
-            if (value != null && value.isNotEmpty && value.length < 10) {
-              return 'La dirección debe ser más específica';
-            }
-            return null;
-          },
+          validator: editController.validateAddress,
         ),
       ],
     );
   }
 
-  Widget _buildCompanySection() {
+  Widget _buildCompanySection(EditProfileController editController) {
     return _buildSection(
       title: 'Información de la Empresa',
       icon: Icons.business,
       children: [
         TextFormField(
-          controller: _companyNameController,
+          controller: editController.companyNameController,
           decoration: InputDecoration(
             labelText: 'Nombre de la empresa',
             prefixIcon: const Icon(Icons.business),
@@ -327,18 +265,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             ),
             contentPadding: const EdgeInsets.all(16),
           ),
-          validator: (value) {
-            if (value == null || value.trim().isEmpty) {
-              return 'El nombre de la empresa es requerido';
-            }
-            return null;
-          },
+          validator: editController.validateCompanyName,
         ),
         
         const SizedBox(height: 16),
         
         TextFormField(
-          controller: _phoneController,
+          controller: editController.phoneController,
           keyboardType: TextInputType.phone,
           decoration: InputDecoration(
             labelText: 'Teléfono',
@@ -348,20 +281,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             ),
             contentPadding: const EdgeInsets.all(16),
           ),
-          validator: (value) {
-            if (value != null && value.isNotEmpty) {
-              if (value.length < 10) {
-                return 'El teléfono debe tener al menos 10 dígitos';
-              }
-            }
-            return null;
-          },
+          validator: editController.validatePhone,
         ),
         
         const SizedBox(height: 16),
         
         TextFormField(
-          controller: _addressController,
+          controller: editController.addressController,
           maxLines: 2,
           decoration: InputDecoration(
             labelText: 'Dirección',
@@ -371,24 +297,19 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             ),
             contentPadding: const EdgeInsets.all(16),
           ),
-          validator: (value) {
-            if (value != null && value.isNotEmpty && value.length < 10) {
-              return 'La dirección debe ser más específica';
-            }
-            return null;
-          },
+          validator: editController.validateAddress,
         ),
       ],
     );
   }
 
-  Widget _buildOperatorSection() {
+  Widget _buildOperatorSection(EditProfileController editController) {
     return _buildSection(
       title: 'Información del Operario',
       icon: Icons.build,
       children: [
         TextFormField(
-          controller: _phoneController,
+          controller: editController.phoneController,
           keyboardType: TextInputType.phone,
           decoration: InputDecoration(
             labelText: 'Teléfono',
@@ -398,14 +319,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             ),
             contentPadding: const EdgeInsets.all(16),
           ),
-          validator: (value) {
-            if (value != null && value.isNotEmpty) {
-              if (value.length < 10) {
-                return 'El teléfono debe tener al menos 10 dígitos';
-              }
-            }
-            return null;
-          },
+          validator: editController.validatePhone,
         ),
       ],
     );
@@ -473,13 +387,15 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   }
 
   Widget _buildActionButtons() {
+    final editController = ref.watch(editProfileControllerProvider);
+    
     return Column(
       children: [
         // Botón guardar
         SizedBox(
           width: double.infinity,
           child: ElevatedButton(
-            onPressed: _isLoading ? null : _saveProfile,
+            onPressed: editController.isLoading ? null : () => _saveProfile(),
             style: ElevatedButton.styleFrom(
               backgroundColor: Theme.of(context).colorScheme.primary,
               foregroundColor: Colors.white,
@@ -489,7 +405,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               ),
               elevation: 2,
             ),
-            child: _isLoading
+            child: editController.isLoading
                 ? const SizedBox(
                     height: 20,
                     width: 20,
@@ -514,7 +430,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         SizedBox(
           width: double.infinity,
           child: TextButton(
-            onPressed: _isLoading ? null : () => context.pop(),
+            onPressed: editController.isLoading ? null : () => context.pop(),
             style: TextButton.styleFrom(
               foregroundColor: Theme.of(context).colorScheme.primary,
               padding: const EdgeInsets.symmetric(vertical: 16),
@@ -540,56 +456,35 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       return;
     }
 
-    setState(() {
-      _isLoading = true;
-    });
-
-    try {
-      final profileController = ref.read(profileControllerProvider);
-      
-      // Volver a usar la función completa de actualización
-      await profileController.updateUserProfile(
-        name: _nameController.text.trim(),
-        email: _emailController.text.trim(),
-        phone: _phoneController.text.trim().isEmpty ? null : _phoneController.text.trim(),
-        address: _addressController.text.trim().isEmpty ? null : _addressController.text.trim(),
-        companyName: _companyNameController.text.trim().isEmpty ? null : _companyNameController.text.trim(),
+    final editController = ref.read(editProfileControllerProvider);
+    
+    final success = await editController.saveProfile();
+    
+    if (mounted && success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Perfil actualizado correctamente'),
+          backgroundColor: Colors.green,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
       );
       
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text('Perfil actualizado correctamente'),
-            backgroundColor: Colors.green,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
+      // Volver a la pantalla anterior
+      context.pop();
+    } else if (mounted && editController.errorMessage != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(editController.errorMessage!),
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
           ),
-        );
-        
-        // Volver a la pantalla anterior
-        context.pop();
-      }
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error al guardar: $error'),
-            backgroundColor: Colors.red,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-        );
-      }
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
+        ),
+      );
     }
   }
 }
