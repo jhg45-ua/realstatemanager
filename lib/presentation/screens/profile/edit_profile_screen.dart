@@ -218,22 +218,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       icon: Icons.home,
       children: [
         TextFormField(
-          controller: editController.phoneController,
-          keyboardType: TextInputType.phone,
-          decoration: InputDecoration(
-            labelText: 'Teléfono',
-            prefixIcon: const Icon(Icons.phone),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            contentPadding: const EdgeInsets.all(16),
-          ),
-          validator: editController.validatePhone,
-        ),
-        
-        const SizedBox(height: 16),
-        
-        TextFormField(
           controller: editController.addressController,
           maxLines: 2,
           decoration: InputDecoration(
@@ -245,6 +229,22 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             contentPadding: const EdgeInsets.all(16),
           ),
           validator: editController.validateAddress,
+        ),
+
+        const SizedBox(height: 16),
+
+        TextFormField(
+          controller: editController.phoneController,
+          keyboardType: TextInputType.phone,
+          decoration: InputDecoration(
+            labelText: 'Teléfono',
+            prefixIcon: const Icon(Icons.phone),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            contentPadding: const EdgeInsets.all(16),
+          ),
+          validator: editController.validatePhone,
         ),
       ],
     );
