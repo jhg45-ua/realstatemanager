@@ -295,7 +295,7 @@ class ProfileController extends ChangeNotifier {
       
       _logger.info('Basic user data updated successfully');
 
-      // Actualizar datos específicos según el tipo de usuario
+      // Update specific data according to user type
       if (phone != null || address != null || companyName != null) {
         switch (userType.toString()) {
           case 'owner':

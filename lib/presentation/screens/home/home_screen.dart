@@ -67,13 +67,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       }
     } catch (error) {
       if (kDebugMode) {
-        _logger.severe('Error loading user incidents: $error');
+      _logger.severe('Error loading user incidents: $error');
       }
       
       // Si hay error de autorización, intentar logout automático
       if (error.toString().contains('not authorized to perform the requested action')) {
         if (mounted && !_isLoggingOut) {
-          _logger.info('Authorization error detected, performing automatic logout...');
+      _logger.info('Authorization error detected, performing automatic logout...');
           _handleAutomaticLogout();
         }
       }
@@ -133,7 +133,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         );
       }
     } finally {
-      _logger.info('=== MANUAL LOGOUT FINISHED ===');
+    _logger.info('=== MANUAL LOGOUT FINISHED ===');
     }
   }
 
@@ -226,7 +226,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Widget _buildIncidentsList(Map<String, dynamic> userData, IncidentControllerState incidentState) {
     if (kDebugMode) {
-      _logger.info('Building incidents list for user type: ${userData['userType']}');
+    _logger.info('Building incidents list for user type: ${userData['userType']}');
     }
 
     // Solo mostrar incidencias si el usuario es propietario

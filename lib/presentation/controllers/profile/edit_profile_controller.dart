@@ -158,7 +158,7 @@ class EditProfileController extends ChangeNotifier {
       _setLoading(true);
       _clearError();
       final profileController = _ref.read(profileControllerProvider);
-      _logger.info('Guardando perfil con datos: name=${nameController.text.trim()}, email=${emailController.text.trim()}');
+      _logger.info('Saving profile with data: name=${nameController.text.trim()}, email=${emailController.text.trim()}');
       await profileController.updateUserProfile(
         name: nameController.text.trim(),
         email: emailController.text.trim(),

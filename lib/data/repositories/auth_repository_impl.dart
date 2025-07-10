@@ -5,7 +5,7 @@ import 'package:logging/logging.dart';
 import 'package:realstatemanager/confg/logging_config.dart';
 import 'package:realstatemanager/domain/repositories/auth_repository.dart';
 
-/// Implementación simplificada del repositorio de autenticación usando Appwrite
+/// Simplified implementation of the authentication repository using Appwrite
 class AuthRepositoryImpl implements AuthRepository {
   static final Logger _logger = LoggingConfig.getLogger('AuthRepositoryImpl');
   final Account account;
@@ -14,37 +14,34 @@ class AuthRepositoryImpl implements AuthRepository {
   
   // ==================== CORE AUTH OPERATIONS ====================
   
-  /// Ejecuta operaciones de autenticación con manejo de errores unificado
+  /// Executes authentication operations with unified error handling
   Future<T> _execute<T>(String operation, Future<T> Function() authOperation) async {
     try {
-      _logger.info('[AUTH] Iniciando operación: $operation');
+      _logger.info('[AUTH] Starting operation: $operation');
       final result = await authOperation();
-      _logger.info('[AUTH] Operación "$operation" completada. Resultado: '
+      _logger.info('[AUTH] Operation "$operation" completed. Result: '
           '${result is Map || result is List ? '' : result.toString()}');
       return result;
     } catch (e, stack) {
       final errorMsg = e is AppwriteException ? e.message : e.toString();
-      _logger.severe('[AUTH] Error en $operation: $errorMsg', e, stack);
-      throw Exception('Error en $operation: $errorMsg');
+      _logger.severe('[AUTH] Error in $operation: $errorMsg', e, stack);
+      throw Exception('Error in $operation: $errorMsg');
     }
   }
   
-  /// Crea una sesión y maneja verificación de email
+  /// Creates a session and handles email verification
   Future<String> _createSessionWithVerification(String email, String password) async {
     await _cleanupExistingSession();
-    
     final session = await account.createEmailPasswordSession(email: email, password: password);
     final user = await account.get();
-
     if (!user.emailVerification) {
       await account.createVerification(url: 'https://fixflats.tech');
       throw Exception('email_not_verified');
     }
-
-    return 'Sesión iniciada con éxito: ${session.$id}';
+    return 'Session started successfully: ${session.$id}';
   }
   
-  /// Limpia sesiones existentes antes de crear una nueva
+  /// Cleans up existing sessions before creating a new one
   Future<void> _cleanupExistingSession() async {
     try {
       final session = await account.getSession(sessionId: 'current');
@@ -52,21 +49,19 @@ class AuthRepositoryImpl implements AuthRepository {
         await account.deleteSession(sessionId: 'current');
       }
     } catch (_) {
-      // Ignorar si no hay sesión activa
+      // Ignore if there is no active session
     }
   }
   
-  /// Crea usuario y sesión en una operación
+  /// Creates a user and session in one operation
   Future<Map<String, String>> _createUserAndSession(String email, String password, String name) async {
     final userId = ID.unique();
     final result = await account.create(userId: userId, email: email, password: password, name: name);
-    
     await account.createEmailPasswordSession(email: email, password: password);
     await account.createVerification(url: 'https://fixflats.tech');
-    
     return {
       'userId': userId,
-      'message': 'Usuario creado con éxito: ${result.email}'
+      'message': 'User created successfully: ${result.email}'
     };
   }
   
@@ -78,14 +73,14 @@ class AuthRepositoryImpl implements AuthRepository {
     required String password, 
     required String userType,
     required String name,
-  }) => _execute('crear cuenta', () => _createUserAndSession(email, password, name));
+  }) => _execute('create account', () => _createUserAndSession(email, password, name));
 
   @override
   Future<String> login({required String email, required String password}) => 
-    _execute('iniciar sesión', () => _createSessionWithVerification(email, password));
+    _execute('login', () => _createSessionWithVerification(email, password));
 
   @override
-  Future<void> logout() => _execute('cerrar sesión', () async {
+  Future<void> logout() => _execute('logout', () async {
     _logger.info('=== LOGOUT PROCESS STARTED ===');
     
     bool sessionDeleted = false;
@@ -149,7 +144,7 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Map<String, dynamic>> loginWithGoogle({required String userType}) => 
-    _execute('iniciar sesión con Google', () async {
+    _execute('login with Google', () async {
       final beforeAuth = DateTime.now();
       
       await account.createOAuth2Session(provider: OAuthProvider.google);
@@ -172,16 +167,16 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> createEmailVerification() => 
-    _execute('crear verificación de email', () => 
+    _execute('create email verification', () => 
       account.createVerification(url: 'https://fixflats.tech'));
 
   @override
   Future<void> updateEmailVerification({required String userId, required String secret}) => 
-    _execute('actualizar verificación de email', () => 
+    _execute('update email verification', () => 
       account.updateVerification(userId: userId, secret: secret));
 
   @override
-  Future<Map<String, dynamic>> getCurrentUser() => _execute('obtener usuario actual', () async {
+  Future<Map<String, dynamic>> getCurrentUser() => _execute('get current user', () async {
     final user = await account.get();
     return {
       'id': user.$id,
@@ -192,7 +187,7 @@ class AuthRepositoryImpl implements AuthRepository {
     };
   });
 
-  /// Verifica si la sesión actual es válida
+  /// Checks if the current session is valid
   Future<bool> isSessionValid() async {
     try {
       await account.get();

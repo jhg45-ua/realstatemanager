@@ -13,17 +13,17 @@ class UsersRepositoryImpl implements UsersRepository {
   
   // ==================== CORE USER OPERATIONS ====================
   
-  /// Ejecuta operaciones de usuario con manejo de errores unificado
+  /// Executes user operations with unified error handling
   Future<T> _execute<T>(String operation, Future<T> Function() userOperation) async {
     try {
-      _logger.info('[USERS] Iniciando operación: $operation');
+      _logger.info('[USERS] Starting operation: $operation');
       final result = await userOperation();
-      _logger.info('[USERS] Operación "$operation" completada. Resultado: '
+      _logger.info('[USERS] Operation "$operation" completed. Result: '
           '${result is Map || result is List ? '' : result.toString()}');
       return result;
     } catch (e, stack) {
-      _logger.severe('[USERS] Error en $operation: $e', e, stack);
-      throw Exception('Error en $operation: $e');
+      _logger.severe('[USERS] Error in $operation: $e', e, stack);
+      throw Exception('Error in $operation: $e');
     }
   }
   
@@ -31,12 +31,12 @@ class UsersRepositoryImpl implements UsersRepository {
 
   @override
   Future<void> updateLabels({required String userId, required List<String> labels}) => 
-    _execute('actualizar etiquetas del usuario', () => 
+    _execute('update user labels', () => 
       users.updateLabels(userId: userId, labels: labels));
 
   @override
   Future<List<String>> getUserLabels(String userId) => 
-    _execute('obtener etiquetas del usuario', () async {
+    _execute('get user labels', () async {
       final user = await users.get(userId: userId);
       return user.labels;
     });

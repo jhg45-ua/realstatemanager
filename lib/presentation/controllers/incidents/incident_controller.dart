@@ -72,7 +72,7 @@ class IncidentController extends StateNotifier<IncidentControllerState> {
     required String operatorId,
   }) async {
     if (description.trim().isEmpty) {
-      incidentLogger.warning('Intento de reporte de incidencia con descripción vacía.');
+      incidentLogger.warning('Attempt to report incident with empty description.');
       state = state.copyWith(
         reportState: IncidentReportState.error,
         errorMessage: 'La descripción es requerida',
@@ -80,7 +80,7 @@ class IncidentController extends StateNotifier<IncidentControllerState> {
       return false;
     }
 
-    incidentLogger.info('Reportando incidencia: $description, apt: $apartmentId, company: $companyId, operator: $operatorId');
+    incidentLogger.info('Reporting incident: $description, apt: $apartmentId, company: $companyId, operator: $operatorId');
     state = state.copyWith(
       reportState: IncidentReportState.loading,
       clearError: true,
@@ -95,7 +95,7 @@ class IncidentController extends StateNotifier<IncidentControllerState> {
         operatorId: operatorId,
       );
 
-      incidentLogger.info('Incidencia reportada correctamente para apt: $apartmentId');
+      incidentLogger.info('Incident successfully reported for apt: $apartmentId');
       state = state.copyWith(
         reportState: IncidentReportState.success,
       );
@@ -105,7 +105,7 @@ class IncidentController extends StateNotifier<IncidentControllerState> {
 
       return true;
     } catch (e, stack) {
-      incidentLogger.severe('Error al reportar incidencia: $e', e, stack);
+      incidentLogger.severe('Error reporting incident: $e', e, stack);
       state = state.copyWith(
         reportState: IncidentReportState.error,
         errorMessage: e.toString(),
@@ -116,20 +116,20 @@ class IncidentController extends StateNotifier<IncidentControllerState> {
 
   // Cargar todas las incidencias
   Future<void> loadIncidents() async {
-    incidentLogger.info('Cargando todas las incidencias...');
+    incidentLogger.info('Loading all incidents...');
     state = state.copyWith(isLoadingIncidents: true);
 
     try {
       final getIncidentsUseCase = _ref.read(getIncidentsUseCaseProvider);
       final incidents = await getIncidentsUseCase.getAllIncidents();
 
-      incidentLogger.info('Incidencias cargadas: ${incidents.length}');
+      incidentLogger.info('Incidents loaded: ${incidents.length}');
       state = state.copyWith(
         incidents: incidents,
         isLoadingIncidents: false,
       );
     } catch (e, stack) {
-      incidentLogger.severe('Error al cargar incidencias: $e', e, stack);
+      incidentLogger.severe('Error loading incidents: $e', e, stack);
       state = state.copyWith(
         isLoadingIncidents: false,
         errorMessage: e.toString(),
@@ -139,20 +139,20 @@ class IncidentController extends StateNotifier<IncidentControllerState> {
 
   // Cargar incidencias por apartamento
   Future<void> loadIncidentsByApartment(String apartmentId) async {
-    incidentLogger.info('Cargando incidencias por apartamento: $apartmentId');
+    incidentLogger.info('Loading incidents by apartment: $apartmentId');
     state = state.copyWith(isLoadingIncidents: true);
 
     try {
       final getIncidentsUseCase = _ref.read(getIncidentsUseCaseProvider);
       final incidents = await getIncidentsUseCase.getIncidentsByApartment(apartmentId);
 
-      incidentLogger.info('Incidencias encontradas para apt $apartmentId: ${incidents.length}');
+      incidentLogger.info('Incidents found for apt $apartmentId: ${incidents.length}');
       state = state.copyWith(
         incidents: incidents,
         isLoadingIncidents: false,
       );
     } catch (e, stack) {
-      incidentLogger.severe('Error al cargar incidencias por apartamento: $e', e, stack);
+      incidentLogger.severe('Error loading incidents by apartment: $e', e, stack);
       state = state.copyWith(
         isLoadingIncidents: false,
         errorMessage: e.toString(),
@@ -162,20 +162,20 @@ class IncidentController extends StateNotifier<IncidentControllerState> {
 
   // Cargar incidencias por empresa
   Future<void> loadIncidentsByCompany(String companyId) async {
-    incidentLogger.info('Cargando incidencias por empresa: $companyId');
+    incidentLogger.info('Loading incidents by company: $companyId');
     state = state.copyWith(isLoadingIncidents: true);
 
     try {
       final getIncidentsUseCase = _ref.read(getIncidentsUseCaseProvider);
       final incidents = await getIncidentsUseCase.getIncidentsByCompany(companyId);
 
-      incidentLogger.info('Incidencias encontradas para empresa $companyId: ${incidents.length}');
+      incidentLogger.info('Incidents found for company $companyId: ${incidents.length}');
       state = state.copyWith(
         incidents: incidents,
         isLoadingIncidents: false,
       );
     } catch (e, stack) {
-      incidentLogger.severe('Error al cargar incidencias por empresa: $e', e, stack);
+      incidentLogger.severe('Error loading incidents by company: $e', e, stack);
       state = state.copyWith(
         isLoadingIncidents: false,
         errorMessage: e.toString(),

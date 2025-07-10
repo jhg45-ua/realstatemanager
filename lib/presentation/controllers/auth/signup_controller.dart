@@ -61,11 +61,11 @@ class SignupController extends StateNotifier<SignupControllerState> {
   }) async {
     // Validación básica
     if (email.isEmpty || password.isEmpty || name.isEmpty || state.selectedUserType == null) {
-      signupLogger.warning('Intento de registro con campos vacíos. Email: $email, Name: $name');
-      state = state.copyWith(state: SignupState.error, errorMessage: 'Completa todos los campos');
+      signupLogger.warning('Attempt to sign up with empty fields. Email: $email, Name: $name');
+      state = state.copyWith(state: SignupState.error, errorMessage: 'Please fill in all fields');
       return false;
     }
-    signupLogger.info('Iniciando registro para $email');
+    signupLogger.info('Starting signup for $email');
     // Actualizar estado a cargando
     state = state.copyWith(
       state: SignupState.loading,
@@ -98,7 +98,7 @@ class SignupController extends StateNotifier<SignupControllerState> {
         updateDate: DateTime.now(),
       );
       await _ref.read(addUserDbProvider(user).future);
-      signupLogger.info('Registro exitoso para $email');
+      signupLogger.info('Signup successful for $email');
       // Actualizar estado a éxito
       state = state.copyWith(
         state: SignupState.success,
@@ -106,7 +106,7 @@ class SignupController extends StateNotifier<SignupControllerState> {
       );
       return true;
     } catch (error, stack) {
-      signupLogger.severe('Error en registro para $email: $error', error, stack);
+      signupLogger.severe('Signup error for $email: $error', error, stack);
       // Actualizar estado a error
       state = state.copyWith(
         state: SignupState.error,

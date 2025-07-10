@@ -58,22 +58,22 @@ class LoginController extends StateNotifier<LoginControllerState> {
   // Maneja el proceso de login con email y contraseña
   Future<bool> handleEmailLogin({required String email, required String password}) async {
     if (email.isEmpty || password.isEmpty) {
-      loginLogger.warning('Intento de login con campos vacíos. Email: $email');
-      state = state.copyWith(state: LoginState.error, errorMessage: 'Completa todos los campos');
+      loginLogger.warning('Attempt to login with empty fields. Email: $email');
+      state = state.copyWith(state: LoginState.error, errorMessage: 'Please fill in all fields');
       return false;
     }
 
-    loginLogger.info('Iniciando login con email: $email');
+    loginLogger.info('Starting login with email: $email');
     state = state.copyWith(state: LoginState.loading, clearError: true);
 
     try {
       final params = LoginParams(email: email, password: password);
       await _ref.read(loginUserProvider(params).future);
-      loginLogger.info('Login exitoso para $email');
+      loginLogger.info('Login successful for $email');
       state = state.copyWith(state: LoginState.success, clearError: true);
       return true;
     } catch (error, stack) {
-      loginLogger.severe('Error en login para $email: $error', error, stack);
+      loginLogger.severe('Login error for $email: $error', error, stack);
       state = state.copyWith(state: LoginState.error, errorMessage: error.toString());
       return false;
     }
@@ -86,7 +86,7 @@ class LoginController extends StateNotifier<LoginControllerState> {
     void Function(String message)? onError,
     void Function(String message)? onSuccess,
   }) async {
-    loginLogger.info('Iniciando login con Google');
+    loginLogger.info('Starting Google login flow');
     state = state.copyWith(state: LoginState.loading, clearError: true);
     try {
       // Guardar la hora antes de iniciar la autenticación

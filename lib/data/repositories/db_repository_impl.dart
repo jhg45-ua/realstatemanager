@@ -13,125 +13,112 @@ class DbRepositoryImpl extends DbRepository {
 
   DbRepositoryImpl(this.database);
   
-  /// Patrón genérico para operaciones UPDATE simples
+  /// Generic pattern for simple UPDATE operations
   Future<void> _updateEntity(String collectionId, String documentId, Map<String, dynamic> data) =>
-    _execute('actualizar ${collectionId.split('_').first}', () => 
+    _execute('update ${collectionId.split('_').first}', () => 
       _update(collectionId, documentId, data));
   
   // ==================== GENERIC CRUD HELPERS ====================
   
-  /// Patrón genérico para operaciones ADD con userId
-  Future<void> _addEntityWithUserId(String collectionId, Map<String, dynamic> data) =>
-    _execute('agregar ${collectionId.split('_').first}', () async {
-      _logger.fine('[DB] Datos para agregar: $data');
-      final id = await _create(collectionId, null, data);
-      _logger.info('[DB] Documento agregado con ID: $id');
-    });
   
-  /// Patrón genérico para operaciones GET por userId
+  /// Generic pattern for GET operations by userId
   Future<Map<String, dynamic>> _getEntityByUserId(String collectionId, String userId) =>
-    _execute('obtener ${collectionId.split('_').first}', () async {
-      // Con la nueva arquitectura, el documentId es igual al userId
-      _logger.fine('[DB] Buscando documento por userId: $userId en $collectionId');
+    _execute('get ${collectionId.split('_').first}', () async {
+      // With the new architecture, documentId is equal to userId
+      _logger.fine('[DB] Searching document by userId: $userId in $collectionId');
       final doc = await _getOne(collectionId, userId);
-      _logger.fine('[DB] Documento encontrado: ${doc.data}');
+      _logger.fine('[DB] Document found: ${doc.data}');
       return doc.data;
     });
   
-  /// Patrón genérico para operaciones UPDATE por userId
+  /// Generic pattern for UPDATE operations by userId
   Future<void> _updateEntityByUserId(String collectionId, String userId, Map<String, dynamic> data) =>
-    _execute('actualizar ${collectionId.split('_').first}', () async {
-      // Con la nueva arquitectura, el documentId es igual al userId
-      _logger.fine('[DB] Actualizando documento userId: $userId en $collectionId con data: $data');
+    _execute('update ${collectionId.split('_').first}', () async {
+      // With the new architecture, documentId is equal to userId
+      _logger.fine('[DB] Updating document userId: $userId in $collectionId with data: $data');
       await _update(collectionId, userId, data);
-      _logger.info('[DB] Documento actualizado para userId: $userId');
+      _logger.info('[DB] Document updated for userId: $userId');
     });
   
-  /// Patrón genérico para obtener listas filtradas
+  /// Generic pattern to get filtered lists
   Future<List<T>> _getFilteredList<T>(
     String collectionId, 
     String filterField, 
     String filterValue,
     T Function(appwrite_models.Document) mapper
-  ) => _execute('obtener lista filtrada de ${collectionId.split('_').first}', () async {
-    _logger.fine('[DB] Filtrando en $collectionId por $filterField=$filterValue');
+  ) => _execute('get filtered list of ${collectionId.split('_').first}', () async {
+    _logger.fine('[DB] Filtering in $collectionId by $filterField=$filterValue');
     final docs = await _getMany(collectionId, [Query.equal(filterField, filterValue)]);
-    _logger.fine('[DB] Documentos encontrados: ${docs.length}');
+    _logger.fine('[DB] Documents found: ${docs.length}');
     return docs.map(mapper).toList();
   });
   
   // ==================== CORE DATABASE OPERATIONS ====================
   
-  /// Ejecuta operaciones de base de datos con manejo de errores unificado
+  /// Executes database operations with unified error handling
   Future<T> _execute<T>(String operation, Future<T> Function() dbOperation) async {
     try {
-      _logger.info('[DB] Iniciando operación: $operation');
+      _logger.info('[DB] Starting operation: $operation');
       final result = await dbOperation();
-      _logger.info('[DB] Operación "$operation" completada con éxito. Resultado: '
+      _logger.info('[DB] Operation "$operation" completed successfully. Result: '
           '${result is Map || result is List ? '' : result.toString()}');
       return result;
     } catch (e, stack) {
       final errorMsg = e is AppwriteException ? e.message ?? 'Unknown Appwrite error' : e.toString();
-      _logger.severe('[DB] Error en $operation: $errorMsg', e, stack);
-      throw Exception('Error en $operation: $errorMsg');
+      _logger.severe('[DB] Error in $operation: $errorMsg', e, stack);
+      throw Exception('Error in $operation: $errorMsg');
     }
   }
   
-  /// Operación genérica para crear documentos
+  /// Generic operation to create documents
   Future<String> _create(String collectionId, String? documentId, Map<String, dynamic> data) async {
-    _logger.fine('[DB] Creando documento en $collectionId con data: $data');
+    _logger.fine('[DB] Creating document in $collectionId with data: $data');
     final response = await database.createDocument(
       databaseId: AppwriteConstants.databaseId,
       collectionId: collectionId,
       documentId: documentId ?? ID.unique(),
       data: data,
     );
-    _logger.fine('[DB] Documento creado con ID: ${response.$id}');
+    _logger.fine('[DB] Document created with ID: ${response.$id}');
     return response.$id;
   }
   
-  /// Operación genérica para obtener documentos con filtros opcionales
+  /// Generic operation to get documents with optional filters
   Future<List<appwrite_models.Document>> _getMany(String collectionId, [List<String>? queries]) async {
-    _logger.fine('[DB] Listando documentos en $collectionId con queries: $queries');
+    _logger.fine('[DB] Listing documents in $collectionId with queries: $queries');
     final response = await database.listDocuments(
       databaseId: AppwriteConstants.databaseId,
       collectionId: collectionId,
       queries: queries ?? [],
     );
-    _logger.fine('[DB] Documentos listados: ${response.documents.length}');
+    _logger.fine('[DB] Documents listed: ${response.documents.length}');
     return response.documents;
   }
   
-  /// Operación genérica para obtener un documento por ID
+  /// Generic operation to get a document by ID
   Future<appwrite_models.Document> _getOne(String collectionId, String documentId) async {
-    _logger.fine('[DB] Obteniendo documento $documentId de $collectionId');
+    _logger.fine('[DB] Getting document $documentId from $collectionId');
     final doc = await database.getDocument(
       databaseId: AppwriteConstants.databaseId,
       collectionId: collectionId,
       documentId: documentId,
     );
-    _logger.fine('[DB] Documento obtenido: ${doc.data}');
+    _logger.fine('[DB] Document obtained: ${doc.data}');
     return doc;
   }
   
-  /// Operación genérica para actualizar documentos
+  /// Generic operation to update documents
   Future<void> _update(String collectionId, String documentId, Map<String, dynamic> data) async {
-    _logger.fine('[DB] Actualizando documento $documentId en $collectionId con data: $data');
+    _logger.fine('[DB] Updating document $documentId in $collectionId with data: $data');
     await database.updateDocument(
       databaseId: AppwriteConstants.databaseId,
       collectionId: collectionId,
       documentId: documentId,
       data: data,
     );
-    _logger.fine('[DB] Documento $documentId actualizado en $collectionId');
+    _logger.fine('[DB] Document $documentId updated in $collectionId');
   }
   
-  /// Busca un documento por userId (patrón común en la app)
-  Future<appwrite_models.Document> _findByUserId(String collectionId, String userId) async {
-    final docs = await _getMany(collectionId, [Query.equal('userId', userId)]);
-    if (docs.isEmpty) throw Exception('Documento no encontrado para userId: $userId');
-    return docs.first;
-  }
   
   // ==================== DATA MAPPERS ====================
   
@@ -176,7 +163,7 @@ class DbRepositoryImpl extends DbRepository {
   // ==================== USER OPERATIONS ====================
   
   @override
-  Future<String> addUser(User user) => _execute('agregar usuario', () => 
+  Future<String> addUser(User user) => _execute('add user', () => 
     _create(AppwriteConstants.usersCollectionId, user.userId, {
       'name': user.name,
       'email': user.email,
@@ -187,7 +174,7 @@ class DbRepositoryImpl extends DbRepository {
     }));
 
   @override
-  Future<Map<String, dynamic>> getUserById(String userId) => _execute('obtener usuario', () async {
+  Future<Map<String, dynamic>> getUserById(String userId) => _execute('get user', () async {
     final doc = await _getOne(AppwriteConstants.usersCollectionId, userId);
     return doc.data;
   });
@@ -200,7 +187,7 @@ class DbRepositoryImpl extends DbRepository {
   
   @override
   Future<void> addOwner(Owner owner, String userId) => 
-    _execute('agregar propietario', () => 
+    _execute('add owner', () => 
       _create(AppwriteConstants.ownersCollectionId, userId, {
         'address': owner.address,
         'phone': owner.phone,
@@ -217,7 +204,7 @@ class DbRepositoryImpl extends DbRepository {
 
   @override
   Future<void> addMaintenanceCompany(MaintenanceCompany company, String userId) => 
-    _execute('agregar empresa de mantenimiento', () => 
+    _execute('add maintenance company', () => 
       _create(AppwriteConstants.companiesCollectionId, userId, {
         'companyName': company.companyName,
         'address': company.address,
@@ -235,7 +222,7 @@ class DbRepositoryImpl extends DbRepository {
 
   @override
   Future<void> addOperator(Operator operator, String userId) => 
-    _execute('agregar operador', () => 
+    _execute('add operator', () => 
       _create(AppwriteConstants.operatorsCollectionId, userId, {
         'userId': userId,
         'companyId': operator.companyId,
@@ -253,7 +240,7 @@ class DbRepositoryImpl extends DbRepository {
   // ==================== APARTMENT OPERATIONS ====================
   
   @override
-  Future<String> addApartment(Apartment apartment) => _execute('agregar apartamento', () =>
+  Future<String> addApartment(Apartment apartment) => _execute('add apartment', () =>
     _create(AppwriteConstants.apartmentsCollectionId, apartment.apartmentId, {
       'nickname': apartment.nickname,
       'address': apartment.address,
@@ -262,20 +249,20 @@ class DbRepositoryImpl extends DbRepository {
     }));
 
   @override
-  Future<List<Apartment>> getAllApartments() => _execute('obtener apartamentos', () async {
+  Future<List<Apartment>> getAllApartments() => _execute('get apartments', () async {
     final docs = await _getMany(AppwriteConstants.apartmentsCollectionId);
     return docs.map(_toApartment).toList();
   });
 
   @override
   Future<List<Apartment>> getApartmentsByOwner(String ownerId) => 
-    _execute('obtener apartamentos por propietario', () async {
+    _execute('get apartments by owner', () async {
       final docs = await _getMany(AppwriteConstants.apartmentsCollectionId, [Query.equal('ownerId', ownerId)]);
       return docs.map(_toApartment).toList();
     });
 
   @override
-  Future<Apartment> getApartmentById(String apartmentId) => _execute('obtener apartamento', () async {
+  Future<Apartment> getApartmentById(String apartmentId) => _execute('get apartment', () async {
     final doc = await _getOne(AppwriteConstants.apartmentsCollectionId, apartmentId);
     return _toApartment(doc);
   });
@@ -283,7 +270,7 @@ class DbRepositoryImpl extends DbRepository {
   // ==================== INCIDENT OPERATIONS ====================
   
   @override
-  Future<String> addIncident(Incident incident) => _execute('agregar incidencia', () =>
+  Future<String> addIncident(Incident incident) => _execute('add incident', () =>
     _create(AppwriteConstants.incidentsCollectionId, null, {
       'description': incident.description,
       'state': _mapStateToAppwrite(incident.state),
@@ -295,7 +282,7 @@ class DbRepositoryImpl extends DbRepository {
     }));
 
   @override
-  Future<List<Incident>> getAllIncidents() => _execute('obtener incidencias', () async {
+  Future<List<Incident>> getAllIncidents() => _execute('get incidents', () async {
     final docs = await _getMany(AppwriteConstants.incidentsCollectionId);
     return docs.map(_toIncident).toList();
   });
@@ -314,31 +301,26 @@ class DbRepositoryImpl extends DbRepository {
 
   @override
   Future<List<Incident>> getIncidentsByOwner(String userId) => 
-    _execute('obtener incidencias por propietario', () async {
-      // Con la nueva arquitectura, userId = ownerId, así que podemos buscar directamente
+    _execute('get incidents by owner', () async {
+      // With the new architecture, userId = ownerId, so we can search directly
       final apartments = await getApartmentsByOwner(userId);
-      
       final apartmentIds = apartments.map((apartment) => apartment.apartmentId).toList();
-      
       if (apartmentIds.isEmpty) {
         return <Incident>[];
       }
-      
-      // Luego obtener todas las incidencias para esos apartamentos
+      // Then get all incidents for those apartments
       final List<Incident> allIncidents = [];
       for (final apartmentId in apartmentIds) {
         final incidents = await getIncidentsByApartment(apartmentId);
         allIncidents.addAll(incidents);
       }
-      
-      // Ordenar por fecha de reporte (más recientes primero)
+      // Sort by report date (most recent first)
       allIncidents.sort((a, b) => b.reportDate.compareTo(a.reportDate));
-      
       return allIncidents;
     });
 
   @override
-  Future<Incident> getIncidentById(String incidentId) => _execute('obtener incidencia', () async {
+  Future<Incident> getIncidentById(String incidentId) => _execute('get incident', () async {
     final doc = await _getOne(AppwriteConstants.incidentsCollectionId, incidentId);
     return _toIncident(doc);
   });
