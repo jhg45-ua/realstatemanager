@@ -22,6 +22,10 @@ class GetIncidentsUseCase {
     return await _repository.getIncidentsByOperator(operatorId);
   }
 
+  Future<List<Incident>> getIncidentsByOwner(String ownerId) async {
+    return await _repository.getIncidentsByOwner(ownerId);
+  }
+
   Future<Incident> getIncidentById(String incidentId) async {
     return await _repository.getIncidentById(incidentId);
   }

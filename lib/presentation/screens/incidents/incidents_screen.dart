@@ -23,13 +23,11 @@ class _IncidentsScreenState extends ConsumerState<IncidentsScreen> {
   List<String> uploadedPhotos = [];
   
   // Valores seleccionados
-  String selectedPriority = 'Baja';
   String? selectedApartment;
   String? selectedCompany;
   String? selectedOperator;
 
   // Opciones temporales (en el futuro se cargarán desde la base de datos)
-  final List<String> priorities = ['Baja', 'Media', 'Alta'];
   final List<Map<String, String>> companies = [
     {'id': '1', 'name': 'Empresa Mantenimiento A'},
     {'id': '2', 'name': 'Empresa Mantenimiento B'},
@@ -56,7 +54,6 @@ class _IncidentsScreenState extends ConsumerState<IncidentsScreen> {
       apartmentId: selectedApartment!,
       companyId: selectedCompany!,
       operatorId: selectedOperator!,
-      priority: selectedPriority,
     );
 
     if (success && mounted) {
@@ -73,7 +70,6 @@ class _IncidentsScreenState extends ConsumerState<IncidentsScreen> {
   void _resetForm() {
     _descriptionController.clear();
     setState(() {
-      selectedPriority = 'Baja';
       selectedApartment = null;
       selectedCompany = null;
       selectedOperator = null;
@@ -131,56 +127,66 @@ class _IncidentsScreenState extends ConsumerState<IncidentsScreen> {
                   const SizedBox(height: 8),
                   
                   // Mostrar fotos adjuntas si existen
-                  if (uploadedPhotos.isNotEmpty)
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: uploadedPhotos.asMap()
-                      .map((index, photo) => MapEntry(
-                        index, 
-                        Stack(
-                          children: [
-                            Container(
-                              width: 80,
-                              height: 80,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(8),
-                                image: DecorationImage(
-                                  image: FileImage(File(photo)), 
-                                  fit: BoxFit.cover
+                  if (uploadedPhotos.isNotEmpty) ...[
+                    SizedBox(
+                      height: 100,
+                      child: ListView.builder(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: uploadedPhotos.length,
+                        itemBuilder: (context, index) {
+                          return Padding(
+                            padding: const EdgeInsets.only(right: 8.0),
+                            child: Stack(
+                              children: [
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: Image.file(
+                                    File(uploadedPhotos[index]),
+                                    width: 80,
+                                    height: 80,
+                                    fit: BoxFit.cover,
+                                  ),
                                 ),
-                              ),
+                                Positioned(
+                                  top: 4,
+                                  right: 4,
+                                  child: GestureDetector(
+                                    onTap: () {
+                                      setState(() {
+                                        uploadedPhotos.removeAt(index);
+                                      });
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.all(2),
+                                      decoration: BoxDecoration(
+                                        color: Colors.red,
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: const Icon(
+                                        Icons.close,
+                                        color: Colors.white,
+                                        size: 16,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                            Positioned(
-                              right: 0,
-                              child: IconButton(
-                                onPressed: () {
-                                  setState(() {
-                                    uploadedPhotos.removeAt(index);
-                                  });
-                                }, 
-                                icon: const Icon(
-                                  Icons.delete_outlined, 
-                                  color: Colors.white,
-                                )
-                              ),
-                            )
-                          ],
-                        )
-                      )).values.toList(),
-                    ),
-                  
-                  const SizedBox(height: 8),
-                  ElevatedButton.icon(
-                    onPressed: _pickImages,
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
+                          );
+                        },
                       ),
                     ),
-                    icon: const Icon(Icons.photo),
-                    label: const Text('Añadir fotos'),
+                    const SizedBox(height: 8),
+                  ],
+                  
+                  // Botón para agregar fotos
+                  OutlinedButton.icon(
+                    onPressed: _pickImages,
+                    icon: const Icon(Icons.camera_alt),
+                    label: const Text('Agregar fotos'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 50),
+                    ),
                   ),
                   
                   const SizedBox(height: 20),
@@ -192,33 +198,48 @@ class _IncidentsScreenState extends ConsumerState<IncidentsScreen> {
                   ),
                   const SizedBox(height: 8),
                   apartmentsAsync.when(
-                    data: (apartments) => DropdownButtonFormField<String>(
-                      value: selectedApartment,
-                      decoration: InputDecoration(
-                        labelText: 'Selecciona el apartamento',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        contentPadding: const EdgeInsets.all(12),
-                      ),
-                      items: apartments.map((apartment) {
-                        return DropdownMenuItem<String>(
-                          value: apartment.apartmentId,
-                          child: Text(apartment.nickname),
+                    data: (apartments) {
+                      if (apartments.isEmpty) {
+                        return Container(
+                          height: 60,
+                          decoration: BoxDecoration(
+                            border: Border.all(color: Colors.grey),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Center(
+                            child: Text('No hay apartamentos disponibles'),
+                          ),
                         );
-                      }).toList(),
-                      onChanged: (value) {
-                        setState(() {
-                          selectedApartment = value;
-                        });
-                      },
-                      validator: (value) {
-                        if (value == null) {
-                          return 'Selecciona un apartamento';
-                        }
-                        return null;
-                      },
-                    ),
+                      }
+                      
+                      return DropdownButtonFormField<String>(
+                        value: selectedApartment,
+                        decoration: InputDecoration(
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        ),
+                        hint: const Text('Selecciona un apartamento'),
+                        items: apartments.map((apartment) {
+                          return DropdownMenuItem(
+                            value: apartment.apartmentId,
+                            child: Text('${apartment.nickname} - ${apartment.address}'),
+                          );
+                        }).toList(),
+                        onChanged: (value) {
+                          setState(() {
+                            selectedApartment = value;
+                          });
+                        },
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Selecciona un apartamento';
+                          }
+                          return null;
+                        },
+                      );
+                    },
                     loading: () => Container(
                       height: 60,
                       decoration: BoxDecoration(
@@ -266,14 +287,14 @@ class _IncidentsScreenState extends ConsumerState<IncidentsScreen> {
                   DropdownButtonFormField<String>(
                     value: selectedCompany,
                     decoration: InputDecoration(
-                      labelText: 'Selecciona la empresa',
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      contentPadding: const EdgeInsets.all(12),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     ),
+                    hint: const Text('Selecciona una empresa'),
                     items: companies.map((company) {
-                      return DropdownMenuItem<String>(
+                      return DropdownMenuItem(
                         value: company['id'],
                         child: Text(company['name']!),
                       );
@@ -284,7 +305,7 @@ class _IncidentsScreenState extends ConsumerState<IncidentsScreen> {
                       });
                     },
                     validator: (value) {
-                      if (value == null) {
+                      if (value == null || value.isEmpty) {
                         return 'Selecciona una empresa';
                       }
                       return null;
@@ -302,14 +323,14 @@ class _IncidentsScreenState extends ConsumerState<IncidentsScreen> {
                   DropdownButtonFormField<String>(
                     value: selectedOperator,
                     decoration: InputDecoration(
-                      labelText: 'Selecciona el operador',
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      contentPadding: const EdgeInsets.all(12),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     ),
+                    hint: const Text('Selecciona un operador'),
                     items: operators.map((operator) {
-                      return DropdownMenuItem<String>(
+                      return DropdownMenuItem(
                         value: operator['id'],
                         child: Text(operator['name']!),
                       );
@@ -320,62 +341,14 @@ class _IncidentsScreenState extends ConsumerState<IncidentsScreen> {
                       });
                     },
                     validator: (value) {
-                      if (value == null) {
+                      if (value == null || value.isEmpty) {
                         return 'Selecciona un operador';
                       }
                       return null;
                     },
                   ),
                   
-                  const SizedBox(height: 20),
-                  
-                  // Prioridad
-                  Text(
-                    'Prioridad',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 8),
-                  DropdownButtonFormField<String>(
-                    value: selectedPriority,
-                    decoration: InputDecoration(
-                      labelText: 'Selecciona la prioridad',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      contentPadding: const EdgeInsets.all(12),
-                    ),
-                    items: priorities.map((priority) {
-                      return DropdownMenuItem<String>(
-                        value: priority,
-                        child: Text(priority),
-                      );
-                    }).toList(),
-                    onChanged: (value) {
-                      setState(() {
-                        selectedPriority = value!;
-                      });
-                    },
-                  ),
-                  
-                  const SizedBox(height: 24),
-                  
-                  // Mostrar error si existe
-                  if (incidentState.errorMessage != null) ...[
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Colors.red[100],
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: Colors.red[300]!),
-                      ),
-                      child: Text(
-                        incidentState.errorMessage!,
-                        style: TextStyle(color: Colors.red[700]),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                  ],
+                  const SizedBox(height: 30),
                   
                   // Botón de envío
                   SizedBox(

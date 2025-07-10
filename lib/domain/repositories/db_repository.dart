@@ -27,6 +27,7 @@ abstract class DbRepository {
   Future<List<Incident>> getIncidentsByApartment(String apartmentId);
   Future<List<Incident>> getIncidentsByCompany(String companyId);
   Future<List<Incident>> getIncidentsByOperator(String operatorId);
+  Future<List<Incident>> getIncidentsByOwner(String ownerId);
   Future<void> updateIncident(String incidentId, Map<String, dynamic> incidentData);
   Future<Incident> getIncidentById(String incidentId);
   Future<List<Incident>> getAllIncidents();

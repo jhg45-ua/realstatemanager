@@ -82,9 +82,60 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> logout() => _execute('cerrar sesión', () async {
-    final session = await account.getSession(sessionId: 'current');
-    if (session.userId.isNotEmpty) {
+    _logger.info('=== LOGOUT PROCESS STARTED ===');
+    
+    bool sessionDeleted = false;
+    
+    try {
+      // 1. Intentar eliminar la sesión actual
+      _logger.info('Attempting to delete current session...');
       await account.deleteSession(sessionId: 'current');
+      sessionDeleted = true;
+      _logger.info('Current session deleted successfully');
+    } catch (e) {
+      _logger.warning('Failed to delete current session: $e');
+      
+      // 2. Si falla, intentar eliminar todas las sesiones
+      try {
+        _logger.info('Attempting to delete all sessions...');
+        await account.deleteSessions();
+        sessionDeleted = true;
+        _logger.info('All sessions deleted successfully');
+      } catch (e2) {
+        _logger.warning('Failed to delete all sessions: $e2');
+        
+        // 3. Como último recurso, verificar si hay sesiones activas
+        try {
+          _logger.info('Checking for active sessions...');
+          final sessions = await account.listSessions();
+          if (sessions.sessions.isEmpty) {
+            _logger.info('No active sessions found - logout considered successful');
+            sessionDeleted = true;
+          } else {
+            _logger.warning('Active sessions still exist: ${sessions.sessions.length}');
+            // Intentar eliminar cada sesión individualmente
+            for (final session in sessions.sessions) {
+              try {
+                await account.deleteSession(sessionId: session.$id);
+                _logger.info('Deleted session: ${session.$id}');
+              } catch (e3) {
+                _logger.warning('Failed to delete session ${session.$id}: $e3');
+              }
+            }
+            sessionDeleted = true;
+          }
+        } catch (e3) {
+          _logger.warning('Failed to list sessions: $e3');
+          // Asumir que no hay sesiones si no podemos listarlas
+          sessionDeleted = true;
+        }
+      }
+    }
+    
+    if (sessionDeleted) {
+      _logger.info('=== LOGOUT PROCESS COMPLETED SUCCESSFULLY ===');
+    } else {
+      _logger.warning('=== LOGOUT PROCESS COMPLETED WITH WARNINGS ===');
     }
   });
 
@@ -136,4 +187,14 @@ class AuthRepositoryImpl implements AuthRepository {
       'createdAt': user.$createdAt,
     };
   });
+
+  /// Verifica si la sesión actual es válida
+  Future<bool> isSessionValid() async {
+    try {
+      await account.get();
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
 }

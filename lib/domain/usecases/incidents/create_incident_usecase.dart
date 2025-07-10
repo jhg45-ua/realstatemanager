@@ -11,7 +11,6 @@ class CreateIncidentUseCase {
     required String apartmentId,
     required String companyId,
     required String operatorId,
-    String priority = 'Baja',
   }) async {
     final incident = Incident(
       incidentId: '', // Se generará automáticamente en el repositorio

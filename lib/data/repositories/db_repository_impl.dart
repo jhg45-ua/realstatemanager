@@ -28,15 +28,16 @@ class DbRepositoryImpl extends DbRepository {
   /// Patrón genérico para operaciones GET por userId
   Future<Map<String, dynamic>> _getEntityByUserId(String collectionId, String userId) =>
     _execute('obtener ${collectionId.split('_').first}', () async {
-      final doc = await _findByUserId(collectionId, userId);
+      // Con la nueva arquitectura, el documentId es igual al userId
+      final doc = await _getOne(collectionId, userId);
       return doc.data;
     });
   
   /// Patrón genérico para operaciones UPDATE por userId
   Future<void> _updateEntityByUserId(String collectionId, String userId, Map<String, dynamic> data) =>
     _execute('actualizar ${collectionId.split('_').first}', () async {
-      final doc = await _findByUserId(collectionId, userId);
-      await _update(collectionId, doc.$id, data);
+      // Con la nueva arquitectura, el documentId es igual al userId
+      await _update(collectionId, userId, data);
     });
   
   /// Patrón genérico para obtener listas filtradas
@@ -52,12 +53,12 @@ class DbRepositoryImpl extends DbRepository {
   
   // ==================== CORE DATABASE OPERATIONS ====================
   
-  /// Ejecuta cualquier operación de base de datos con manejo de errores unificado
+  /// Ejecuta operaciones de base de datos con manejo de errores unificado
   Future<T> _execute<T>(String operation, Future<T> Function() dbOperation) async {
     try {
       return await dbOperation();
     } catch (e) {
-      final errorMsg = e is AppwriteException ? e.message : e.toString();
+      final errorMsg = e is AppwriteException ? e.message ?? 'Unknown Appwrite error' : e.toString();
       _logger.warning('Error en $operation: $errorMsg');
       throw Exception('Error en $operation: $errorMsg');
     }
@@ -177,11 +178,12 @@ class DbRepositoryImpl extends DbRepository {
   
   @override
   Future<void> addOwner(Owner owner, String userId) => 
-    _addEntityWithUserId(AppwriteConstants.ownersCollectionId, {
-      'address': owner.address,
-      'phone': owner.phone,
-      'userId': userId,
-    });
+    _execute('agregar propietario', () => 
+      _create(AppwriteConstants.ownersCollectionId, userId, {
+        'address': owner.address,
+        'phone': owner.phone,
+        'userId': userId,
+      }));
 
   @override
   Future<Map<String, dynamic>> getOwnerById(String userId) => 
@@ -193,12 +195,13 @@ class DbRepositoryImpl extends DbRepository {
 
   @override
   Future<void> addMaintenanceCompany(MaintenanceCompany company, String userId) => 
-    _addEntityWithUserId(AppwriteConstants.companiesCollectionId, {
-      'companyName': company.companyName,
-      'address': company.address,
-      'phone': company.phone,
-      'userId': userId,
-    });
+    _execute('agregar empresa de mantenimiento', () => 
+      _create(AppwriteConstants.companiesCollectionId, userId, {
+        'companyName': company.companyName,
+        'address': company.address,
+        'phone': company.phone,
+        'userId': userId,
+      }));
 
   @override
   Future<Map<String, dynamic>> getCompanyById(String userId) => 
@@ -210,11 +213,12 @@ class DbRepositoryImpl extends DbRepository {
 
   @override
   Future<void> addOperator(Operator operator, String userId) => 
-    _addEntityWithUserId(AppwriteConstants.operatorsCollectionId, {
-      'userId': userId,
-      'companyId': operator.companyId,
-      'phone': operator.phone,
-    });
+    _execute('agregar operador', () => 
+      _create(AppwriteConstants.operatorsCollectionId, userId, {
+        'userId': userId,
+        'companyId': operator.companyId,
+        'phone': operator.phone,
+      }));
 
   @override
   Future<Map<String, dynamic>> getOperatorById(String userId) => 
@@ -243,7 +247,10 @@ class DbRepositoryImpl extends DbRepository {
 
   @override
   Future<List<Apartment>> getApartmentsByOwner(String ownerId) => 
-    _getFilteredList(AppwriteConstants.apartmentsCollectionId, 'ownerId', ownerId, _toApartment);
+    _execute('obtener apartamentos por propietario', () async {
+      final docs = await _getMany(AppwriteConstants.apartmentsCollectionId, [Query.equal('ownerId', ownerId)]);
+      return docs.map(_toApartment).toList();
+    });
 
   @override
   Future<Apartment> getApartmentById(String apartmentId) => _execute('obtener apartamento', () async {
@@ -282,6 +289,31 @@ class DbRepositoryImpl extends DbRepository {
   @override
   Future<List<Incident>> getIncidentsByOperator(String operatorId) => 
     _getFilteredList(AppwriteConstants.incidentsCollectionId, 'operatorId', operatorId, _toIncident);
+
+  @override
+  Future<List<Incident>> getIncidentsByOwner(String userId) => 
+    _execute('obtener incidencias por propietario', () async {
+      // Con la nueva arquitectura, userId = ownerId, así que podemos buscar directamente
+      final apartments = await getApartmentsByOwner(userId);
+      
+      final apartmentIds = apartments.map((apartment) => apartment.apartmentId).toList();
+      
+      if (apartmentIds.isEmpty) {
+        return <Incident>[];
+      }
+      
+      // Luego obtener todas las incidencias para esos apartamentos
+      final List<Incident> allIncidents = [];
+      for (final apartmentId in apartmentIds) {
+        final incidents = await getIncidentsByApartment(apartmentId);
+        allIncidents.addAll(incidents);
+      }
+      
+      // Ordenar por fecha de reporte (más recientes primero)
+      allIncidents.sort((a, b) => b.reportDate.compareTo(a.reportDate));
+      
+      return allIncidents;
+    });
 
   @override
   Future<Incident> getIncidentById(String incidentId) => _execute('obtener incidencia', () async {

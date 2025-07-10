@@ -69,7 +69,6 @@ class IncidentController extends StateNotifier<IncidentControllerState> {
     required String apartmentId,
     required String companyId,
     required String operatorId,
-    String priority = 'Baja',
   }) async {
     if (description.trim().isEmpty) {
       state = state.copyWith(
@@ -92,7 +91,6 @@ class IncidentController extends StateNotifier<IncidentControllerState> {
         apartmentId: apartmentId,
         companyId: companyId,
         operatorId: operatorId,
-        priority: priority,
       );
 
       state = state.copyWith(
@@ -192,6 +190,26 @@ class IncidentController extends StateNotifier<IncidentControllerState> {
     }
   }
 
+  // Cargar incidencias por propietario
+  Future<void> loadIncidentsByOwner(String ownerId) async {
+    state = state.copyWith(isLoadingIncidents: true);
+
+    try {
+      final getIncidentsUseCase = _ref.read(getIncidentsUseCaseProvider);
+      final incidents = await getIncidentsUseCase.getIncidentsByOwner(ownerId);
+
+      state = state.copyWith(
+        incidents: incidents,
+        isLoadingIncidents: false,
+      );
+    } catch (e) {
+      state = state.copyWith(
+        isLoadingIncidents: false,
+        errorMessage: e.toString(),
+      );
+    }
+  }
+
   // Actualizar estado de una incidencia
   Future<bool> updateIncidentState(String incidentId, IncidentState newState) async {
     try {
@@ -221,5 +239,15 @@ class IncidentController extends StateNotifier<IncidentControllerState> {
   // Limpiar error
   void clearError() {
     state = state.copyWith(clearError: true);
+  }
+
+  // Limpiar incidencias (útil para logout)
+  void clearIncidents() {
+    state = state.copyWith(
+      incidents: [],
+      reportState: IncidentReportState.initial,
+      isLoadingIncidents: false,
+      clearError: true,
+    );
   }
 }

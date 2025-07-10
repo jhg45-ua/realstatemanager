@@ -91,33 +91,46 @@ class LoginController extends StateNotifier<LoginControllerState> {
 
       // Obtener información del usuario actual
       var userData = await _ref.read(getCurrentUserProvider.future);
+      final userId = userData['id'];
 
-      // Verificar si el usuario ya tiene un tipo asignado en la base de datos
-      final existingUserType = userData['userType'];
-      if (existingUserType != null && existingUserType.isNotEmpty) {
-        // Si ya tiene tipo asignado, no es necesario pedirlo de nuevo
+      // Verificar si el usuario existe en nuestra base de datos personalizada
+      bool userExistsInCustomDB = false;
+      try {
+        await _ref.read(getUserByIdProvider(userId).future);
+        userExistsInCustomDB = true;
+      } catch (error) {
+        if (error.toString().contains('Document with the requested ID could not be found')) {
+          userExistsInCustomDB = false;
+        } else {
+          rethrow;
+        }
+      }
+
+      // Si el usuario ya existe en la DB personalizada, continuar normalmente
+      if (userExistsInCustomDB) {
         state = state.copyWith(state: LoginState.success, clearError: true);
         if (onSuccess != null) onSuccess(result['message'] ?? 'Inicio de sesión exitoso');
         return true;
       }
 
-      // Si no tiene tipo asignado, verificar si es usuario nuevo
+      // Si no existe en la DB personalizada, necesitamos crear el registro
+      // Verificar si es usuario nuevo o existente
       final isNewUserParams = IsNewUserParams(
         userCreatedAt: userData['createdAt'] ?? DateTime.now().toIso8601String(),
         beforeAuthTime: beforeAuth,
       );
       final isNewUser = await _ref.read(isNewUserProvider(isNewUserParams).future);
 
-      if (isNewUser) {
-        // Si es nuevo, pedir tipo de usuario
-        final selectedUserType = await onSelectUserType();
-        if (selectedUserType == null) {
-          state = state.copyWith(state: LoginState.initial);
-          return false;
-        }
-        state = state.copyWith(selectedUserType: selectedUserType);
+      // Pedir tipo de usuario (tanto para nuevos como para existentes sin registro en DB)
+      final selectedUserType = await onSelectUserType();
+      if (selectedUserType == null) {
+        state = state.copyWith(state: LoginState.initial);
+        return false;
+      }
+      state = state.copyWith(selectedUserType: selectedUserType);
 
-        // Actualizar el tipo de usuario en Google
+      if (isNewUser) {
+        // Solo para usuarios completamente nuevos: actualizar en Google Auth
         await _ref.read(loginWithGoogleProvider(selectedUserType.name).future);
         // Volver a obtener la info del usuario tras el segundo login
         userData = await _ref.read(getCurrentUserProvider.future);
@@ -128,19 +141,19 @@ class LoginController extends StateNotifier<LoginControllerState> {
           labels: [selectedUserType.name],
         );
         await _ref.read(updateUserLabelsProvider(labelParams).future);
-
-        // Guardar en la base de datos personalizada
-        final newUser = User(
-          userId: userData['id'],
-          name: userData['name'],
-          email: userData['email'],
-          password: '',
-          userType: selectedUserType,
-          creationDate: DateTime.now(),
-          updateDate: DateTime.now(),
-        );
-        await _ref.read(addUserDbProvider(newUser).future);
       }
+
+      // Crear el registro en la base de datos personalizada (para nuevos y existentes)
+      final newUser = User(
+        userId: userData['id'],
+        name: userData['name'],
+        email: userData['email'],
+        password: '',
+        userType: selectedUserType,
+        creationDate: isNewUser ? DateTime.now() : DateTime.parse(userData['createdAt']),
+        updateDate: DateTime.now(),
+      );
+      await _ref.read(addUserDbProvider(newUser).future);
 
       state = state.copyWith(state: LoginState.success, clearError: true);
       if (onSuccess != null) onSuccess(result['message'] ?? 'Inicio de sesión exitoso');
