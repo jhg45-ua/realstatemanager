@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'logging_config_profile_controllers.dart';
 import 'package:logging/logging.dart';
-
-import 'package:realstatemanager/confg/logging_config.dart';
 import 'package:realstatemanager/presentation/controllers/profile/profile_controller.dart';
 
 /// Controlador específico para la pantalla de edición de perfil
 class EditProfileController extends ChangeNotifier {
   final Ref _ref;
-  static final Logger _logger = LoggingConfig.getLogger('EditProfileController');
+  static final Logger _logger = editProfileLogger;
 
   EditProfileController(this._ref);
 
@@ -32,25 +31,20 @@ class EditProfileController extends ChangeNotifier {
   /// Inicializa los controladores con los datos del usuario actual
   void initializeForm() {
     final profileController = _ref.read(profileControllerProvider);
-    
     if (profileController.userData != null && !_isInitialized) {
       nameController.text = profileController.userData!['name'] ?? '';
       emailController.text = profileController.userData!['email'] ?? '';
-      
       // Llenar datos específicos según el tipo de usuario
       if (profileController.specificUserData != null) {
         final specificData = profileController.specificUserData!;
         phoneController.text = specificData['phone'] ?? '';
         addressController.text = specificData['address'] ?? '';
-        
         if (profileController.userData!['userType'] == 'company') {
           companyNameController.text = specificData['companyName'] ?? '';
         }
       }
-      
       _isInitialized = true;
       notifyListeners();
-      
       _logger.info('Form initialized with user data');
     }
   }
@@ -58,24 +52,19 @@ class EditProfileController extends ChangeNotifier {
   /// Reinicia el formulario con los datos originales
   void resetForm() {
     final profileController = _ref.read(profileControllerProvider);
-    
     if (profileController.userData != null) {
       nameController.text = profileController.userData!['name'] ?? '';
       emailController.text = profileController.userData!['email'] ?? '';
-      
       if (profileController.specificUserData != null) {
         final specificData = profileController.specificUserData!;
         phoneController.text = specificData['phone'] ?? '';
         addressController.text = specificData['address'] ?? '';
-        
         if (profileController.userData!['userType'] == 'company') {
           companyNameController.text = specificData['companyName'] ?? '';
         }
       }
-      
       _clearError();
       notifyListeners();
-      
       _logger.info('Form reset to original data');
     }
   }
@@ -168,10 +157,8 @@ class EditProfileController extends ChangeNotifier {
     try {
       _setLoading(true);
       _clearError();
-      
       final profileController = _ref.read(profileControllerProvider);
-      
-      // Guardar usando el método completo del ProfileController
+      _logger.info('Guardando perfil con datos: name=${nameController.text.trim()}, email=${emailController.text.trim()}');
       await profileController.updateUserProfile(
         name: nameController.text.trim(),
         email: emailController.text.trim(),
@@ -179,11 +166,9 @@ class EditProfileController extends ChangeNotifier {
         address: addressController.text.trim().isEmpty ? null : addressController.text.trim(),
         companyName: companyNameController.text.trim().isEmpty ? null : companyNameController.text.trim(),
       );
-      
       _setLoading(false);
       _logger.info('Profile saved successfully');
       return true;
-      
     } catch (error) {
       _setError('Error al guardar: $error');
       _setLoading(false);

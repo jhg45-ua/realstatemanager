@@ -17,10 +17,14 @@ class AuthRepositoryImpl implements AuthRepository {
   /// Ejecuta operaciones de autenticación con manejo de errores unificado
   Future<T> _execute<T>(String operation, Future<T> Function() authOperation) async {
     try {
-      return await authOperation();
-    } catch (e) {
+      _logger.info('[AUTH] Iniciando operación: $operation');
+      final result = await authOperation();
+      _logger.info('[AUTH] Operación "$operation" completada. Resultado: '
+          '${result is Map || result is List ? '' : result.toString()}');
+      return result;
+    } catch (e, stack) {
       final errorMsg = e is AppwriteException ? e.message : e.toString();
-      _logger.warning('Error en $operation: $errorMsg');
+      _logger.severe('[AUTH] Error en $operation: $errorMsg', e, stack);
       throw Exception('Error en $operation: $errorMsg');
     }
   }

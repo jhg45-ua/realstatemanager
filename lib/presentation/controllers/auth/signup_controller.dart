@@ -1,3 +1,4 @@
+import 'logging_config_auth_controllers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:realstatemanager/domain/models/models.dart';
@@ -60,16 +61,16 @@ class SignupController extends StateNotifier<SignupControllerState> {
   }) async {
     // Validación básica
     if (email.isEmpty || password.isEmpty || name.isEmpty || state.selectedUserType == null) {
+      signupLogger.warning('Intento de registro con campos vacíos. Email: $email, Name: $name');
       state = state.copyWith(state: SignupState.error, errorMessage: 'Completa todos los campos');
       return false;
     }
-    
+    signupLogger.info('Iniciando registro para $email');
     // Actualizar estado a cargando
     state = state.copyWith(
       state: SignupState.loading,
       clearError: true
     );
-    
     try {
       final params = SignupParams(
         email: email,
@@ -77,18 +78,15 @@ class SignupController extends StateNotifier<SignupControllerState> {
         userType: state.selectedUserType!.name,
         name: name,
       );
-      
       // Llamar al caso de uso para el registro
       final result = await _ref.read(signupUserProvider(params).future);
       final userId = result['userId']!;
-      
       // Añadir etiqueta según el tipo de usuario seleccionado
       final labelParams = UpdateUserLabelsParams(
         userId: userId,
         labels: [state.selectedUserType!.name],
       );
       await _ref.read(updateUserLabelsProvider(labelParams).future);
-      
       // Guardar en la base de datos personalizada
       final user = User(
         userId: userId,
@@ -100,21 +98,20 @@ class SignupController extends StateNotifier<SignupControllerState> {
         updateDate: DateTime.now(),
       );
       await _ref.read(addUserDbProvider(user).future);
-      
+      signupLogger.info('Registro exitoso para $email');
       // Actualizar estado a éxito
       state = state.copyWith(
         state: SignupState.success,
         clearError: true
       );
-      
       return true;
-    } catch (error) {
+    } catch (error, stack) {
+      signupLogger.severe('Error en registro para $email: $error', error, stack);
       // Actualizar estado a error
       state = state.copyWith(
         state: SignupState.error,
         errorMessage: error.toString()
       );
-      
       return false;
     }
   }

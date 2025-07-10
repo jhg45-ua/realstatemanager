@@ -191,11 +191,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
         actions: [
           IconButton(
-            onPressed: () => context.push('/incident-list'),
-            icon: const Icon(Icons.list),
-            tooltip: 'Lista de Incidencias',
-          ),
-          IconButton(
             onPressed: () => context.push('/add-apartment'),
             icon: const Icon(Icons.apartment),
             tooltip: 'Añadir Apartamento',

@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'logging_config_profile_controllers.dart';
 import 'package:logging/logging.dart';
-
-import 'package:realstatemanager/confg/logging_config.dart';
 import 'package:realstatemanager/presentation/providers/auth_provider.dart';
 import 'package:realstatemanager/presentation/providers/db_provider.dart';
 
 class ProfileController extends ChangeNotifier {
   final Ref _ref;
-  static final Logger _logger = LoggingConfig.getLogger('ProfileController');
+  static final Logger _logger = profileLogger;
   
   ProfileController(this._ref);
 
@@ -33,29 +32,24 @@ class ProfileController extends ChangeNotifier {
 
       // Obtenemos el usuario actual para tener su ID
       final currentUser = await _ref.read(getCurrentUserProvider.future);
-      
       _logger.info('Current user data retrieved: $currentUser');
-      
       final userId = currentUser['\$id'] ?? currentUser['id'];
-      
       if (userId == null || userId.toString().isEmpty) {
+        _logger.warning('No se pudo obtener el ID del usuario actual');
         throw Exception('No se pudo obtener el ID del usuario actual');
       }
-      
       final userIdString = userId.toString();
-      
       // Si el usuario cambió, limpiamos los datos anteriores
       if (_currentUserId != userIdString) {
+        _logger.info('Usuario cambió, limpiando datos anteriores. Nuevo ID: $userIdString');
         _clearUserData();
         _currentUserId = userIdString;
-        
         // Invalidar los providers de datos del usuario anterior
         _ref.invalidate(getUserByIdProvider);
         _ref.invalidate(getOwnerByIdProvider);
         _ref.invalidate(getCompanyByIdProvider);
         _ref.invalidate(getOperatorByIdProvider);
       }
-      
       // Obtenemos los datos completos de la base de datos
       final userDbData = await _ref.read(getUserByIdProvider(userIdString).future);
       

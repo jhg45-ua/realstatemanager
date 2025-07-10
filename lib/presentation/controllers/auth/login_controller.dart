@@ -1,3 +1,4 @@
+import 'logging_config_auth_controllers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:realstatemanager/domain/models/models.dart';
 import 'package:realstatemanager/presentation/providers/providers.dart';
@@ -57,18 +58,22 @@ class LoginController extends StateNotifier<LoginControllerState> {
   // Maneja el proceso de login con email y contraseña
   Future<bool> handleEmailLogin({required String email, required String password}) async {
     if (email.isEmpty || password.isEmpty) {
+      loginLogger.warning('Intento de login con campos vacíos. Email: $email');
       state = state.copyWith(state: LoginState.error, errorMessage: 'Completa todos los campos');
       return false;
     }
 
+    loginLogger.info('Iniciando login con email: $email');
     state = state.copyWith(state: LoginState.loading, clearError: true);
 
     try {
       final params = LoginParams(email: email, password: password);
       await _ref.read(loginUserProvider(params).future);
+      loginLogger.info('Login exitoso para $email');
       state = state.copyWith(state: LoginState.success, clearError: true);
       return true;
-    } catch (error) {
+    } catch (error, stack) {
+      loginLogger.severe('Error en login para $email: $error', error, stack);
       state = state.copyWith(state: LoginState.error, errorMessage: error.toString());
       return false;
     }
@@ -81,6 +86,7 @@ class LoginController extends StateNotifier<LoginControllerState> {
     void Function(String message)? onError,
     void Function(String message)? onSuccess,
   }) async {
+    loginLogger.info('Iniciando login con Google');
     state = state.copyWith(state: LoginState.loading, clearError: true);
     try {
       // Guardar la hora antes de iniciar la autenticación
@@ -102,12 +108,14 @@ class LoginController extends StateNotifier<LoginControllerState> {
         if (error.toString().contains('Document with the requested ID could not be found')) {
           userExistsInCustomDB = false;
         } else {
+          loginLogger.severe('Error verificando usuario en DB personalizada: $error');
           rethrow;
         }
       }
 
       // Si el usuario ya existe en la DB personalizada, continuar normalmente
       if (userExistsInCustomDB) {
+        loginLogger.info('Usuario Google ya existe en DB personalizada: $userId');
         state = state.copyWith(state: LoginState.success, clearError: true);
         if (onSuccess != null) onSuccess(result['message'] ?? 'Inicio de sesión exitoso');
         return true;
@@ -124,6 +132,7 @@ class LoginController extends StateNotifier<LoginControllerState> {
       // Pedir tipo de usuario (tanto para nuevos como para existentes sin registro en DB)
       final selectedUserType = await onSelectUserType();
       if (selectedUserType == null) {
+        loginLogger.warning('Login Google cancelado: tipo de usuario no seleccionado');
         state = state.copyWith(state: LoginState.initial);
         return false;
       }
@@ -155,10 +164,12 @@ class LoginController extends StateNotifier<LoginControllerState> {
       );
       await _ref.read(addUserDbProvider(newUser).future);
 
+      loginLogger.info('Usuario Google registrado en DB personalizada: $userId');
       state = state.copyWith(state: LoginState.success, clearError: true);
       if (onSuccess != null) onSuccess(result['message'] ?? 'Inicio de sesión exitoso');
       return true;
-    } catch (error) {
+    } catch (error, stack) {
+      loginLogger.severe('Error en login con Google: $error', error, stack);
       state = state.copyWith(state: LoginState.error, errorMessage: error.toString());
       if (onError != null) onError(error.toString());
       return false;

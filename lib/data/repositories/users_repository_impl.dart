@@ -16,9 +16,13 @@ class UsersRepositoryImpl implements UsersRepository {
   /// Ejecuta operaciones de usuario con manejo de errores unificado
   Future<T> _execute<T>(String operation, Future<T> Function() userOperation) async {
     try {
-      return await userOperation();
-    } catch (e) {
-      _logger.warning('Error en $operation: $e');
+      _logger.info('[USERS] Iniciando operación: $operation');
+      final result = await userOperation();
+      _logger.info('[USERS] Operación "$operation" completada. Resultado: '
+          '${result is Map || result is List ? '' : result.toString()}');
+      return result;
+    } catch (e, stack) {
+      _logger.severe('[USERS] Error en $operation: $e', e, stack);
       throw Exception('Error en $operation: $e');
     }
   }
