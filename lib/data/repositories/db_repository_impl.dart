@@ -1,4 +1,5 @@
 import 'package:appwrite/appwrite.dart';
+import 'package:appwrite/models.dart' as appwrite_models;
 import 'package:logging/logging.dart';
 
 import 'package:realstatemanager/confg/appwrite_provider.dart';
@@ -12,473 +13,283 @@ class DbRepositoryImpl extends DbRepository {
 
   DbRepositoryImpl(this.database);
   
-  @override
-  Future<String> addUser(User user) async {
+  /// Patrón genérico para operaciones UPDATE simples
+  Future<void> _updateEntity(String collectionId, String documentId, Map<String, dynamic> data) =>
+    _execute('actualizar ${collectionId.split('_').first}', () => 
+      _update(collectionId, documentId, data));
+  
+  // ==================== GENERIC CRUD HELPERS ====================
+  
+  /// Patrón genérico para operaciones ADD con userId
+  Future<void> _addEntityWithUserId(String collectionId, Map<String, dynamic> data) =>
+    _execute('agregar ${collectionId.split('_').first}', () => 
+      _create(collectionId, null, data));
+  
+  /// Patrón genérico para operaciones GET por userId
+  Future<Map<String, dynamic>> _getEntityByUserId(String collectionId, String userId) =>
+    _execute('obtener ${collectionId.split('_').first}', () async {
+      final doc = await _findByUserId(collectionId, userId);
+      return doc.data;
+    });
+  
+  /// Patrón genérico para operaciones UPDATE por userId
+  Future<void> _updateEntityByUserId(String collectionId, String userId, Map<String, dynamic> data) =>
+    _execute('actualizar ${collectionId.split('_').first}', () async {
+      final doc = await _findByUserId(collectionId, userId);
+      await _update(collectionId, doc.$id, data);
+    });
+  
+  /// Patrón genérico para obtener listas filtradas
+  Future<List<T>> _getFilteredList<T>(
+    String collectionId, 
+    String filterField, 
+    String filterValue,
+    T Function(appwrite_models.Document) mapper
+  ) => _execute('obtener lista filtrada de ${collectionId.split('_').first}', () async {
+    final docs = await _getMany(collectionId, [Query.equal(filterField, filterValue)]);
+    return docs.map(mapper).toList();
+  });
+  
+  // ==================== CORE DATABASE OPERATIONS ====================
+  
+  /// Ejecuta cualquier operación de base de datos con manejo de errores unificado
+  Future<T> _execute<T>(String operation, Future<T> Function() dbOperation) async {
     try {
-      final response = await database.createDocument(
-        databaseId: AppwriteConstants.databaseId, 
-        collectionId: AppwriteConstants.usersCollectionId, 
-        documentId: user.userId,
-        data: {
-          'name': user.name,
-          'email': user.email,
-          'password': user.password,
-          'userType': user.userType.name,
-          'creationDate': user.creationDate.toIso8601String(),
-          'updateDate': user.updateDate.toIso8601String(),
-        }
-      );
-      return response.$id;
-    } on AppwriteException catch (e) {
-      throw Exception(e.message);
-    }
-  }
-
-  @override
-  Future<void> addOwner(Owner owner, String userId) async {
-    try {
-      await database.createDocument(
-        databaseId: AppwriteConstants.databaseId,
-        collectionId: AppwriteConstants.ownersCollectionId,
-        documentId: ID.unique(),
-        data: {
-          'address': owner.address,
-          'phone': owner.phone,
-          'userId': userId,
-        }
-      );
-    } on AppwriteException catch (e) {
-      throw Exception(e.message);
-    }
-  }
-
-  @override
-  Future<void> addMaintenanceCompany(MaintenanceCompany company, String userId) async {
-    try {
-      await database.createDocument(
-        databaseId: AppwriteConstants.databaseId,
-        collectionId: AppwriteConstants.companiesCollectionId,
-        documentId: ID.unique(),
-        data: {
-          'companyName': company.companyName,
-          'address': company.address,
-          'phone': company.phone,
-          'userId': userId,
-        }
-      );
-    } on AppwriteException catch (e) {
-      throw Exception(e.message);
-    }
-  }
-
-  @override
-  Future<void> addOperator(Operator operator, String userId) async {
-    try {
-      await database.createDocument(
-        databaseId: AppwriteConstants.databaseId,
-        collectionId: AppwriteConstants.operatorsCollectionId,
-        documentId: ID.unique(),
-        data: {
-          'userId': userId, // Guardar como string simple
-          'companyId': operator.companyId, // Ahora siempre será un string (puede ser vacío)
-          'phone': operator.phone,
-        }
-      );
-    } on AppwriteException catch (e) {
-      throw Exception(e.message);
-    }
-  }
-
-  @override
-  Future<Map<String, dynamic>> getUserById(String userId) async {
-    try {
-      final response = await database.getDocument(
-        databaseId: AppwriteConstants.databaseId,
-        collectionId: AppwriteConstants.usersCollectionId,
-        documentId: userId,
-      );
-      return response.data;
-    } on AppwriteException catch (e) {
-      throw Exception(e.message);
-    }
-  }
-
-  @override
-  Future<Map<String, dynamic>> getOwnerById(String userId) async {
-    try {
-      final response = await database.listDocuments(
-        databaseId: AppwriteConstants.databaseId,
-        collectionId: AppwriteConstants.ownersCollectionId,
-        queries: [
-          Query.equal('userId', userId),
-        ],
-      );
-      
-      if (response.documents.isEmpty) {
-        throw Exception('No se encontró el propietario con userId: $userId');
-      }
-      
-      return response.documents.first.data;
-    } on AppwriteException catch (e) {
-      throw Exception(e.message);
-    }
-  }
-
-  @override
-  Future<Map<String, dynamic>> getCompanyById(String userId) async {
-    try {
-      final response = await database.listDocuments(
-        databaseId: AppwriteConstants.databaseId,
-        collectionId: AppwriteConstants.companiesCollectionId,
-        queries: [
-          Query.equal('userId', userId),
-        ],
-      );
-      
-      if (response.documents.isEmpty) {
-        throw Exception('No se encontró la compañía con userId: $userId');
-      }
-      
-      return response.documents.first.data;
-    } on AppwriteException catch (e) {
-      throw Exception(e.message);
-    }
-  }
-
-  @override
-  Future<Map<String, dynamic>> getOperatorById(String userId) async {
-    try {
-      final response = await database.listDocuments(
-        databaseId: AppwriteConstants.databaseId,
-        collectionId: AppwriteConstants.operatorsCollectionId,
-        queries: [
-          Query.equal('userId', userId),
-        ],
-      );
-      
-      if (response.documents.isEmpty) {
-        throw Exception('No se encontró el operador con userId: $userId');
-      }
-      
-      return response.documents.first.data;
-    } on AppwriteException catch (e) {  
-      throw Exception(e.message);
-    }
-  }
-
-  @override
-  Future<void> updateUser(String userId, Map<String, dynamic> userData) async {
-    try {
-      if (userId.isEmpty) {
-        throw Exception('UserId no puede estar vacío');
-      }
-      
-      _logger.fine('Updating document with ID: $userId');
-      _logger.fine('Data to update: $userData');
-      _logger.fine('Collection: ${AppwriteConstants.usersCollectionId}');
-      _logger.fine('Database: ${AppwriteConstants.databaseId}');
-      
-      final response = await database.updateDocument(
-        databaseId: AppwriteConstants.databaseId,
-        collectionId: AppwriteConstants.usersCollectionId,
-        documentId: userId,
-        data: userData,
-      );
-      
-      _logger.info('Document updated successfully');
-      _logger.fine('Update response: ${response.data}');
-      
-    } on AppwriteException catch (e) {
-      _logger.warning('Appwrite error: ${e.message}');
-      _logger.fine('Error code: ${e.code}');
-      _logger.fine('Error type: ${e.type}');
-      throw Exception('Error de Appwrite: ${e.message}');
+      return await dbOperation();
     } catch (e) {
-      _logger.severe('General error updating user: $e');
-      throw Exception('Error al actualizar usuario: $e');
+      final errorMsg = e is AppwriteException ? e.message : e.toString();
+      _logger.warning('Error en $operation: $errorMsg');
+      throw Exception('Error en $operation: $errorMsg');
     }
   }
+  
+  /// Operación genérica para crear documentos
+  Future<String> _create(String collectionId, String? documentId, Map<String, dynamic> data) async {
+    final response = await database.createDocument(
+      databaseId: AppwriteConstants.databaseId,
+      collectionId: collectionId,
+      documentId: documentId ?? ID.unique(),
+      data: data,
+    );
+    return response.$id;
+  }
+  
+  /// Operación genérica para obtener documentos con filtros opcionales
+  Future<List<appwrite_models.Document>> _getMany(String collectionId, [List<String>? queries]) async {
+    final response = await database.listDocuments(
+      databaseId: AppwriteConstants.databaseId,
+      collectionId: collectionId,
+      queries: queries ?? [],
+    );
+    return response.documents;
+  }
+  
+  /// Operación genérica para obtener un documento por ID
+  Future<appwrite_models.Document> _getOne(String collectionId, String documentId) async {
+    return await database.getDocument(
+      databaseId: AppwriteConstants.databaseId,
+      collectionId: collectionId,
+      documentId: documentId,
+    );
+  }
+  
+  /// Operación genérica para actualizar documentos
+  Future<void> _update(String collectionId, String documentId, Map<String, dynamic> data) async {
+    await database.updateDocument(
+      databaseId: AppwriteConstants.databaseId,
+      collectionId: collectionId,
+      documentId: documentId,
+      data: data,
+    );
+  }
+  
+  /// Busca un documento por userId (patrón común en la app)
+  Future<appwrite_models.Document> _findByUserId(String collectionId, String userId) async {
+    final docs = await _getMany(collectionId, [Query.equal('userId', userId)]);
+    if (docs.isEmpty) throw Exception('Documento no encontrado para userId: $userId');
+    return docs.first;
+  }
+  
+  // ==================== DATA MAPPERS ====================
+  
+  /// Extrae ID de relaciones expandidas de Appwrite
+  String _extractId(dynamic value) => value is Map<String, dynamic> 
+      ? value['\$id'] as String? ?? '' 
+      : value as String? ?? '';
+  
+  /// Mapea estados de incidencia
+  String _mapStateToAppwrite(IncidentState state) => {
+    IncidentState.todo: 'todo',
+    IncidentState.inProgress: 'in_progress',
+    IncidentState.done: 'done',
+  }[state]!;
+  
+  IncidentState _mapStateFromAppwrite(String state) => {
+    'todo': IncidentState.todo,
+    'in_progress': IncidentState.inProgress,
+    'done': IncidentState.done,
+  }[state] ?? IncidentState.todo;
+  
+  /// Convierte documentos a modelos
+  Apartment _toApartment(appwrite_models.Document doc) => Apartment.fromJson({
+    'apartmentId': doc.$id,
+    'nickname': doc.data['nickname'] ?? '',
+    'address': doc.data['address'] ?? '',
+    'rentType': doc.data['rentType'] ?? 'other',
+    'ownerId': _extractId(doc.data['ownerId']),
+  });
+  
+  Incident _toIncident(appwrite_models.Document doc) => Incident.fromJson({
+    'incidentId': doc.$id,
+    'description': doc.data['description'] ?? '',
+    'state': _mapStateFromAppwrite(doc.data['state'] ?? 'todo'),
+    'reportDate': doc.data['reportDate'] ?? DateTime.now().toIso8601String(),
+    'resolveDate': doc.data['resolveDate'],
+    'apartmentId': _extractId(doc.data['apartmentId']),
+    'companyId': _extractId(doc.data['companyId']),
+    'operatorId': _extractId(doc.data['operatorId']),
+  });
+  
+  // ==================== USER OPERATIONS ====================
+  
+  @override
+  Future<String> addUser(User user) => _execute('agregar usuario', () => 
+    _create(AppwriteConstants.usersCollectionId, user.userId, {
+      'name': user.name,
+      'email': user.email,
+      'password': user.password,
+      'userType': user.userType.name,
+      'creationDate': user.creationDate.toIso8601String(),
+      'updateDate': user.updateDate.toIso8601String(),
+    }));
 
   @override
-  Future<void> updateOwner(String userId, Map<String, dynamic> ownerData) async {
-    try {
-      // Primero obtenemos el documento del owner para tener su ID
-      final response = await database.listDocuments(
-        databaseId: AppwriteConstants.databaseId,
-        collectionId: AppwriteConstants.ownersCollectionId,
-        queries: [
-          Query.equal('userId', userId),
-        ],
-      );
-      
-      if (response.documents.isEmpty) {
-        throw Exception('No se encontró el propietario con userId: $userId');
-      }
-      
-      final documentId = response.documents.first.$id;
-      
-      await database.updateDocument(
-        databaseId: AppwriteConstants.databaseId,
-        collectionId: AppwriteConstants.ownersCollectionId,
-        documentId: documentId,
-        data: ownerData,
-      );
-    } on AppwriteException catch (e) {
-      throw Exception(e.message);
-    }
-  }
+  Future<Map<String, dynamic>> getUserById(String userId) => _execute('obtener usuario', () async {
+    final doc = await _getOne(AppwriteConstants.usersCollectionId, userId);
+    return doc.data;
+  });
 
   @override
-  Future<void> updateCompany(String userId, Map<String, dynamic> companyData) async {
-    try {
-      // Primero obtenemos el documento de la empresa para tener su ID
-      final response = await database.listDocuments(
-        databaseId: AppwriteConstants.databaseId,
-        collectionId: AppwriteConstants.companiesCollectionId,
-        queries: [
-          Query.equal('userId', userId),
-        ],
-      );
-      
-      if (response.documents.isEmpty) {
-        throw Exception('No se encontró la empresa con userId: $userId');
-      }
-      
-      final documentId = response.documents.first.$id;
-      
-      await database.updateDocument(
-        databaseId: AppwriteConstants.databaseId,
-        collectionId: AppwriteConstants.companiesCollectionId,
-        documentId: documentId,
-        data: companyData,
-      );
-    } on AppwriteException catch (e) {
-      throw Exception(e.message);
-    }
-  }
+  Future<void> updateUser(String userId, Map<String, dynamic> userData) => 
+    _updateEntity(AppwriteConstants.usersCollectionId, userId, userData);
+  
+  // ==================== PROFILE OPERATIONS ====================
+  
+  @override
+  Future<void> addOwner(Owner owner, String userId) => 
+    _addEntityWithUserId(AppwriteConstants.ownersCollectionId, {
+      'address': owner.address,
+      'phone': owner.phone,
+      'userId': userId,
+    });
 
   @override
-  Future<void> updateOperator(String userId, Map<String, dynamic> operatorData) async {
-    try {
-      // Primero obtenemos el documento del operador para tener su ID
-      final response = await database.listDocuments(
-        databaseId: AppwriteConstants.databaseId,
-        collectionId: AppwriteConstants.operatorsCollectionId,
-        queries: [
-          Query.equal('userId', userId),
-        ],
-      );
-      
-      if (response.documents.isEmpty) {
-        throw Exception('No se encontró el operador con userId: $userId');
-      }
-      
-      final documentId = response.documents.first.$id;
-      
-      await database.updateDocument(
-        databaseId: AppwriteConstants.databaseId,
-        collectionId: AppwriteConstants.operatorsCollectionId,
-        documentId: documentId,
-        data: operatorData,
-      );
-    } on AppwriteException catch (e) {
-      throw Exception(e.message);
-    }
-  }
+  Future<Map<String, dynamic>> getOwnerById(String userId) => 
+    _getEntityByUserId(AppwriteConstants.ownersCollectionId, userId);
 
   @override
-  Future<String> addIncident(Incident incident) async {
-    try {
-      final response = await database.createDocument(
-        databaseId: AppwriteConstants.databaseId,
-        collectionId: AppwriteConstants.incidentsCollectionId,
-        documentId: ID.unique(),
-        data: {
-          'description': incident.description,
-          'state': _mapStateToAppwrite(incident.state),
-          'reportDate': incident.reportDate.toIso8601String(),
-          'resolveDate': incident.resolveDate?.toIso8601String(),
-          'apartmentId': incident.apartmentId,
-          'companyId': incident.companyId,
-          'operatorId': incident.operatorId,
-        }
-      );
-      return response.$id;
-    } on AppwriteException catch (e) {
-      throw Exception(e.message);
-    }
-  }
-
-  // Método auxiliar para mapear el estado del enum a los valores de Appwrite
-  String _mapStateToAppwrite(IncidentState state) {
-    switch (state) {
-      case IncidentState.todo:
-        return 'todo';
-      case IncidentState.inProgress:
-        return 'in_progress';
-      case IncidentState.done:
-        return 'done';
-    }
-  }
-
-  // Método auxiliar para mapear los valores de Appwrite al enum
-  IncidentState _mapStateFromAppwrite(String state) {
-    switch (state) {
-      case 'todo':
-        return IncidentState.todo;
-      case 'in_progress':
-        return IncidentState.inProgress;
-      case 'done':
-        return IncidentState.done;
-      default:
-        return IncidentState.todo;
-    }
-  }
+  Future<void> updateOwner(String userId, Map<String, dynamic> ownerData) => 
+    _updateEntityByUserId(AppwriteConstants.ownersCollectionId, userId, ownerData);
 
   @override
-  Future<List<Incident>> getIncidentsByApartment(String apartmentId) async {
-    try {
-      final response = await database.listDocuments(
-        databaseId: AppwriteConstants.databaseId,
-        collectionId: AppwriteConstants.incidentsCollectionId,
-        queries: [
-          Query.equal('apartmentId', apartmentId),
-        ],
-      );
-      
-      return response.documents.map((doc) {
-        return Incident.fromJson({
-          'incidentId': doc.$id,
-          'description': doc.data['description'] ?? '',
-          'state': _mapStateFromAppwrite(doc.data['state'] ?? 'todo'),
-          'reportDate': doc.data['reportDate'] ?? DateTime.now().toIso8601String(),
-          'resolveDate': doc.data['resolveDate'],
-          'apartmentId': doc.data['apartmentId'] ?? '',
-          'companyId': doc.data['companyId'] ?? '',
-          'operatorId': doc.data['operatorId'] ?? '',
-        });
-      }).toList();
-    } on AppwriteException catch (e) {
-      throw Exception(e.message);
-    }
-  }
+  Future<void> addMaintenanceCompany(MaintenanceCompany company, String userId) => 
+    _addEntityWithUserId(AppwriteConstants.companiesCollectionId, {
+      'companyName': company.companyName,
+      'address': company.address,
+      'phone': company.phone,
+      'userId': userId,
+    });
 
   @override
-  Future<List<Incident>> getIncidentsByCompany(String companyId) async {
-    try {
-      final response = await database.listDocuments(
-        databaseId: AppwriteConstants.databaseId,
-        collectionId: AppwriteConstants.incidentsCollectionId,
-        queries: [
-          Query.equal('companyId', companyId),
-        ],
-      );
-      
-      return response.documents.map((doc) {
-        return Incident.fromJson({
-          'incidentId': doc.$id,
-          'description': doc.data['description'] ?? '',
-          'state': _mapStateFromAppwrite(doc.data['state'] ?? 'todo'),
-          'reportDate': doc.data['reportDate'] ?? DateTime.now().toIso8601String(),
-          'resolveDate': doc.data['resolveDate'],
-          'apartmentId': doc.data['apartmentId'] ?? '',
-          'companyId': doc.data['companyId'] ?? '',
-          'operatorId': doc.data['operatorId'] ?? '',
-        });
-      }).toList();
-    } on AppwriteException catch (e) {
-      throw Exception(e.message);
-    }
-  }
+  Future<Map<String, dynamic>> getCompanyById(String userId) => 
+    _getEntityByUserId(AppwriteConstants.companiesCollectionId, userId);
 
   @override
-  Future<List<Incident>> getIncidentsByOperator(String operatorId) async {
-    try {
-      final response = await database.listDocuments(
-        databaseId: AppwriteConstants.databaseId,
-        collectionId: AppwriteConstants.incidentsCollectionId,
-        queries: [
-          Query.equal('operatorId', operatorId),
-        ],
-      );
-      
-      return response.documents.map((doc) {
-        return Incident.fromJson({
-          'incidentId': doc.$id,
-          'description': doc.data['description'] ?? '',
-          'state': _mapStateFromAppwrite(doc.data['state'] ?? 'todo'),
-          'reportDate': doc.data['reportDate'] ?? DateTime.now().toIso8601String(),
-          'resolveDate': doc.data['resolveDate'],
-          'apartmentId': doc.data['apartmentId'] ?? '',
-          'companyId': doc.data['companyId'] ?? '',
-          'operatorId': doc.data['operatorId'] ?? '',
-        });
-      }).toList();
-    } on AppwriteException catch (e) {
-      throw Exception(e.message);
-    }
-  }
+  Future<void> updateCompany(String userId, Map<String, dynamic> companyData) => 
+    _updateEntityByUserId(AppwriteConstants.companiesCollectionId, userId, companyData);
 
   @override
-  Future<void> updateIncident(String incidentId, Map<String, dynamic> incidentData) async {
-    try {
-      await database.updateDocument(
-        databaseId: AppwriteConstants.databaseId,
-        collectionId: AppwriteConstants.incidentsCollectionId,
-        documentId: incidentId,
-        data: incidentData,
-      );
-    } on AppwriteException catch (e) {
-      throw Exception(e.message);
-    }
-  }
+  Future<void> addOperator(Operator operator, String userId) => 
+    _addEntityWithUserId(AppwriteConstants.operatorsCollectionId, {
+      'userId': userId,
+      'companyId': operator.companyId,
+      'phone': operator.phone,
+    });
 
   @override
-  Future<Incident> getIncidentById(String incidentId) async {
-    try {
-      final response = await database.getDocument(
-        databaseId: AppwriteConstants.databaseId,
-        collectionId: AppwriteConstants.incidentsCollectionId,
-        documentId: incidentId,
-      );
-      
-      return Incident.fromJson({
-        'incidentId': response.$id,
-        'description': response.data['description'] ?? '',
-        'state': _mapStateFromAppwrite(response.data['state'] ?? 'todo'),
-        'reportDate': response.data['reportDate'] ?? DateTime.now().toIso8601String(),
-        'resolveDate': response.data['resolveDate'],
-        'apartmentId': response.data['apartmentId'] ?? '',
-        'companyId': response.data['companyId'] ?? '',
-        'operatorId': response.data['operatorId'] ?? '',
-      });
-    } on AppwriteException catch (e) {
-      throw Exception(e.message);
-    }
-  }
+  Future<Map<String, dynamic>> getOperatorById(String userId) => 
+    _getEntityByUserId(AppwriteConstants.operatorsCollectionId, userId);
 
   @override
-  Future<List<Incident>> getAllIncidents() async {
-    try {
-      final response = await database.listDocuments(
-        databaseId: AppwriteConstants.databaseId,
-        collectionId: AppwriteConstants.incidentsCollectionId,
-      );
-      
-      return response.documents.map((doc) {
-        return Incident.fromJson({
-          'incidentId': doc.$id,
-          'description': doc.data['description'] ?? '',
-          'state': _mapStateFromAppwrite(doc.data['state'] ?? 'todo'),
-          'reportDate': doc.data['reportDate'] ?? DateTime.now().toIso8601String(),
-          'resolveDate': doc.data['resolveDate'],
-          'apartmentId': doc.data['apartmentId'] ?? '',
-          'companyId': doc.data['companyId'] ?? '',
-          'operatorId': doc.data['operatorId'] ?? '',
-        });
-      }).toList();
-    } on AppwriteException catch (e) {
-      throw Exception(e.message);
-    }
-  }
+  Future<void> updateOperator(String userId, Map<String, dynamic> operatorData) => 
+    _updateEntityByUserId(AppwriteConstants.operatorsCollectionId, userId, operatorData);
+  
+  // ==================== APARTMENT OPERATIONS ====================
+  
+  @override
+  Future<String> addApartment(Apartment apartment) => _execute('agregar apartamento', () =>
+    _create(AppwriteConstants.apartmentsCollectionId, apartment.apartmentId, {
+      'nickname': apartment.nickname,
+      'address': apartment.address,
+      'rentType': apartment.rentType.toString().split('.').last,
+      'ownerId': apartment.ownerId,
+    }));
+
+  @override
+  Future<List<Apartment>> getAllApartments() => _execute('obtener apartamentos', () async {
+    final docs = await _getMany(AppwriteConstants.apartmentsCollectionId);
+    return docs.map(_toApartment).toList();
+  });
+
+  @override
+  Future<List<Apartment>> getApartmentsByOwner(String ownerId) => 
+    _getFilteredList(AppwriteConstants.apartmentsCollectionId, 'ownerId', ownerId, _toApartment);
+
+  @override
+  Future<Apartment> getApartmentById(String apartmentId) => _execute('obtener apartamento', () async {
+    final doc = await _getOne(AppwriteConstants.apartmentsCollectionId, apartmentId);
+    return _toApartment(doc);
+  });
+  
+  // ==================== INCIDENT OPERATIONS ====================
+  
+  @override
+  Future<String> addIncident(Incident incident) => _execute('agregar incidencia', () =>
+    _create(AppwriteConstants.incidentsCollectionId, null, {
+      'description': incident.description,
+      'state': _mapStateToAppwrite(incident.state),
+      'reportDate': incident.reportDate.toIso8601String(),
+      'resolveDate': incident.resolveDate?.toIso8601String(),
+      'apartmentId': incident.apartmentId,
+      'companyId': incident.companyId,
+      'operatorId': incident.operatorId,
+    }));
+
+  @override
+  Future<List<Incident>> getAllIncidents() => _execute('obtener incidencias', () async {
+    final docs = await _getMany(AppwriteConstants.incidentsCollectionId);
+    return docs.map(_toIncident).toList();
+  });
+
+  @override
+  Future<List<Incident>> getIncidentsByApartment(String apartmentId) => 
+    _getFilteredList(AppwriteConstants.incidentsCollectionId, 'apartmentId', apartmentId, _toIncident);
+
+  @override
+  Future<List<Incident>> getIncidentsByCompany(String companyId) => 
+    _getFilteredList(AppwriteConstants.incidentsCollectionId, 'companyId', companyId, _toIncident);
+
+  @override
+  Future<List<Incident>> getIncidentsByOperator(String operatorId) => 
+    _getFilteredList(AppwriteConstants.incidentsCollectionId, 'operatorId', operatorId, _toIncident);
+
+  @override
+  Future<Incident> getIncidentById(String incidentId) => _execute('obtener incidencia', () async {
+    final doc = await _getOne(AppwriteConstants.incidentsCollectionId, incidentId);
+    return _toIncident(doc);
+  });
+
+  @override
+  Future<void> updateIncident(String incidentId, Map<String, dynamic> incidentData) => 
+    _updateEntity(AppwriteConstants.incidentsCollectionId, incidentId, incidentData);
 }

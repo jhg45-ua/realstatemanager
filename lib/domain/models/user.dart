@@ -22,16 +22,39 @@ class User {
   // Constructor factory para crear un User desde JSON
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
-      userId: json['userId'] as String,
-      name: json['name'] as String,
-      email: json['email'] as String,
-      password: json['password'] as String,
-      userType: UserType.values.firstWhere(
-        (e) => e.toString().split('.').last == json['userType'],
-      ),
-      creationDate: DateTime.parse(json['creationDate'] as String),
-      updateDate: DateTime.parse(json['updateDate'] as String),
+      userId: json['userId'] as String? ?? '',
+      name: json['name'] as String? ?? '',
+      email: json['email'] as String? ?? '',
+      password: json['password'] as String? ?? '',
+      userType: _userTypeFromString(json['userType'] as String? ?? 'owner'),
+      creationDate: _parseDate(json['creationDate']),
+      updateDate: _parseDate(json['updateDate']),
     );
+  }
+  
+  // Helper method to parse dates safely
+  static DateTime _parseDate(dynamic dateValue) {
+    if (dateValue == null) return DateTime.now();
+    if (dateValue is DateTime) return dateValue;
+    try {
+      return DateTime.parse(dateValue.toString());
+    } catch (e) {
+      return DateTime.now();
+    }
+  }
+  
+  // Helper method to convert string to UserType safely
+  static UserType _userTypeFromString(String value) {
+    switch (value.toLowerCase()) {
+      case 'owner':
+        return UserType.owner;
+      case 'company':
+        return UserType.company;
+      case 'operator':
+        return UserType.operator;
+      default:
+        return UserType.owner;
+    }
   }
 
   // Método para convertir un User a JSON

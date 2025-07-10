@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:realstatemanager/presentation/widgets/widgets.dart';
 import 'package:realstatemanager/presentation/controllers/controllers.dart';
+import 'package:realstatemanager/presentation/providers/apartments_provider.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 
@@ -29,11 +30,6 @@ class _IncidentsScreenState extends ConsumerState<IncidentsScreen> {
 
   // Opciones temporales (en el futuro se cargarán desde la base de datos)
   final List<String> priorities = ['Baja', 'Media', 'Alta'];
-  final List<Map<String, String>> apartments = [
-    {'id': '1', 'name': 'Apartamento 1A'},
-    {'id': '2', 'name': 'Apartamento 2B'},
-    {'id': '3', 'name': 'Apartamento 3C'},
-  ];
   final List<Map<String, String>> companies = [
     {'id': '1', 'name': 'Empresa Mantenimiento A'},
     {'id': '2', 'name': 'Empresa Mantenimiento B'},
@@ -88,6 +84,7 @@ class _IncidentsScreenState extends ConsumerState<IncidentsScreen> {
   @override
   Widget build(BuildContext context) {
     final incidentState = ref.watch(incidentControllerProvider);
+    final apartmentsAsync = ref.watch(getAllApartmentsProvider);
     
     return Scaffold(
       appBar: AppBar(title: const Text('Reportar Incidente')),
@@ -194,32 +191,68 @@ class _IncidentsScreenState extends ConsumerState<IncidentsScreen> {
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
-                  DropdownButtonFormField<String>(
-                    value: selectedApartment,
-                    decoration: InputDecoration(
-                      labelText: 'Selecciona el apartamento',
-                      border: OutlineInputBorder(
+                  apartmentsAsync.when(
+                    data: (apartments) => DropdownButtonFormField<String>(
+                      value: selectedApartment,
+                      decoration: InputDecoration(
+                        labelText: 'Selecciona el apartamento',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        contentPadding: const EdgeInsets.all(12),
+                      ),
+                      items: apartments.map((apartment) {
+                        return DropdownMenuItem<String>(
+                          value: apartment.apartmentId,
+                          child: Text(apartment.nickname),
+                        );
+                      }).toList(),
+                      onChanged: (value) {
+                        setState(() {
+                          selectedApartment = value;
+                        });
+                      },
+                      validator: (value) {
+                        if (value == null) {
+                          return 'Selecciona un apartamento';
+                        }
+                        return null;
+                      },
+                    ),
+                    loading: () => Container(
+                      height: 60,
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Colors.grey),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      contentPadding: const EdgeInsets.all(12),
+                      child: const Center(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                            SizedBox(width: 12),
+                            Text('Cargando apartamentos...'),
+                          ],
+                        ),
+                      ),
                     ),
-                    items: apartments.map((apartment) {
-                      return DropdownMenuItem<String>(
-                        value: apartment['id'],
-                        child: Text(apartment['name']!),
-                      );
-                    }).toList(),
-                    onChanged: (value) {
-                      setState(() {
-                        selectedApartment = value;
-                      });
-                    },
-                    validator: (value) {
-                      if (value == null) {
-                        return 'Selecciona un apartamento';
-                      }
-                      return null;
-                    },
+                    error: (error, stack) => Container(
+                      height: 60,
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Colors.red),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Center(
+                        child: Text(
+                          'Error cargando apartamentos: $error',
+                          style: const TextStyle(color: Colors.red),
+                        ),
+                      ),
+                    ),
                   ),
                   
                   const SizedBox(height: 20),

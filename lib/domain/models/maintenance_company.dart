@@ -16,12 +16,20 @@ class MaintenanceCompany {
   // Constructor factory para crear una MaintenanceCompany desde JSON
   factory MaintenanceCompany.fromJson(Map<String, dynamic> json) {
     return MaintenanceCompany(
-      companyId: json['companyId'] as String,
-      companyName: json['companyName'] as String,
-      address: json['address'] as String,
-      phone: json['phone'] as String,
-      userId: json['userId'] as String,
+      companyId: json['companyId'] as String? ?? '',
+      companyName: json['companyName'] as String? ?? '',
+      address: json['address'] as String? ?? '',
+      phone: json['phone'] as String? ?? '',
+      userId: _extractId(json['userId']),
     );
+  }
+  
+  // Helper method to extract ID from potentially expanded relations
+  static String _extractId(dynamic value) {
+    if (value is Map<String, dynamic>) {
+      return value['\$id'] as String? ?? '';
+    }
+    return value as String? ?? '';
   }
 
   // Método para convertir una MaintenanceCompany a JSON

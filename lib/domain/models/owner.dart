@@ -14,11 +14,19 @@ class Owner {
   // Constructor factory para crear un Owner desde JSON
   factory Owner.fromJson(Map<String, dynamic> json) {
     return Owner(
-      ownerId: json['ownerId'] as String,
-      address: json['address'] as String,
-      phone: json['phone'] as String,
-      userId: json['userId'] as String,
+      ownerId: json['ownerId'] as String? ?? '',
+      address: json['address'] as String? ?? '',
+      phone: json['phone'] as String? ?? '',
+      userId: _extractId(json['userId']),
     );
+  }
+  
+  // Helper method to extract ID from potentially expanded relations
+  static String _extractId(dynamic value) {
+    if (value is Map<String, dynamic>) {
+      return value['\$id'] as String? ?? '';
+    }
+    return value as String? ?? '';
   }
 
   // Método para convertir un Owner a JSON

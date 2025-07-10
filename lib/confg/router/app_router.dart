@@ -45,5 +45,10 @@ final appRouter = GoRouter(
       path: '/incident-list',
       builder:(context, state) => IncidentListScreen(),
     ),
+    GoRoute(
+      name: AddApartmentScreen.name,
+      path: '/add-apartment',
+      builder:(context, state) => const AddApartmentScreen(),
+    ),
   ],
 );

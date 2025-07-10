@@ -17,3 +17,7 @@ export 'package:realstatemanager/domain/usecases/db/update_user.dart';
 export 'package:realstatemanager/domain/usecases/db/update_owner.dart';
 export 'package:realstatemanager/domain/usecases/db/update_company.dart';
 export 'package:realstatemanager/domain/usecases/db/update_operator.dart';
+export 'package:realstatemanager/domain/usecases/apartments/create_apartment_usecase.dart';
+export 'package:realstatemanager/domain/usecases/apartments/get_all_apartments_usecase.dart';
+export 'package:realstatemanager/domain/usecases/apartments/get_apartments_by_owner_usecase.dart';
+export 'package:realstatemanager/domain/usecases/apartments/get_apartment_by_id_usecase.dart';

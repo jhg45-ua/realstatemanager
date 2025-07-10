@@ -14,11 +14,19 @@ class Operator {
   // Constructor factory para crear un Operator desde JSON
   factory Operator.fromJson(Map<String, dynamic> json) {
     return Operator(
-      operatorId: json['operatorId'] as String,
-      phone: json['phone'] as String,
-      userId: json['userId'] as String,
-      companyId: json['companyId'] as String,
+      operatorId: json['operatorId'] as String? ?? '',
+      phone: json['phone'] as String? ?? '',
+      userId: _extractId(json['userId']),
+      companyId: _extractId(json['companyId']),
     );
+  }
+  
+  // Helper method to extract ID from potentially expanded relations
+  static String _extractId(dynamic value) {
+    if (value is Map<String, dynamic>) {
+      return value['\$id'] as String? ?? '';
+    }
+    return value as String? ?? '';
   }
 
   // Método para convertir un Operator a JSON

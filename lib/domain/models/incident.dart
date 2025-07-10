@@ -28,20 +28,47 @@ class Incident {
       description: json['description'] as String? ?? '',
       state: json['state'] is IncidentState 
           ? json['state'] as IncidentState
-          : IncidentState.values.firstWhere(
-              (e) => e.toString().split('.').last == json['state'],
-              orElse: () => IncidentState.todo,
-            ),
-      reportDate: json['reportDate'] != null 
-          ? DateTime.parse(json['reportDate'] as String)
-          : DateTime.now(),
-      resolveDate: json['resolveDate'] != null 
-          ? DateTime.parse(json['resolveDate'] as String)
-          : null,
-      apartmentId: json['apartmentId'] as String? ?? '',
-      companyId: json['companyId'] as String? ?? '',
-      operatorId: json['operatorId'] as String? ?? '',
+          : _stateFromString(json['state'] as String? ?? 'todo'),
+      reportDate: _parseDate(json['reportDate']),
+      resolveDate: json['resolveDate'] != null ? _parseDate(json['resolveDate']) : null,
+      apartmentId: _extractId(json['apartmentId']),
+      companyId: _extractId(json['companyId']),
+      operatorId: _extractId(json['operatorId']),
     );
+  }
+  
+  // Helper method to extract ID from potentially expanded relations
+  static String _extractId(dynamic value) {
+    if (value is Map<String, dynamic>) {
+      return value['\$id'] as String? ?? '';
+    }
+    return value as String? ?? '';
+  }
+  
+  // Helper method to parse dates safely
+  static DateTime _parseDate(dynamic dateValue) {
+    if (dateValue == null) return DateTime.now();
+    if (dateValue is DateTime) return dateValue;
+    try {
+      return DateTime.parse(dateValue.toString());
+    } catch (e) {
+      return DateTime.now();
+    }
+  }
+  
+  // Helper method to convert string to IncidentState safely
+  static IncidentState _stateFromString(String value) {
+    switch (value.toLowerCase()) {
+      case 'todo':
+        return IncidentState.todo;
+      case 'inprogress':
+      case 'in_progress':
+        return IncidentState.inProgress;
+      case 'done':
+        return IncidentState.done;
+      default:
+        return IncidentState.todo;
+    }
   }
 
   // Método para convertir un Incident a JSON

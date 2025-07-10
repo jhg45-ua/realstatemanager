@@ -1,36 +1,39 @@
 import 'package:dart_appwrite/dart_appwrite.dart' as server;
+import 'package:logging/logging.dart';
+
+import 'package:realstatemanager/confg/logging_config.dart';
 import 'package:realstatemanager/domain/repositories/users_repository.dart';
 
-/// Implementación del repositorio de usuarios con el Server SDK
+/// Implementación simplificada del repositorio de usuarios con el Server SDK
 class UsersRepositoryImpl implements UsersRepository {
+  static final Logger _logger = LoggingConfig.getLogger('UsersRepositoryImpl');
   final server.Users users;
 
   UsersRepositoryImpl(this.users);
-
-  /// Actualiza las etiquetas de un usuario
-  /// - Usando el Server SDK podemos actualizar directamente las etiquetas
-  @override
-  Future<void> updateLabels({required String userId, required List<String> labels}) async {
+  
+  // ==================== CORE USER OPERATIONS ====================
+  
+  /// Ejecuta operaciones de usuario con manejo de errores unificado
+  Future<T> _execute<T>(String operation, Future<T> Function() userOperation) async {
     try {
-      await users.updateLabels(
-        userId: userId,
-        labels: labels,
-      );
+      return await userOperation();
     } catch (e) {
-      throw Exception('Error al actualizar las etiquetas del usuario: $e');
+      _logger.warning('Error en $operation: $e');
+      throw Exception('Error en $operation: $e');
     }
   }
+  
+  // ==================== USER OPERATIONS ====================
 
-  /// Obtiene las etiquetas de un usuario
   @override
-  Future<List<String>> getUserLabels(String userId) async {
-    try {
-      final user = await users.get(
-        userId: userId,
-      );
+  Future<void> updateLabels({required String userId, required List<String> labels}) => 
+    _execute('actualizar etiquetas del usuario', () => 
+      users.updateLabels(userId: userId, labels: labels));
+
+  @override
+  Future<List<String>> getUserLabels(String userId) => 
+    _execute('obtener etiquetas del usuario', () async {
+      final user = await users.get(userId: userId);
       return user.labels;
-    } catch (e) {
-      throw Exception('Error al obtener las etiquetas del usuario: $e');
-    }
-  }
+    });
 } 
