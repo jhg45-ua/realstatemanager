@@ -4,11 +4,15 @@ import 'package:realstatemanager/data/repositories/auth_repository_impl.dart';
 import 'package:realstatemanager/confg/appwrite_provider.dart';
 import 'package:realstatemanager/domain/usecases/usecases.dart';
 
+/// Provider for the authentication repository implementation
+/// Creates an instance of AuthRepositoryImpl with Appwrite account dependency
 final authRepositoryProvider = Provider<AuthRepositoryImpl>((ref) {
   final account = ref.watch(accountProvider);
   return AuthRepositoryImpl(account);
 });
 
+/// Parameters class for signup operations
+/// Encapsulates all required data for user registration
 class SignupParams {
   final String email;
   final String password;
@@ -23,6 +27,8 @@ class SignupParams {
   });
 }
 
+/// Parameters class for login operations
+/// Encapsulates credentials for email/password authentication
 class LoginParams {
   final String email;
   final String password;
@@ -30,6 +36,7 @@ class LoginParams {
   LoginParams({required this.email, required this.password});
 }
 
+/// Parameters class for email verification update operations
 class UpdateEmailVerificationParams {
   final String userId;
   final String secret;
@@ -37,6 +44,7 @@ class UpdateEmailVerificationParams {
   UpdateEmailVerificationParams({required this.userId, required this.secret});
 }
 
+/// Parameters class for checking if a user is new
 class IsNewUserParams {
   final String userCreatedAt;
   final DateTime beforeAuthTime;
@@ -44,6 +52,8 @@ class IsNewUserParams {
   IsNewUserParams({required this.userCreatedAt, required this.beforeAuthTime});
 }
 
+/// Provider for user signup functionality
+/// Returns a map containing user ID and status message
 final signupUserProvider = FutureProvider.family<Map<String, String>, SignupParams>((ref, params) async {
   final authRepository = ref.watch(authRepositoryProvider);
   final signupUseUsecase = SignupUser(authRepository);
@@ -57,6 +67,8 @@ final signupUserProvider = FutureProvider.family<Map<String, String>, SignupPara
   return result;
 });
 
+/// Provider for user login functionality
+/// Returns a success message upon successful authentication
 final loginUserProvider = FutureProvider.family<String, LoginParams>((ref, params) async {
   final authRepository = ref.watch(authRepositoryProvider);
   final loginUserUsecase = LoginUser(authRepository);
@@ -68,6 +80,8 @@ final loginUserProvider = FutureProvider.family<String, LoginParams>((ref, param
   return result;
 });
 
+/// Provider for user logout functionality
+/// Handles session cleanup and user sign-out
 final logoutUserProvider = FutureProvider<void>((ref) async {
   final authRepository = ref.watch(authRepositoryProvider);
   final logoutUseCase = LogoutUser(authRepository);
@@ -75,6 +89,8 @@ final logoutUserProvider = FutureProvider<void>((ref) async {
   await logoutUseCase.call();
 });
 
+/// Provider for Google OAuth login functionality
+/// Returns user data and authentication status
 final loginWithGoogleProvider = FutureProvider.family<Map<String, dynamic>, String>((ref, userType) async {
   final authRepository = ref.watch(authRepositoryProvider);
   final loginWithGoogleUseCase = LoginWithGoogle(authRepository);

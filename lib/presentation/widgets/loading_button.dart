@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 
+/// Custom button widget that displays a loading indicator when processing
+/// Automatically disables the button and shows a spinner during loading states
 class LoadingButton extends StatelessWidget {
-  final VoidCallback? onPressed;
-  final bool isLoading;
-  final String text;
-  final Widget? iconWidget;
-  final IconData? icon;
-  final ButtonStyle? style;
-  final double indicatorSize;
+  final VoidCallback? onPressed;    // Callback function when button is pressed
+  final bool isLoading;             // Whether to show loading state
+  final String text;                // Button text to display
+  final Widget? iconWidget;         // Custom widget icon (takes precedence over icon)
+  final IconData? icon;             // Icon data for standard icon
+  final ButtonStyle? style;         // Custom button styling
+  final double indicatorSize;       // Size of the loading indicator
 
   const LoadingButton({
     super.key,
@@ -23,6 +25,7 @@ class LoadingButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ElevatedButton(
+      // Disable button when loading to prevent multiple submissions
       onPressed: isLoading ? null : onPressed,
       style: style,
       child: SizedBox(
@@ -38,10 +41,13 @@ class LoadingButton extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
+                    // Show custom widget icon if provided
                     if (iconWidget != null) ...[
                       iconWidget!,
                       const SizedBox(width: 8),
-                    ] else if (icon != null) ...[
+                    ] 
+                    // Show standard icon if provided and no custom widget
+                    else if (icon != null) ...[
                       Icon(icon, size: 20),
                       const SizedBox(width: 8),
                     ],

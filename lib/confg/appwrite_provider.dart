@@ -4,6 +4,8 @@ import 'package:dart_appwrite/dart_appwrite.dart' as server;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// Appwrite constants loaded from environment variables
+/// Contains all the collection IDs and team IDs required for the application
 class AppwriteConstants {
   static String databaseId = dotenv.env['DATABASE_ID']!;
   static String usersCollectionId = dotenv.env['USERS_ID']!;
@@ -17,15 +19,15 @@ class AppwriteConstants {
   static String operatorsTeamId = dotenv.env['OPERATORS_TEAM_ID']!;
 }
 
-// Cliente de Appwrite (Client SDK)
+// Appwrite Client SDK provider for client-side operations
 final appwriteClientProvider = Provider<Client>((ref) {
   return Client()
     .setEndpoint(dotenv.env['APPWRITE_ENDPOINT']!)
     .setProject(dotenv.env['APPWRITE_PROJECT_ID']!);
 });
 
-// Cliente de Appwrite (Server SDK)
-// Nota: Esto requiere privilegios de servidor y una API key con los permisos adecuados
+// Appwrite Server SDK provider for server-side operations
+// Note: This requires server privileges and an API key with appropriate permissions
 final appwriteServerProvider = Provider<server.Client>((ref) {
   return server.Client()
     .setEndpoint(dotenv.env['APPWRITE_ENDPOINT']!)
@@ -33,19 +35,19 @@ final appwriteServerProvider = Provider<server.Client>((ref) {
     .setKey(dotenv.env['APPWRITE_API_KEY']!);
 });
 
-// Proveedor de la cuenta de Appwrite
+// Appwrite Account provider for authentication operations
 final accountProvider = Provider<Account>((ref) {
   final client = ref.watch(appwriteClientProvider);
   return Account(client);
 });
 
-// Proveedor de la base de datos de Appwrite
+// Appwrite Database provider for database operations
 final databaseProvider = Provider<Databases>((ref) {
   final client = ref.watch(appwriteClientProvider);
   return Databases(client);
 });
 
-// Proveedor de Users de Appwrite (Server SDK)
+// Appwrite Users provider (Server SDK) for user management operations
 final usersProvider = Provider<server.Users>((ref) {
   final client = ref.watch(appwriteServerProvider);
   return server.Users(client);

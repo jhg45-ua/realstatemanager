@@ -7,6 +7,8 @@ import 'package:realstatemanager/confg/logging_config.dart';
 import 'package:realstatemanager/domain/models/models.dart';
 import 'package:realstatemanager/domain/repositories/db_repository.dart';
 
+/// Implementation of the database repository using Appwrite as the backend
+/// Provides CRUD operations for all domain entities with unified error handling
 class DbRepositoryImpl extends DbRepository {
   static final Logger _logger = LoggingConfig.getLogger('DbRepositoryImpl');
   final Databases database;
@@ -14,14 +16,15 @@ class DbRepositoryImpl extends DbRepository {
   DbRepositoryImpl(this.database);
   
   /// Generic pattern for simple UPDATE operations
+  /// Provides a consistent interface for updating any entity type
   Future<void> _updateEntity(String collectionId, String documentId, Map<String, dynamic> data) =>
     _execute('update ${collectionId.split('_').first}', () => 
       _update(collectionId, documentId, data));
   
   // ==================== GENERIC CRUD HELPERS ====================
   
-  
   /// Generic pattern for GET operations by userId
+  /// Used to retrieve user-specific data from any collection
   Future<Map<String, dynamic>> _getEntityByUserId(String collectionId, String userId) =>
     _execute('get ${collectionId.split('_').first}', () async {
       // With the new architecture, documentId is equal to userId
@@ -55,7 +58,8 @@ class DbRepositoryImpl extends DbRepository {
   
   // ==================== CORE DATABASE OPERATIONS ====================
   
-  /// Executes database operations with unified error handling
+  /// Executes database operations with unified error handling and logging
+  /// Provides consistent error handling across all database operations
   Future<T> _execute<T>(String operation, Future<T> Function() dbOperation) async {
     try {
       _logger.info('[DB] Starting operation: $operation');
@@ -70,7 +74,8 @@ class DbRepositoryImpl extends DbRepository {
     }
   }
   
-  /// Generic operation to create documents
+  /// Generic operation to create documents in any collection
+  /// Returns the ID of the created document
   Future<String> _create(String collectionId, String? documentId, Map<String, dynamic> data) async {
     _logger.fine('[DB] Creating document in $collectionId with data: $data');
     final response = await database.createDocument(
@@ -83,7 +88,8 @@ class DbRepositoryImpl extends DbRepository {
     return response.$id;
   }
   
-  /// Generic operation to get documents with optional filters
+  /// Generic operation to retrieve multiple documents with optional filtering
+  /// Returns a list of documents matching the specified queries
   Future<List<appwrite_models.Document>> _getMany(String collectionId, [List<String>? queries]) async {
     _logger.fine('[DB] Listing documents in $collectionId with queries: $queries');
     final response = await database.listDocuments(

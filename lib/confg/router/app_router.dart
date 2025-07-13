@@ -1,9 +1,12 @@
 import 'package:go_router/go_router.dart';
 import 'package:realstatemanager/presentation/screens/screens.dart';
 
+/// Main application router configuration using GoRouter
+/// Defines all the routes and navigation paths for the application
 final appRouter = GoRouter(
   initialLocation: '/login',
   routes: [
+    // Authentication routes
     GoRoute(
       name: LoginScreen.name,
       path: '/login',
@@ -15,6 +18,7 @@ final appRouter = GoRouter(
       builder:(context, state) => SignupScreen(),
     ),
     
+    // Main application routes
     GoRoute(
       name: HomeScreen.name,
       path: '/home',
@@ -25,6 +29,8 @@ final appRouter = GoRouter(
       path: '/config',
       builder:(context, state) => ConfigScreen(),
     ),
+    
+    // Profile management routes
     GoRoute(
       name: ProfileScreen.name,
       path: '/profile',
@@ -35,16 +41,15 @@ final appRouter = GoRouter(
       path: '/edit-profile',
       builder:(context, state) => EditProfileScreen(),
     ),
+    
+    // Incident management routes
     GoRoute(
       name: IncidentsScreen.name,
       path: '/incidents',
       builder:(context, state) => IncidentsScreen(),
     ),
-    // GoRoute(
-    //   name: IncidentListScreen.name,
-    //   path: '/incident-list',
-    //   builder:(context, state) => IncidentListScreen(),
-    // ),
+    
+    // Apartment management routes
     GoRoute(
       name: AddApartmentScreen.name,
       path: '/add-apartment',

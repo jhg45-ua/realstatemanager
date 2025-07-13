@@ -1,5 +1,8 @@
+/// Enumeration of available user types in the system
 enum UserType { owner, company, operator }
 
+/// User domain model representing a user in the system
+/// This is the core user entity that can be an owner, company, or operator
 class User {
   final String userId;
   final String name;
@@ -19,7 +22,8 @@ class User {
     required this.updateDate,
   });
 
-  // Constructor factory para crear un User desde JSON
+  /// Factory constructor to create a User from JSON data
+  /// Handles null safety and provides default values for missing fields
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
       userId: json['userId'] as String? ?? '',
@@ -32,7 +36,7 @@ class User {
     );
   }
   
-  // Helper method to parse dates safely
+  /// Helper method to safely parse date values from various formats
   static DateTime _parseDate(dynamic dateValue) {
     if (dateValue == null) return DateTime.now();
     if (dateValue is DateTime) return dateValue;
@@ -43,7 +47,7 @@ class User {
     }
   }
   
-  // Helper method to convert string to UserType safely
+  /// Helper method to safely convert string to UserType enum
   static UserType _userTypeFromString(String value) {
     switch (value.toLowerCase()) {
       case 'owner':
@@ -57,7 +61,7 @@ class User {
     }
   }
 
-  // Método para convertir un User a JSON
+  /// Converts the User instance to a JSON Map
   Map<String, dynamic> toJson() {
     return {
       'userId': userId,
@@ -70,7 +74,8 @@ class User {
     };
   }
 
-  // Método copyWith para crear una nueva instancia con valores actualizados
+  /// Creates a new User instance with updated values
+  /// Uses the copyWith pattern for immutable updates
   User copyWith({
     String? userId,
     String? name,
@@ -91,6 +96,7 @@ class User {
     );
   }
 
+  /// Equality operator for User comparison
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
@@ -104,6 +110,7 @@ class User {
         other.updateDate == updateDate;
   }
 
+  /// Hash code implementation for proper object comparison
   @override
   int get hashCode {
     return userId.hashCode ^

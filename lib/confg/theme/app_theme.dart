@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Lista de colores disponibles
+/// Available color list for theme customization
 const colorList = <Color>[
   Colors.blue,
   Colors.blueAccent,
@@ -8,7 +8,7 @@ const colorList = <Color>[
   Colors.lightBlueAccent
 ];
 
-/// Mapa de colores a nombres legibles
+/// Map of colors to readable names in Spanish (for UI display)
 Map colorNamesMap = {
   Colors.blue: 'Azul',
   Colors.blueAccent: 'Azul Intenso',
@@ -16,6 +16,8 @@ Map colorNamesMap = {
   Colors.lightBlueAccent: 'Celeste Claro'
 };
 
+/// Application theme configuration class
+/// Handles color scheme selection and dark/light mode toggling
 class AppTheme {
   final int selectedColor;
   final bool isDarkMode;
@@ -27,6 +29,7 @@ class AppTheme {
         assert(selectedColor < colorList.length,
             'Selected color must be less or equal than ${colorList.length - 1}');
 
+  /// Generates the theme data based on current configuration
   ThemeData getTheme() => ThemeData(
         useMaterial3: true,
         brightness: isDarkMode ? Brightness.dark : Brightness.light,
@@ -34,6 +37,7 @@ class AppTheme {
         appBarTheme: const AppBarTheme(centerTitle: false),
       );
 
+  /// Creates a copy of the current theme with updated properties
   AppTheme copyWith({
     int? selectedColor,
     bool? isDarkMode,

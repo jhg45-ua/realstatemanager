@@ -1,14 +1,17 @@
+/// Enumeration of possible incident states in the system
 enum IncidentState { todo, inProgress, done }
 
+/// Incident domain model representing a maintenance or repair request
+/// Links apartments with maintenance companies and operators
 class Incident {
   final String incidentId;
-  final String description;
-  final IncidentState state;
-  final DateTime reportDate;
-  final DateTime? resolveDate;
-  final String apartmentId; // Relación con apartamentos
-  final String companyId; // Relación con empresas de mantenimiento
-  final String operatorId; // Relación con operadores
+  final String description;     // Description of the incident/problem
+  final IncidentState state;    // Current status of the incident
+  final DateTime reportDate;    // When the incident was reported
+  final DateTime? resolveDate;  // When the incident was resolved (nullable)
+  final String apartmentId;     // Reference to the affected apartment
+  final String companyId;       // Reference to the assigned maintenance company
+  final String operatorId;      // Reference to the assigned operator
 
   Incident({
     required this.incidentId,
@@ -21,7 +24,8 @@ class Incident {
     required this.operatorId,
   });
 
-  // Constructor factory para crear un Incident desde JSON
+  /// Factory constructor to create an Incident from JSON data
+  /// Handles various data formats and provides safe defaults
   factory Incident.fromJson(Map<String, dynamic> json) {
     return Incident(
       incidentId: json['incidentId'] as String? ?? '',
@@ -37,7 +41,8 @@ class Incident {
     );
   }
   
-  // Helper method to extract ID from potentially expanded relations
+  /// Helper method to extract ID from potentially expanded relations
+  /// Handles both string IDs and object references with $id field
   static String _extractId(dynamic value) {
     if (value is Map<String, dynamic>) {
       return value['\$id'] as String? ?? '';
@@ -45,7 +50,7 @@ class Incident {
     return value as String? ?? '';
   }
   
-  // Helper method to parse dates safely
+  /// Helper method to safely parse date values from various formats
   static DateTime _parseDate(dynamic dateValue) {
     if (dateValue == null) return DateTime.now();
     if (dateValue is DateTime) return dateValue;
@@ -56,7 +61,7 @@ class Incident {
     }
   }
   
-  // Helper method to convert string to IncidentState safely
+  /// Helper method to safely convert string to IncidentState enum
   static IncidentState _stateFromString(String value) {
     switch (value.toLowerCase()) {
       case 'todo':
@@ -71,7 +76,7 @@ class Incident {
     }
   }
 
-  // Método para convertir un Incident a JSON
+  /// Converts the Incident instance to a JSON Map
   Map<String, dynamic> toJson() {
     return {
       'incidentId': incidentId,

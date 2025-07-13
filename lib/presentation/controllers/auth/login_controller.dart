@@ -4,15 +4,16 @@ import 'package:realstatemanager/domain/models/models.dart';
 import 'package:realstatemanager/presentation/providers/providers.dart';
 import 'package:flutter/material.dart';
 
-// Estados posibles del proceso de login
+/// Possible states for the login process
 enum LoginState { initial, loading, success, error }
 
-// Provider para el controlador de login
+/// Provider for the login controller
 final loginControllerProvider = StateNotifierProvider<LoginController, LoginControllerState>((ref) {
   return LoginController(ref);
 });
 
-// Clase para el estado del controlador de login
+/// State class for the login controller
+/// Manages the current state, error messages, and selected user type
 class LoginControllerState {
   final LoginState state;
   final String? errorMessage;
@@ -24,6 +25,7 @@ class LoginControllerState {
     this.selectedUserType,
   });
 
+  /// Creates a copy of the current state with updated values
   LoginControllerState copyWith({
     LoginState? state,
     String? errorMessage,
@@ -39,13 +41,14 @@ class LoginControllerState {
   }
 }
 
-// Clase para el controlador de login
+/// Login controller that manages authentication state and operations
 class LoginController extends StateNotifier<LoginControllerState> {
   final Ref _ref;
 
   LoginController(this._ref) : super(LoginControllerState());
 
-  // Maneja el cambio de tipo de usuario (para Google login)
+  /// Handles user type selection change (for Google login)
+  /// Toggles selection if same type is selected again
   void onUserTypeChanged(UserType value) {
     final currentSelected = state.selectedUserType;
     if (currentSelected == value) {
@@ -55,7 +58,8 @@ class LoginController extends StateNotifier<LoginControllerState> {
     }
   }
 
-  // Maneja el proceso de login con email y contraseña
+  /// Handles email and password login process
+  /// Returns true if login is successful, false otherwise
   Future<bool> handleEmailLogin({required String email, required String password}) async {
     if (email.isEmpty || password.isEmpty) {
       loginLogger.warning('Attempt to login with empty fields. Email: $email');
@@ -79,7 +83,8 @@ class LoginController extends StateNotifier<LoginControllerState> {
     }
   }
 
-  // Maneja el proceso de login con Google, incluyendo el flujo de usuario nuevo
+  /// Handles Google login process including new user flow
+  /// Manages the complete flow including user type selection for new users
   Future<bool> handleGoogleLoginWithFlow({
     required Future<UserType?> Function() onSelectUserType,
     required BuildContext context,
@@ -89,13 +94,13 @@ class LoginController extends StateNotifier<LoginControllerState> {
     loginLogger.info('Starting Google login flow');
     state = state.copyWith(state: LoginState.loading, clearError: true);
     try {
-      // Guardar la hora antes de iniciar la autenticación
+      // Save timestamp before starting authentication
       final beforeAuth = DateTime.now();
 
-      // Primero intentar login con Google sin tipo de usuario
+      // First attempt Google login without user type
       final result = await _ref.read(loginWithGoogleProvider('').future);
 
-      // Obtener información del usuario actual
+      // Get current user information
       var userData = await _ref.read(getCurrentUserProvider.future);
       final userId = userData['id'];
 

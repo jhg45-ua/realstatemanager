@@ -11,8 +11,8 @@ import 'package:realstatemanager/presentation/providers/providers.dart';
 import 'package:realstatemanager/presentation/widgets/widgets.dart';
 import 'package:realstatemanager/presentation/controllers/controllers.dart';
 
-/// Pantalla de inicio de sesión que permite a los usuarios autenticarse
-/// mediante email/contraseña o Google.
+/// Login screen that allows users to authenticate using email/password or Google OAuth
+/// Provides a form-based login interface with social authentication options
 class LoginScreen extends ConsumerStatefulWidget {
   static const String name = 'login_screen';
   const LoginScreen({super.key});
@@ -41,14 +41,14 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
     final loginState = ref.watch(loginControllerProvider);
     final loginController = ref.read(loginControllerProvider.notifier);
 
-    // Manejar errores y éxito
+    // Listen for login state changes to handle errors and success
     ref.listen(loginControllerProvider, (previous, current) async {
       if (current.state == LoginState.error && current.errorMessage != null) {
         setState(() { _isGoogleLoading = false; });
         showCustomSnackbar(context, current.errorMessage!);
       } else if (current.state == LoginState.success) {
         setState(() { _isGoogleLoading = false; });
-        showCustomSnackbar(context, 'Inicio de sesión exitoso');
+        showCustomSnackbar(context, 'Login successful');
         context.go('/home');
       }
     });
@@ -56,6 +56,7 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
     return Scaffold(
       appBar: AppBar(
         actions: [
+          // Theme toggle button
           IconButton(
             onPressed: () {
               ref.read(themeNotifierProvider.notifier).toggleDarkmode();
@@ -73,11 +74,12 @@ class _LoginScreenView extends ConsumerState<LoginScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
 
-                // Logo
+                // App logo
                 const Image(image: AssetImage('assets/images/logo-color-fixflats-light.png'), width: double.infinity,),
+                // Alternative design option:
                 // const Image(image: AssetImage('assets/images/PANTALLA-APP.png'), height: 300, width: 300,),
 
-                // Debug Space
+                // Debug spacing
                 // Container(
                 //   height: 340, 
                 //   width: 340, 

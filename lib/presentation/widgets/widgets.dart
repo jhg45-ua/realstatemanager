@@ -1,3 +1,14 @@
+// Central export file for all reusable UI widgets
+// Provides a single point of import for custom components used across the application
+
+// Custom widgets include:
+// - CustomAppbar: Consistent app bar with standard actions
+// - CustomNavigationbar: Bottom navigation for main app sections
+// - CustomSnackbar: Styled notification messages
+// - UserTypeSelectionDialog: Modal for selecting user account types
+// - UnfocusOnTap: Wrapper to dismiss keyboard when tapping outside inputs
+// - LoadingButton: Button with integrated loading state indicator
+
 export 'custom_appbar.dart';
 export 'custom_navigationbar.dart';
 export 'custom_snackbar.dart';

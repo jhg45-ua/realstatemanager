@@ -42,7 +42,8 @@ class LoggingConfig {
     _initialized = true;
   }
 
-  /// Obtiene un logger para una clase específica
+  /// Creates and returns a logger instance for a specific class or component
+  /// Automatically initializes the logging system if not already done
   static Logger getLogger(String name) {
     if (!_initialized) {
       initialize();
