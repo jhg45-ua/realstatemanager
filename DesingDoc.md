@@ -1,87 +1,87 @@
-# Plan de Desarrollo de Aplicación con Flutter y Appwrite
+# Application Development Plan with Flutter and Appwrite
 
-## 1. Idea General del Proyecto
+## 1. General Project Idea
 
-La aplicación permitirá a propietarios de pisos (tanto de alquileres normales como turísticos) comunicarse con empresas de mantenimiento para gestionar incidencias. Los propietarios podrán reportar problemas (como persianas rotas o duchas que no funcionan) y las empresas, a través de sus operarios, podrán responder y actualizar el estado de estas incidencias asignando tareas específicas a cada operario.
-
----
-
-## 2. Planificación
-
-### Requisitos Funcionales
-
-#### Propietarios:
-- Registro e inicio de sesión.
-- Registrar incidencias con descripción, fotos y nivel de prioridad.
-- Ver respuestas y estado de sus incidencias.
-
-#### Empresas de Mantenimiento:
-- Registro e inicio de sesión.
-- Visualizar incidencias de sus clientes.
-- Asignar incidencias a operarios dentro de la compañía.
-- Responder y actualizar el estado de las incidencias.
-
-#### Operarios:
-- Registro o asignación interna (según flujo definido por la empresa).
-- Visualizar tareas (incidencias) asignadas.
-- Actualizar el estado de la tarea y agregar comentarios o evidencias (fotos, notas).
-
-#### Ambos:
-- Notificaciones en tiempo real para cambios de estado o nuevas incidencias.
-
-### Requisitos No Funcionales
-
-- **Multiplataforma**: Funcional en Android, iOS y Web.
-- **Escalable**: Capaz de manejar múltiples empresas, propietarios y operarios.
-- **Seguridad**: Roles bien definidos y datos protegidos.
+The application will allow apartment owners (both regular and tourist rentals) to communicate with maintenance companies to manage incidents. Owners will be able to report problems (such as broken blinds or non-working showers), and companies, through their operators, will be able to respond and update the status of these incidents by assigning specific tasks to each operator.
 
 ---
 
-## 3. Stack Tecnológico
+## 2. Planning
 
-### Frontend (Aplicación Móvil)
+### Functional Requirements
 
-- **Flutter**: Desarrollo multiplataforma eficiente con una interfaz nativa.
-- **Dart**: Lenguaje de programación optimizado para aplicaciones móviles.
+#### Owners:
+- Registration and login.
+- Register incidents with description, photos, and priority level.
+- View responses and the status of their incidents.
 
-### Backend (Con Appwrite)
+#### Maintenance Companies:
+- Registration and login.
+- View incidents from their clients.
+- Assign incidents to operators within the company.
+- Respond to and update the status of incidents.
 
-- **Appwrite**: Ofrece autenticación, base de datos, almacenamiento de archivos y notificaciones en tiempo real integradas.
-  - **Autenticación**: Registro e inicio de sesión con roles (propietarios, empresas y operarios).
-  - **Base de Datos**: Document-based, ideal para gestionar incidencias, usuarios, empresas y operarios.
-  - **Realtime**: Notificaciones en tiempo real de actualizaciones en las incidencias.
-  - **Almacenamiento**: Para imágenes de incidencias (por ejemplo, fotos del problema).
+#### Operators:
+- Registration or internal assignment (according to the flow defined by the company).
+- View assigned tasks (incidents).
+- Update the status of the task and add comments or evidence (photos, notes).
+
+#### Both:
+- Real-time notifications for status changes or new incidents.
+
+### Non-Functional Requirements
+
+- **Cross-Platform**: Works on Android, iOS, and Web.
+- **Scalable**: Capable of handling multiple companies, owners, and operators.
+- **Security**: Well-defined roles and protected data.
 
 ---
 
-## 4. Arquitectura de la App
+## 3. Technology Stack
 
-### Usuarios y Roles
+### Frontend (Mobile Application)
 
-- **Propietarios**:
-  - Pueden reportar incidencias, ver su estado y recibir notificaciones.
-- **Empresas**:
-  - Pueden ver las incidencias de sus clientes, asignarlas a operarios, actualizarlas y comunicarse con ellos.
-- **Operarios**:
-  - Integrados dentro de la estructura de la empresa de mantenimiento.
-  - Reciben tareas asignadas y actualizan el estado de las incidencias a medida que avanzan en las reparaciones.
-- **Roles y Permisos**:
-  - Usa el sistema de permisos de Appwrite para diferenciar accesos y acciones entre propietarios, empresas y operarios.
+- **Flutter**: Efficient cross-platform development with a native interface.
+- **Dart**: Programming language optimized for mobile applications.
 
-### Gestión de Incidencias
+### Backend (With Appwrite)
 
-- **Incidencias** cuentan con los siguientes campos:
-  - Descripción.
-  - Foto opcional.
-  - Estado (nueva, en proceso, resuelta).
-  - Fecha de creación y última actualización.
-  - **Operario asignado**: Identificador del operario que se encargará de la tarea.
-- **Relaciones**:
-  - Propietarios → Empresas → Operarios → Incidencias.
+- **Appwrite**: Provides authentication, database, file storage, and integrated real-time notifications.
+  - **Authentication**: Registration and login with roles (owners, companies, and operators).
+  - **Database**: Document-based, ideal for managing incidents, users, companies, and operators.
+  - **Realtime**: Real-time notifications for updates on incidents.
+  - **Storage**: For incident images (e.g., photos of the problem).
 
-### Flujo de Notificaciones
+---
 
-- Cuando un propietario crea una incidencia, la empresa asignada recibe una notificación.
-- La empresa asigna la incidencia a un operario, quien también recibe una notificación.
-- Cuando el operario responde o actualiza el estado, tanto la empresa como el propietario reciben una notificación.
+## 4. App Architecture
+
+### Users and Roles
+
+- **Owners**:
+  - Can report incidents, view their status, and receive notifications.
+- **Companies**:
+  - Can view their clients' incidents, assign them to operators, update them, and communicate with them.
+- **Operators**:
+  - Integrated within the maintenance company structure.
+  - Receive assigned tasks and update the status of incidents as they progress with repairs.
+- **Roles and Permissions**:
+  - Uses Appwrite's permission system to differentiate access and actions between owners, companies, and operators.
+
+### Incident Management
+
+- **Incidents** have the following fields:
+  - Description.
+  - Optional photo.
+  - Status (new, in progress, resolved).
+  - Creation and last update date.
+  - **Assigned operator**: Identifier of the operator who will handle the task.
+- **Relationships**:
+  - Owners → Companies → Operators → Incidents.
+
+### Notification Flow
+
+- When an owner creates an incident, the assigned company receives a notification.
+- The company assigns the incident to an operator, who also receives a notification.
+- When the operator responds or updates the status, both the company and the owner receive a notification.
 

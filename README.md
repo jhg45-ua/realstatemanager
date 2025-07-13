@@ -1,158 +1,158 @@
-# Gestión de Incidencias - Aplicación Multiplataforma
+# Incident Management - Cross-Platform Application
 
-Este proyecto es una aplicación multiplataforma desarrollada con **Flutter** y **Appwrite**, diseñada para simplificar la comunicación entre propietarios de pisos y empresas de mantenimiento. Los propietarios pueden reportar incidencias (como problemas con persianas o duchas) y las empresas pueden gestionar estas incidencias, proporcionando respuestas y actualizando su estado.
-
----
-
-## Características Principales
-### Para Propietarios:
-- Registro e inicio de sesión.
-- Creación de incidencias con descripción, fotos y nivel de prioridad.
-- Consulta del estado de sus incidencias.
-- Recepción de notificaciones en tiempo real.
-
-### Para Empresas de Mantenimiento:
-- Registro e inicio de sesión.
-- Visualización de las incidencias reportadas por los propietarios.
-- Respuesta a incidencias y actualización de su estado.
-- Notificaciones en tiempo real cuando se crea o actualiza una incidencia.
+This project is a cross-platform application developed with **Flutter** and **Appwrite**, designed to simplify communication between apartment owners and maintenance companies. Owners can report incidents (such as problems with blinds or showers) and companies can manage these incidents, providing responses and updating their status.
 
 ---
 
-## Tecnologías Utilizadas
+## Main Features
+### For Owners:
+- Registration and login.
+- Create incidents with description, photos, and priority level.
+- Check the status of their incidents.
+- Receive real-time notifications.
+
+### For Maintenance Companies:
+- Registration and login.
+- View incidents reported by owners.
+- Respond to incidents and update their status.
+- Real-time notifications when an incident is created or updated.
+
+---
+
+## Technologies Used
 ### Frontend:
-- **Flutter**: Desarrollo multiplataforma eficiente con una interfaz nativa.
-- **Dart**: Lenguaje de programación optimizado para aplicaciones móviles.
+- **Flutter**: Efficient cross-platform development with a native interface.
+- **Dart**: Programming language optimized for mobile applications.
 
 ### Backend:
-- **Appwrite**: Plataforma para gestionar autenticación, base de datos, almacenamiento de archivos y notificaciones en tiempo real.
+- **Appwrite**: Platform for managing authentication, database, file storage, and real-time notifications.
 
-### Infraestructura:
-- **Docker**: Para el despliegue de Appwrite localmente o en la nube.
+### Infrastructure:
+- **Docker**: For deploying Appwrite locally or in the cloud.
 
 ---
 
-## Configuración del Proyecto
-### 1. Requisitos previos
-- Flutter instalado en tu sistema. Puedes seguir la guía de instalación en [flutter.dev](https://flutter.dev/docs/get-started/install).
-- Docker instalado (si planeas usar Appwrite localmente).
+## Project Setup
+### 1. Prerequisites
+- Flutter installed on your system. You can follow the installation guide at [flutter.dev](https://flutter.dev/docs/get-started/install).
+- Docker installed (if you plan to use Appwrite locally).
 
-### 2. Instalación
-1. Clona este repositorio:
+### 2. Installation
+1. Clone this repository:
    ```bash
    git clone https://github.com/usuario/RealStateManager.git
    cd RealStateManager
    ```
-2. Instala las dependencias:
+2. Install dependencies:
    ```bash
    flutter pub get
    ```
-3. Configura el proyecto en Appwrite:
-   - Crea un nuevo proyecto en el panel de control de Appwrite.
-   - Configura colecciones para usuarios, empresas e incidencias.
-   - Obtén el `project_id` y el endpoint de tu servidor Appwrite.
+3. Set up the project in Appwrite:
+   - Create a new project in the Appwrite dashboard.
+   - Set up collections for users, companies, and incidents.
+   - Obtain the `project_id` and your Appwrite server endpoint.
 
-4. Configura las variables de entorno:
-   - Crea un archivo `.env` en la raíz del proyecto y añade:
+4. Set up environment variables:
+   - Create a `.env` file at the root of the project and add:
      ```env
      APPWRITE_ENDPOINT=http://localhost/v1
      APPWRITE_PROJECT_ID=your_project_id
      ```
 
-5. Inicia el proyecto:
+5. Start the project:
    ```bash
    flutter run
    ```
 
 ---
 
-## Estructura del Proyecto
+## Project Structure
 ```plaintext
 realstatemanager/
-├── lib/                                # Código fuente principal de la app
-│   ├── confg/                          # Configuración global de la aplicación
-│   │   ├── appwrite_provider.dart      # Configuración de Appwrite
-│   │   ├── logging_config.dart         # Configuración de logging
-│   │   ├── router/                     # Navegación y rutas
-│   │   │   └── app_router.dart         # Configuración de rutas
-│   │   ├── theme/                      # Tema de la aplicación
-│   │   │   └── app_theme.dart          # Configuración del tema
-│   │   └── example_data/               # Datos de ejemplo y mock
-│   │       ├── mock_data_db.dart       # Datos mock para la base de datos
-│   │       ├── mock_db.dart            # Base de datos mock
-│   │       └── mock_model_db.dart      # Modelos mock
+├── lib/                                # Main app source code
+│   ├── confg/                          # Global app configuration
+│   │   ├── appwrite_provider.dart      # Appwrite configuration
+│   │   ├── logging_config.dart         # Logging configuration
+│   │   ├── router/                     # Navigation and routes
+│   │   │   └── app_router.dart         # Route configuration
+│   │   ├── theme/                      # App theme
+│   │   │   └── app_theme.dart          # Theme configuration
+│   │   └── example_data/               # Example and mock data
+│   │       ├── mock_data_db.dart       # Mock database data
+│   │       ├── mock_db.dart            # Mock database
+│   │       └── mock_model_db.dart      # Mock models
 │   │
-│   ├── data/                           # Capa de datos
-│   │   └── repositories/               # Implementaciones de repositorios
+│   ├── data/                           # Data layer
+│   │   └── repositories/               # Repository implementations
 │   │       ├── auth_repository_impl.dart
 │   │       ├── db_repository_impl.dart
 │   │       └── users_repository_impl.dart
 │   │
-│   ├── domain/                         # Capa de dominio
-│   │   ├── models/                     # Modelos de dominio
-│   │   │   ├── apartment.dart          # Modelo de apartamento
-│   │   │   ├── incident.dart           # Modelo de incidencia
-│   │   │   ├── maintenance_company.dart # Modelo de empresa de mantenimiento
-│   │   │   ├── model_relationships.dart # Relaciones entre modelos
-│   │   │   ├── models.dart             # Exportación de modelos
-│   │   │   ├── operator.dart           # Modelo de operador
-│   │   │   ├── owner.dart              # Modelo de propietario
-│   │   │   └── user.dart               # Modelo de usuario
-│   │   ├── repositories/               # Contratos de repositorios
-│   │   │   ├── auth_repository.dart    # Repositorio de autenticación
-│   │   │   ├── db_repository.dart      # Repositorio de base de datos
-│   │   │   └── users_repository.dart   # Repositorio de usuarios
-│   │   └── usecases/                   # Casos de uso
-│   │       ├── auth/                   # Casos de uso de autenticación
-│   │       ├── db/                     # Casos de uso de base de datos
-│   │       └── usecases.dart           # Exportación de casos de uso
+│   ├── domain/                         # Domain layer
+│   │   ├── models/                     # Domain models
+│   │   │   ├── apartment.dart          # Apartment model
+│   │   │   ├── incident.dart           # Incident model
+│   │   │   ├── maintenance_company.dart # Maintenance company model
+│   │   │   ├── model_relationships.dart # Model relationships
+│   │   │   ├── models.dart             # Model exports
+│   │   │   ├── operator.dart           # Operator model
+│   │   │   ├── owner.dart              # Owner model
+│   │   │   └── user.dart               # User model
+│   │   ├── repositories/               # Repository contracts
+│   │   │   ├── auth_repository.dart    # Auth repository
+│   │   │   ├── db_repository.dart      # Database repository
+│   │   │   └── users_repository.dart   # Users repository
+│   │   └── usecases/                   # Use cases
+│   │       ├── auth/                   # Auth use cases
+│   │       ├── db/                     # Database use cases
+│   │       └── usecases.dart           # Use case exports
 │   │
-│   ├── presentation/                   # Capa de presentación
-│   │   ├── controllers/                # Controladores de lógica de UI
-│   │   │   ├── auth/                   # Controladores de autenticación
-│   │   │   ├── profile/                # Controladores de perfil
-│   │   │   └── controllers.dart        # Exportación de controladores
-│   │   ├── providers/                  # Providers de estado
-│   │   │   ├── auth_provider.dart      # Provider de autenticación
-│   │   │   ├── db_provider.dart        # Provider de base de datos
-│   │   │   ├── providers.dart          # Exportación de providers
-│   │   │   ├── theme_providers.dart    # Provider de tema
-│   │   │   └── users_provider.dart     # Provider de usuarios
-│   │   ├── screens/                    # Pantallas de la aplicación
-│   │   │   ├── auth/                   # Pantallas de autenticación
-│   │   │   ├── config/                 # Pantallas de configuración
-│   │   │   ├── home/                   # Pantalla principal
-│   │   │   ├── incidents/              # Pantallas de incidencias
-│   │   │   ├── profile/                # Pantallas de perfil
-│   │   │   └── screens.dart            # Exportación de pantallas
-│   │   ├── widgets/                    # Widgets reutilizables
-│   │   │   ├── custom_appbar.dart      # AppBar personalizado
-│   │   │   ├── custom_navigationbar.dart # Barra de navegación personalizada
-│   │   │   ├── custom_snackbar.dart    # SnackBar personalizado
-│   │   │   ├── loading_button.dart     # Botón con loading
-│   │   │   ├── unfocus_on_tap.dart     # Widget para quitar focus
-│   │   │   ├── user_type_selection_dialog.dart # Diálogo de selección de tipo de usuario
-│   │   │   └── widgets.dart            # Exportación de widgets
-│   │   └── utils/                      # Utilidades de presentación
+│   ├── presentation/                   # Presentation layer
+│   │   ├── controllers/                # UI logic controllers
+│   │   │   ├── auth/                   # Auth controllers
+│   │   │   ├── profile/                # Profile controllers
+│   │   │   └── controllers.dart        # Controller exports
+│   │   ├── providers/                  # State providers
+│   │   │   ├── auth_provider.dart      # Auth provider
+│   │   │   ├── db_provider.dart        # Database provider
+│   │   │   ├── providers.dart          # Providers export
+│   │   │   ├── theme_providers.dart    # Theme provider
+│   │   │   └── users_provider.dart     # Users provider
+│   │   ├── screens/                    # App screens
+│   │   │   ├── auth/                   # Auth screens
+│   │   │   ├── config/                 # Config screens
+│   │   │   ├── home/                   # Home screen
+│   │   │   ├── incidents/              # Incident screens
+│   │   │   ├── profile/                # Profile screens
+│   │   │   └── screens.dart            # Screens export
+│   │   ├── widgets/                    # Reusable widgets
+│   │   │   ├── custom_appbar.dart      # Custom AppBar
+│   │   │   ├── custom_navigationbar.dart # Custom navigation bar
+│   │   │   ├── custom_snackbar.dart    # Custom SnackBar
+│   │   │   ├── loading_button.dart     # Loading button
+│   │   │   ├── unfocus_on_tap.dart     # Unfocus on tap widget
+│   │   │   ├── user_type_selection_dialog.dart # User type selection dialog
+│   │   │   └── widgets.dart            # Widgets export
+│   │   └── utils/                      # Presentation utilities
 │   │
-│   └── main.dart                       # Punto de entrada de la aplicación
+│   └── main.dart                       # App entry point
 │
-├── assets/                             # Recursos como imágenes y fuentes
-│   └── images/                         # Imágenes de la aplicación
+├── assets/                             # Resources like images and fonts
+│   └── images/                         # App images
 │       ├── logo-color-fixflats-light.png
 │       └── PANTALLA-APP.png
-├── android/                            # Configuración para Android
-├── ios/                                # Configuración para iOS
-├── web/                                # Configuración para Web
-├── windows/                            # Configuración para Windows
-├── linux/                              # Configuración para Linux
-├── macos/                              # Configuración para macOS
-├── test/                               # Pruebas unitarias y de integración
-├── pubspec.yaml                        # Configuración y dependencias del proyecto
-└── README.md                           # Documentación del proyecto
+├── android/                            # Android configuration
+├── ios/                                # iOS configuration
+├── web/                                # Web configuration
+├── windows/                            # Windows configuration
+├── linux/                              # Linux configuration
+├── macos/                              # macOS configuration
+├── test/                               # Unit and integration tests
+├── pubspec.yaml                        # Project configuration and dependencies
+└── README.md                           # Project documentation
 ```
-## Ejemplo de Integración con Appwrite
-### Registrar una incidencia
+## Appwrite Integration Example
+### Registering an Incident
 ```dart
 import 'package:appwrite/appwrite.dart';
 
@@ -167,36 +167,36 @@ await databases.createDocument(
   collectionId: 'COLLECTION_ID',
   documentId: 'unique()',
   data: {
-    'descripcion': "Ducha rota",
-    'estado': "nueva",
+    'descripcion': "Broken shower",
+    'estado': "new",
     'propietario_id': "USER_ID",
-    'empresa_id': "EMPRESA_ID",
+    'empresa_id': "COMPANY_ID",
   },
 );
 ```
 
-### Notificaciones en tiempo real
+### Real-Time Notifications
 ```dart
 final realtime = Realtime(client);
 
 realtime.subscribe(['collections.INCIDENCIAS.documents'], (response) {
-  print('Notificación: ${response.payload}');
+  print('Notification: ${response.payload}');
 });
 ```
 
 ---
 
-## Próximos Pasos
-- Mejorar la interfaz de usuario.
-- Añadir soporte para múltiples idiomas.
-- Optimizar el sistema de notificaciones.
+## Next Steps
+- Improve the user interface.
+- Add support for multiple languages.
+- Optimize the notification system.
 
 ---
 
-## Contribuciones
-¡Las contribuciones son bienvenidas! Por favor, abre un issue o un pull request para cualquier mejora o corrección.
+## Contributions
+Contributions are welcome! Please open an issue or pull request for any improvements or corrections.
 
 ---
 
-## Licencia
-Este proyecto está licenciado bajo la [MIT License](LICENSE).
+## License
+This project is licensed under the MIT License.
