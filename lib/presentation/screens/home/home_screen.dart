@@ -319,7 +319,7 @@ class _IncidentListView extends ConsumerWidget {
             return _IncidentCard(
               incident: incident,
               apartmentName: apartmentName,
-              onTap: () => _showIncidentDetail(context, incident, apartmentName),
+              onTap: () => _navigateToIncidentDetail(context, incident, apartmentName),
             );
           },
         );
@@ -327,71 +327,14 @@ class _IncidentListView extends ConsumerWidget {
     );
   }
 
-  void _showIncidentDetail(BuildContext context, Incident incident, String apartmentName) {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Detalle de Incidencia'),
-          content: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _buildDetailRow('Apartamento:', apartmentName),
-                _buildDetailRow('Descripción:', incident.description),
-                _buildDetailRow('Estado:', _getStatusText(incident.state)),
-                _buildDetailRow('Fecha de reporte:', _formatDate(incident.reportDate)),
-                if (incident.resolveDate != null)
-                  _buildDetailRow('Fecha de resolución:', _formatDate(incident.resolveDate!)),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cerrar'),
-            ),
-          ],
-        );
+  void _navigateToIncidentDetail(BuildContext context, Incident incident, String apartmentName) {
+    context.push(
+      '/incident-detail',
+      extra: {
+        'incident': incident,
+        'apartmentName': apartmentName,
       },
     );
-  }
-
-  Widget _buildDetailRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 100,
-            child: Text(
-              label,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-          ),
-          Expanded(
-            child: Text(value),
-          ),
-        ],
-      ),
-    );
-  }
-
-  String _getStatusText(IncidentState state) {
-    switch (state) {
-      case IncidentState.todo:
-        return 'Por hacer';
-      case IncidentState.inProgress:
-        return 'En progreso';
-      case IncidentState.done:
-        return 'Resuelto';
-    }
-  }
-
-  String _formatDate(DateTime date) {
-    return '${date.day}/${date.month}/${date.year} ${date.hour}:${date.minute.toString().padLeft(2, '0')}';
   }
 }
 

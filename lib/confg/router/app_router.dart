@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:realstatemanager/domain/models/models.dart';
 import 'package:realstatemanager/presentation/screens/screens.dart';
 
 /// Main application router configuration using GoRouter
@@ -47,6 +48,17 @@ final appRouter = GoRouter(
       name: IncidentsScreen.name,
       path: '/incidents',
       builder:(context, state) => IncidentsScreen(),
+    ),
+    GoRoute(
+      name: IncidentDetailScreen.name,
+      path: '/incident-detail',
+      builder:(context, state) {
+        final extra = state.extra as Map<String, dynamic>;
+        return IncidentDetailScreen(
+          incident: extra['incident'] as Incident,
+          apartmentName: extra['apartmentName'] as String,
+        );
+      },
     ),
     
     // Apartment management routes

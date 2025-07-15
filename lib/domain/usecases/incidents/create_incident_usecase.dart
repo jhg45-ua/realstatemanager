@@ -11,6 +11,7 @@ class CreateIncidentUseCase {
     required String apartmentId,
     required String companyId,
     required String operatorId,
+    List<String> imageIDs = const [],
   }) async {
     final incident = Incident(
       incidentId: '', // Se generará automáticamente en el repositorio
@@ -20,6 +21,7 @@ class CreateIncidentUseCase {
       apartmentId: apartmentId,
       companyId: companyId,
       operatorId: operatorId,
+      imageID: imageIDs,
     );
 
     return await _repository.addIncident(incident);

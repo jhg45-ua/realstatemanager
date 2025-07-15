@@ -164,6 +164,7 @@ class DbRepositoryImpl extends DbRepository {
     'apartmentId': _extractId(doc.data['apartmentId']),
     'companyId': _extractId(doc.data['companyId']),
     'operatorId': _extractId(doc.data['operatorId']),
+    'imageID': doc.data['imageID'] ?? [],
   });
   
   // ==================== USER OPERATIONS ====================
@@ -285,6 +286,7 @@ class DbRepositoryImpl extends DbRepository {
       'apartmentId': incident.apartmentId,
       'companyId': incident.companyId,
       'operatorId': incident.operatorId,
+      'imageID': incident.imageID,
     }));
 
   @override

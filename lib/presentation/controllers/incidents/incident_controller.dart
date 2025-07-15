@@ -70,6 +70,7 @@ class IncidentController extends StateNotifier<IncidentControllerState> {
     required String apartmentId,
     required String companyId,
     required String operatorId,
+    List<String> photoPaths = const [],
   }) async {
     if (description.trim().isEmpty) {
       incidentLogger.warning('Attempt to report incident with empty description.');
@@ -80,19 +81,31 @@ class IncidentController extends StateNotifier<IncidentControllerState> {
       return false;
     }
 
-    incidentLogger.info('Reporting incident: $description, apt: $apartmentId, company: $companyId, operator: $operatorId');
+    incidentLogger.info('Reporting incident: $description, apt: $apartmentId, company: $companyId, operator: $operatorId, photos: ${photoPaths.length}');
     state = state.copyWith(
       reportState: IncidentReportState.loading,
       clearError: true,
     );
 
     try {
+      List<String> imageIDs = [];
+      
+      // Subir fotos si existen
+      if (photoPaths.isNotEmpty) {
+        incidentLogger.info('Uploading ${photoPaths.length} photos for incident...');
+        final uploadUseCase = _ref.read(uploadIncidentPhotoUseCaseProvider);
+        
+        imageIDs = await uploadUseCase.uploadMultiple(filePaths: photoPaths);
+        incidentLogger.info('Photos uploaded successfully. IDs: $imageIDs');
+      }
+
       final createIncidentUseCase = _ref.read(createIncidentUseCaseProvider);
       await createIncidentUseCase(
         description: description,
         apartmentId: apartmentId,
         companyId: companyId,
         operatorId: operatorId,
+        imageIDs: imageIDs,
       );
 
       incidentLogger.info('Incident successfully reported for apt: $apartmentId');

@@ -17,6 +17,7 @@ class AppwriteConstants {
   static String ownersTeamId = dotenv.env['OWNERS_TEAM_ID']!;
   static String companiesTeamId = dotenv.env['COMPANIES_TEAM_ID']!;
   static String operatorsTeamId = dotenv.env['OPERATORS_TEAM_ID']!;
+  static String incidentsImagesId = dotenv.env['INCIDENTS_IMAGES']!;
 }
 
 // Appwrite Client SDK provider for client-side operations
@@ -51,4 +52,10 @@ final databaseProvider = Provider<Databases>((ref) {
 final usersProvider = Provider<server.Users>((ref) {
   final client = ref.watch(appwriteServerProvider);
   return server.Users(client);
+});
+
+// Appwrite Storage provider for file storage operations
+final storageProvider = Provider<Storage>((ref) {
+  final client = ref.watch(appwriteClientProvider);
+  return Storage(client);
 });

@@ -32,6 +32,9 @@ export 'package:realstatemanager/domain/usecases/db/update_operator.dart';
 // Incident management use cases
 export 'package:realstatemanager/domain/usecases/incidents/incidents_usecases.dart';
 
+// Storage use cases
+export 'package:realstatemanager/domain/usecases/storage/storage_usecases.dart';
+
 // Apartment management use cases
 export 'package:realstatemanager/domain/usecases/apartments/create_apartment_usecase.dart';
 export 'package:realstatemanager/domain/usecases/apartments/get_all_apartments_usecase.dart';

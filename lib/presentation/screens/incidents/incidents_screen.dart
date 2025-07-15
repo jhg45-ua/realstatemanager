@@ -54,6 +54,7 @@ class _IncidentsScreenState extends ConsumerState<IncidentsScreen> {
       apartmentId: selectedApartment!,
       companyId: selectedCompany!,
       operatorId: selectedOperator!,
+      photoPaths: uploadedPhotos,
     );
 
     if (success && mounted) {

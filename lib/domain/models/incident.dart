@@ -12,6 +12,7 @@ class Incident {
   final String apartmentId;     // Reference to the affected apartment
   final String companyId;       // Reference to the assigned maintenance company
   final String operatorId;      // Reference to the assigned operator
+  final List<String> imageID;   // List of image IDs in Appwrite Storage
 
   Incident({
     required this.incidentId,
@@ -22,6 +23,7 @@ class Incident {
     required this.apartmentId,
     required this.companyId,
     required this.operatorId,
+    this.imageID = const [],
   });
 
   /// Factory constructor to create an Incident from JSON data
@@ -38,7 +40,20 @@ class Incident {
       apartmentId: _extractId(json['apartmentId']),
       companyId: _extractId(json['companyId']),
       operatorId: _extractId(json['operatorId']),
+      imageID: _parseImageIds(json['imageID']),
     );
+  }
+  
+  /// Helper method to parse image IDs from various formats
+  static List<String> _parseImageIds(dynamic imageIds) {
+    if (imageIds == null) return [];
+    if (imageIds is List) {
+      return imageIds.map((id) => id.toString()).toList();
+    }
+    if (imageIds is String && imageIds.isNotEmpty) {
+      return [imageIds];
+    }
+    return [];
   }
   
   /// Helper method to extract ID from potentially expanded relations
@@ -87,6 +102,7 @@ class Incident {
       'apartmentId': apartmentId,
       'companyId': companyId,
       'operatorId': operatorId,
+      'imageID': imageID,
     };
   }
 
@@ -100,6 +116,7 @@ class Incident {
     String? apartmentId,
     String? companyId,
     String? operatorId,
+    List<String>? imageID,
   }) {
     return Incident(
       incidentId: incidentId ?? this.incidentId,
@@ -110,6 +127,7 @@ class Incident {
       apartmentId: apartmentId ?? this.apartmentId,
       companyId: companyId ?? this.companyId,
       operatorId: operatorId ?? this.operatorId,
+      imageID: imageID ?? this.imageID,
     );
   }
 
@@ -130,7 +148,17 @@ class Incident {
         other.resolveDate == resolveDate &&
         other.apartmentId == apartmentId &&
         other.companyId == companyId &&
-        other.operatorId == operatorId;
+        other.operatorId == operatorId &&
+        _listEquals(other.imageID, imageID);
+  }
+  
+  /// Helper method to compare lists
+  bool _listEquals(List<String> a, List<String> b) {
+    if (a.length != b.length) return false;
+    for (int i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
   }
 
   @override
@@ -142,11 +170,12 @@ class Incident {
         resolveDate.hashCode ^
         apartmentId.hashCode ^
         companyId.hashCode ^
-        operatorId.hashCode;
+        operatorId.hashCode ^
+        imageID.fold(0, (prev, id) => prev ^ id.hashCode);
   }
 
   @override
   String toString() {
-    return 'Incident(incidentId: $incidentId, description: $description, state: $state, reportDate: $reportDate, resolveDate: $resolveDate, apartmentId: $apartmentId, companyId: $companyId, operatorId: $operatorId)';
+    return 'Incident(incidentId: $incidentId, description: $description, state: $state, reportDate: $reportDate, resolveDate: $resolveDate, apartmentId: $apartmentId, companyId: $companyId, operatorId: $operatorId, imageID: $imageID)';
   }
 }

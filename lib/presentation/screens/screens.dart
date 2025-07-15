@@ -7,3 +7,4 @@ export 'package:realstatemanager/presentation/screens/profile/edit_profile_scree
 export 'package:realstatemanager/presentation/screens/incidents/incidents_screen.dart';
 // export 'package:realstatemanager/presentation/screens/incidents/incident_list_screen.dart';
 export 'package:realstatemanager/presentation/screens/apartments/add_apartment_screen.dart';
+export 'package:realstatemanager/presentation/screens/incident_detail/incident_detail_screen.dart';
