@@ -15,11 +15,6 @@ final uploadIncidentPhotoUseCaseProvider = Provider<UploadIncidentPhotoUseCase>(
   return UploadIncidentPhotoUseCase(storageRepository);
 });
 
-final getIncidentPhotoUseCaseProvider = Provider<GetIncidentPhotoUseCase>((ref) {
-  final storageRepository = ref.watch(storageRepositoryProvider);
-  return GetIncidentPhotoUseCase(storageRepository);
-});
-
 // Photo upload state management
 enum PhotoUploadState { initial, uploading, success, error }
 

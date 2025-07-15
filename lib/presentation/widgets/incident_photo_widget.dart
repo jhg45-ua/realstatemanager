@@ -39,7 +39,7 @@ class IncidentPhotoWidget extends ConsumerWidget {
   Future<String> _getPhotoUrl(WidgetRef ref, String imageID) async {
     try {
       final storageRepository = ref.read(storageRepositoryProvider);
-      return await storageRepository.getFileUrl(imageID);
+      return await storageRepository.downloadFile(imageID);
     } catch (e) {
       throw Exception('Error getting photo URL: $e');
     }

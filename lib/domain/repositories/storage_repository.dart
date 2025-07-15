@@ -9,7 +9,4 @@ abstract class StorageRepository {
   
   /// Deletes a file from the storage using its ID
   Future<void> deleteFile(String fileId);
-  
-  /// Gets the download URL for a file using its ID
-  Future<String> getFileUrl(String fileId);
 }

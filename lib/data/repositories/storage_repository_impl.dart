@@ -52,37 +52,4 @@ class StorageRepositoryImpl implements StorageRepository {
       fileId: fileId,
     );
   });
-
-  @override
-  Future<String> getFileUrl(String fileId) => _execute('getFileUrl', () async {
-    try {
-      final result = await storage.getFileView(
-        bucketId: AppwriteConstants.incidentsImagesId,
-        fileId: fileId,
-      );
-      
-      String url = result.toString();
-      _logger.info('Generated URL: $url');
-      
-      // Validar que la URL sea válida
-      if (url.isEmpty || !url.startsWith('http')) {
-        // Fallback: construir URL manualmente
-        final endpoint = storage.client.config['endpoint'] ?? '';
-        final projectId = storage.client.config['project'] ?? '';
-        final manualUrl = '$endpoint/v1/storage/buckets/${AppwriteConstants.incidentsImagesId}/files/$fileId/view?project=$projectId';
-        _logger.info('Using manual URL construction: $manualUrl');
-        return manualUrl;
-      }
-      
-      return url;
-    } catch (e) {
-      _logger.severe('Error generating URL for file $fileId: $e');
-      // Fallback en caso de error
-      final endpoint = storage.client.config['endpoint'] ?? '';
-      final projectId = storage.client.config['project'] ?? '';
-      final fallbackUrl = '$endpoint/v1/storage/buckets/${AppwriteConstants.incidentsImagesId}/files/$fileId/view?project=$projectId';
-      _logger.info('Using fallback URL: $fallbackUrl');
-      return fallbackUrl;
-    }
-  });
 }
