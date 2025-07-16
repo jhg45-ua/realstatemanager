@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:realstatemanager/domain/models/models.dart';
-import 'package:realstatemanager/presentation/widgets/widgets.dart';
 
 class IncidentDetailScreen extends ConsumerWidget {
   static const String name = 'incident_detail_screen';
@@ -32,7 +31,6 @@ class IncidentDetailScreen extends ConsumerWidget {
             const SizedBox(height: 24),
             _buildInfoCard(),
             const SizedBox(height: 24),
-            _buildPhotosSection(),
           ],
         ),
       ),
@@ -120,66 +118,6 @@ class IncidentDetailScreen extends ConsumerWidget {
             _buildDetailRow('Fecha de reporte:', _formatDate(incident.reportDate)),
             if (incident.resolveDate != null)
               _buildDetailRow('Fecha de resolución:', _formatDate(incident.resolveDate!)),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPhotosSection() {
-    if (incident.imageID.isEmpty) {
-      return Card(
-        elevation: 3,
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              Icon(
-                Icons.photo_library_outlined,
-                size: 48,
-                color: Colors.grey[400],
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'No hay fotos adjuntas',
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.grey[600],
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return Card(
-      elevation: 3,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.photo_library, color: Colors.blue),
-                const SizedBox(width: 8),
-                Text(
-                  'Fotos (${incident.imageID.length})',
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            IncidentPhotosWidget(
-              imageIDs: incident.imageID,
-              photoSize: 120,
-              maxPhotosToShow: 20, // Mostrar todas las fotos
-            ),
           ],
         ),
       ),

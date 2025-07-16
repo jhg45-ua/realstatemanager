@@ -4,18 +4,17 @@ import 'package:realstatemanager/presentation/widgets/widgets.dart';
 import 'package:realstatemanager/presentation/controllers/controllers.dart';
 import 'package:realstatemanager/presentation/providers/apartments_provider.dart';
 import 'package:image_picker/image_picker.dart';
-import 'dart:io';
 
-class IncidentsScreen extends ConsumerStatefulWidget {
-  static const String name = 'incidents_screen';
+class IncidentFormScreen extends ConsumerStatefulWidget {
+  static const String name = 'incident_form_screen';
 
-  const IncidentsScreen({super.key});
+  const IncidentFormScreen({super.key});
 
   @override
-  ConsumerState<IncidentsScreen> createState() => _IncidentsScreenState();
+  ConsumerState<IncidentFormScreen> createState() => _IncidentFormScreenState();
 }
 
-class _IncidentsScreenState extends ConsumerState<IncidentsScreen> {
+class _IncidentFormScreenState extends ConsumerState<IncidentFormScreen> {
   final _formKey = GlobalKey<FormState>();
   final _descriptionController = TextEditingController();
   
@@ -120,75 +119,106 @@ class _IncidentsScreenState extends ConsumerState<IncidentsScreen> {
                   
                   const SizedBox(height: 20),
                   
-                  // Fotos adjuntas
+                  // Selector de fotos
                   Text(
                     'Fotos adjuntas',
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
                   
-                  // Mostrar fotos adjuntas si existen
-                  if (uploadedPhotos.isNotEmpty) ...[
-                    SizedBox(
-                      height: 100,
-                      child: ListView.builder(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: uploadedPhotos.length,
-                        itemBuilder: (context, index) {
-                          return Padding(
-                            padding: const EdgeInsets.only(right: 8.0),
-                            child: Stack(
-                              children: [
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: Image.file(
-                                    File(uploadedPhotos[index]),
-                                    width: 80,
-                                    height: 80,
-                                    fit: BoxFit.cover,
-                                  ),
-                                ),
-                                Positioned(
-                                  top: 4,
-                                  right: 4,
-                                  child: GestureDetector(
-                                    onTap: () {
-                                      setState(() {
-                                        uploadedPhotos.removeAt(index);
-                                      });
-                                    },
-                                    child: Container(
-                                      padding: const EdgeInsets.all(2),
-                                      decoration: BoxDecoration(
-                                        color: Colors.red,
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      child: const Icon(
-                                        Icons.close,
-                                        color: Colors.white,
-                                        size: 16,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                  ],
-                  
                   // Botón para agregar fotos
                   OutlinedButton.icon(
                     onPressed: _pickImages,
                     icon: const Icon(Icons.camera_alt),
-                    label: const Text('Agregar fotos'),
+                    label: Text(uploadedPhotos.isEmpty 
+                        ? 'Agregar fotos' 
+                        : 'Fotos seleccionadas: ${uploadedPhotos.length}'),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(double.infinity, 50),
                     ),
                   ),
+                  
+                  // Lista de fotos seleccionadas
+                  if (uploadedPhotos.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Colors.grey.shade300),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Fotos seleccionadas:',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.grey.shade700,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          ...uploadedPhotos.asMap().entries.map((entry) {
+                            final index = entry.key;
+                            final photoPath = entry.value;
+                            final fileName = photoPath.split('/').last;
+                            
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 4),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.photo,
+                                    size: 16,
+                                    color: Colors.grey.shade600,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      fileName,
+                                      style: const TextStyle(fontSize: 14),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  IconButton(
+                                    onPressed: () {
+                                      setState(() {
+                                        uploadedPhotos.removeAt(index);
+                                      });
+                                    },
+                                    icon: const Icon(Icons.close, size: 18),
+                                    color: Colors.red,
+                                    constraints: const BoxConstraints(
+                                      minWidth: 32,
+                                      minHeight: 32,
+                                    ),
+                                    padding: EdgeInsets.zero,
+                                  ),
+                                ],
+                              ),
+                            );
+                          }),
+                          if (uploadedPhotos.length > 1) ...[
+                            const SizedBox(height: 8),
+                            TextButton.icon(
+                              onPressed: () {
+                                setState(() {
+                                  uploadedPhotos.clear();
+                                });
+                              },
+                              icon: const Icon(Icons.delete_outline, size: 16),
+                              label: const Text('Eliminar todas'),
+                              style: TextButton.styleFrom(
+                                foregroundColor: Colors.red,
+                                padding: EdgeInsets.zero,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
                   
                   const SizedBox(height: 20),
                   
