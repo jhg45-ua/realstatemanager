@@ -4,6 +4,7 @@ import 'package:realstatemanager/data/repositories/db_repository_impl.dart';
 import 'package:realstatemanager/confg/appwrite_provider.dart';
 import 'package:realstatemanager/domain/usecases/usecases.dart';
 import 'package:realstatemanager/domain/models/models.dart';
+import 'package:realstatemanager/presentation/providers/auth_provider.dart';
 
 
 final dbRepositoryProvider = Provider<DbRepositoryImpl>((ref) {
@@ -108,4 +109,11 @@ final updateOperatorProvider = FutureProvider.family<void, UpdateOperatorParams>
   final repository = ref.watch(dbRepositoryProvider);
   final updateOperator = UpdateOperator(repository);
   await updateOperator(params.userId, params.operatorData);
+});
+
+// Provider para el caso de uso de crear documento de usuario faltante
+final createMissingUserDocumentUseCaseProvider = Provider<CreateMissingUserDocumentUseCase>((ref) {
+  final authRepository = ref.watch(authRepositoryProvider);
+  final dbRepository = ref.watch(dbRepositoryProvider);
+  return CreateMissingUserDocumentUseCase(authRepository, dbRepository);
 });

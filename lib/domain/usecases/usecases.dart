@@ -28,6 +28,7 @@ export 'package:realstatemanager/domain/usecases/db/update_user.dart';
 export 'package:realstatemanager/domain/usecases/db/update_owner.dart';
 export 'package:realstatemanager/domain/usecases/db/update_company.dart';
 export 'package:realstatemanager/domain/usecases/db/update_operator.dart';
+export 'package:realstatemanager/domain/usecases/db/create_missing_user_document_usecase.dart';
 
 // Incident management use cases
 export 'package:realstatemanager/domain/usecases/incidents/incidents_usecases.dart';

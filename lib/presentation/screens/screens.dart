@@ -5,6 +5,5 @@ export 'package:realstatemanager/presentation/screens/home/home_screen.dart';
 export 'package:realstatemanager/presentation/screens/profile/profile_screen.dart';
 export 'package:realstatemanager/presentation/screens/profile/edit_profile_screen.dart';
 export 'package:realstatemanager/presentation/screens/incidents/incident_form_screen.dart';
-// export 'package:realstatemanager/presentation/screens/incidents/incident_list_screen.dart';
 export 'package:realstatemanager/presentation/screens/apartments/add_apartment_screen.dart';
-export 'package:realstatemanager/presentation/screens/incident_detail/incident_detail_screen.dart';
+export 'package:realstatemanager/presentation/screens/incidents/incident_detail_screen.dart';

@@ -81,24 +81,51 @@ class SignupController extends StateNotifier<SignupControllerState> {
       // Llamar al caso de uso para el registro
       final result = await _ref.read(signupUserProvider(params).future);
       final userId = result['userId']!;
-      // Añadir etiqueta según el tipo de usuario seleccionado
-      final labelParams = UpdateUserLabelsParams(
-        userId: userId,
-        labels: [state.selectedUserType!.name],
-      );
-      await _ref.read(updateUserLabelsProvider(labelParams).future);
-      // Guardar en la base de datos personalizada
-      final user = User(
-        userId: userId,
-        name: name,
-        email: email,
-        password: '',
-        userType: state.selectedUserType!,
-        creationDate: DateTime.now(),
-        updateDate: DateTime.now(),
-      );
-      await _ref.read(addUserDbProvider(user).future);
-      signupLogger.info('Signup successful for $email');
+      
+      signupLogger.info('Appwrite user created successfully with ID: $userId');
+      
+      // Verificar si el usuario ya existe en nuestra base de datos personalizada
+      bool userExistsInCustomDB = false;
+      try {
+        await _ref.read(getUserByIdProvider(userId).future);
+        userExistsInCustomDB = true;
+        signupLogger.warning('User already exists in custom DB: $userId');
+      } catch (error) {
+        if (error.toString().contains('Document with the requested ID could not be found')) {
+          userExistsInCustomDB = false;
+          signupLogger.info('User does not exist in custom DB, will create: $userId');
+        } else {
+          signupLogger.severe('Error checking user in custom DB: $error');
+          rethrow;
+        }
+      }
+      
+      // Solo añadir etiquetas y crear documento si no existe en la DB personalizada
+      if (!userExistsInCustomDB) {
+        // Añadir etiqueta según el tipo de usuario seleccionado
+        final labelParams = UpdateUserLabelsParams(
+          userId: userId,
+          labels: [state.selectedUserType!.name],
+        );
+        await _ref.read(updateUserLabelsProvider(labelParams).future);
+        
+        // Guardar en la base de datos personalizada
+        final user = User(
+          userId: userId,
+          name: name,
+          email: email,
+          password: '',
+          userType: state.selectedUserType!,
+          creationDate: DateTime.now(),
+          updateDate: DateTime.now(),
+        );
+        await _ref.read(addUserDbProvider(user).future);
+        signupLogger.info('User created in custom DB successfully for $email');
+      } else {
+        signupLogger.info('User already exists in custom DB, skipping creation for $email');
+      }
+      
+      signupLogger.info('Signup process completed for $email');
       // Actualizar estado a éxito
       state = state.copyWith(
         state: SignupState.success,

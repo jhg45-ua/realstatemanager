@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:realstatemanager/domain/models/models.dart';
+import 'package:realstatemanager/presentation/widgets/incident_photo_gallery.dart';
 
 class IncidentDetailScreen extends ConsumerWidget {
   static const String name = 'incident_detail_screen';
@@ -31,6 +32,19 @@ class IncidentDetailScreen extends ConsumerWidget {
             const SizedBox(height: 24),
             _buildInfoCard(),
             const SizedBox(height: 24),
+            // Add photo gallery if there are photos
+            if (incident.imageID.isNotEmpty) ...[
+              Card(
+                elevation: 3,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: IncidentPhotoGallery(
+                    imageIds: incident.imageID,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+            ],
           ],
         ),
       ),

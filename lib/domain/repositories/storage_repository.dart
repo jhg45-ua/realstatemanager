@@ -4,8 +4,8 @@ abstract class StorageRepository {
   /// Uploads a file to the storage and returns the file ID
   Future<String> uploadFile(String filePath, String fileName);
   
-  /// Downloads a file from the storage using its ID
-  Future<String> downloadFile(String fileId);
+  /// Gets the URL for viewing a file using its ID
+  Future<String> getFileUrl(String fileId);
   
   /// Deletes a file from the storage using its ID
   Future<void> deleteFile(String fileId);

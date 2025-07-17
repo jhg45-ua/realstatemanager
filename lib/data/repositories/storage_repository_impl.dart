@@ -37,12 +37,14 @@ class StorageRepositoryImpl implements StorageRepository {
   });
 
   @override
-  Future<String> downloadFile(String fileId) => _execute('downloadFile', () async {
-    final result = await storage.getFileDownload(
-      bucketId: AppwriteConstants.incidentsImagesId,
-      fileId: fileId,
-    );
-    return result.toString(); // Return the file URL or path
+  Future<String> getFileUrl(String fileId) => _execute('getFileUrl', () async {
+    // Construct the direct URL for the image using AppwriteConstants
+    final endpoint = AppwriteConstants.endpoint;
+    final projectId = AppwriteConstants.projectId;
+    final bucketId = AppwriteConstants.incidentsImagesId;
+    
+    final url = '$endpoint/storage/buckets/$bucketId/files/$fileId/view?project=$projectId';
+    return url;
   });
 
   @override

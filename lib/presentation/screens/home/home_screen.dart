@@ -12,6 +12,7 @@ import 'package:realstatemanager/presentation/providers/auth_provider.dart';
 import 'package:realstatemanager/presentation/providers/db_provider.dart';
 import 'package:realstatemanager/presentation/controllers/controllers.dart';
 import 'package:realstatemanager/presentation/widgets/widgets.dart';
+import 'package:realstatemanager/presentation/widgets/missing_user_type_dialog.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   static const String name = 'home_screen';
@@ -50,8 +51,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       final currentUser = await ref.read(getCurrentUserProvider.future);
       final userId = currentUser['id'];
       
-      // Obtener los datos completos del usuario de la base de datos
-      final userData = await ref.read(getUserByIdProvider(userId).future);
+      // Primero verificar si el usuario existe en la base de datos
+      Map<String, dynamic>? userData;
+      try {
+        userData = await ref.read(getUserByIdProvider(userId).future);
+        _logger.info('User document found in database');
+      } catch (error) {
+        if (error.toString().contains('Document with the requested ID could not be found')) {
+          _logger.warning('User document not found in database');
+          
+          // En lugar de crear automáticamente, mostrar error y hacer logout
+          await _handleMissingUserError(userId);
+          return;
+        } else {
+          rethrow;
+        }
+      }
       
       // Almacenar los datos para usarlos en el build
       if (mounted) {
@@ -61,7 +76,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       }
 
       // Solo cargar incidencias si el usuario es propietario
-      if (userData['userType'] == 'owner') {
+      if (userData!['userType'] == 'owner') {
         // Cargar las incidencias del propietario
         await ref.read(incidentControllerProvider.notifier).loadIncidentsByOwner(userId);
       }
@@ -79,6 +94,65 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       }
     } finally {
       _isLoading = false;
+    }
+  }
+
+  /// Maneja el caso cuando el usuario no existe en la base de datos
+  Future<void> _handleMissingUserError(String userId) async {
+    _logger.warning('User document not found in database for userId: $userId');
+    
+    if (!mounted) return;
+    
+    try {
+      // Mostrar diálogo para seleccionar el tipo de usuario
+      final userType = await MissingUserTypeDialog.show(context);
+      
+      if (userType == null) {
+        // Usuario canceló el diálogo, hacer logout
+        await _handleAutomaticLogout();
+        return;
+      }
+      
+      // Crear el documento de usuario usando el use case
+      await ref.read(createMissingUserDocumentUseCaseProvider).call(
+        userId: userId,
+        userType: userType,
+      );
+      
+      _logger.info('Missing user document created successfully');
+      
+      // Mostrar mensaje de éxito
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Tu cuenta ha sido configurada correctamente.'),
+            backgroundColor: Colors.green,
+            duration: Duration(seconds: 3),
+          ),
+        );
+      }
+      
+      // Recargar los datos del usuario
+      await _loadUserIncidents();
+      
+    } catch (error) {
+      _logger.severe('Error creating missing user document: $error');
+      
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Error al configurar tu cuenta: $error. '
+              'Por favor, contacta al administrador.',
+            ),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 5),
+          ),
+        );
+      }
+      
+      // Hacer logout en caso de error
+      await _handleAutomaticLogout();
     }
   }
 
@@ -383,6 +457,28 @@ class _IncidentCard extends StatelessWidget {
               'Fecha: ${_formatDate(incident.reportDate)}',
               style: const TextStyle(fontSize: 12),
             ),
+            // Show photo indicator if incident has photos
+            if (incident.imageID.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.photo_camera,
+                    size: 14,
+                    color: Colors.blue,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    '${incident.imageID.length} foto${incident.imageID.length != 1 ? 's' : ''}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Colors.blue,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ],
         ),
         trailing: const Icon(Icons.chevron_right),

@@ -7,6 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Appwrite constants loaded from environment variables
 /// Contains all the collection IDs and team IDs required for the application
 class AppwriteConstants {
+  static String endpoint = dotenv.env['APPWRITE_ENDPOINT']!;
+  static String projectId = dotenv.env['APPWRITE_PROJECT_ID']!;
+  static String apiKey = dotenv.env['APPWRITE_API_KEY']!;
   static String databaseId = dotenv.env['DATABASE_ID']!;
   static String usersCollectionId = dotenv.env['USERS_ID']!;
   static String ownersCollectionId = dotenv.env['OWNERS_ID']!;
@@ -23,17 +26,17 @@ class AppwriteConstants {
 // Appwrite Client SDK provider for client-side operations
 final appwriteClientProvider = Provider<Client>((ref) {
   return Client()
-    .setEndpoint(dotenv.env['APPWRITE_ENDPOINT']!)
-    .setProject(dotenv.env['APPWRITE_PROJECT_ID']!);
+    .setEndpoint(AppwriteConstants.endpoint)
+    .setProject(AppwriteConstants.projectId);
 });
 
 // Appwrite Server SDK provider for server-side operations
 // Note: This requires server privileges and an API key with appropriate permissions
 final appwriteServerProvider = Provider<server.Client>((ref) {
   return server.Client()
-    .setEndpoint(dotenv.env['APPWRITE_ENDPOINT']!)
-    .setProject(dotenv.env['APPWRITE_PROJECT_ID']!)
-    .setKey(dotenv.env['APPWRITE_API_KEY']!);
+    .setEndpoint(AppwriteConstants.endpoint)
+    .setProject(AppwriteConstants.projectId)
+    .setKey(AppwriteConstants.apiKey);
 });
 
 // Appwrite Account provider for authentication operations
