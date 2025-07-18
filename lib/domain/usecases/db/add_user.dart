@@ -1,33 +1,38 @@
 import 'package:realstatemanager/domain/models/models.dart';
 import 'package:realstatemanager/domain/repositories/db_repository.dart';
 
+// Use case for adding a user
+// This use case is responsible for adding a user to the database
+// It takes the user and company ID as input and returns the user ID
 class AddUser {
   final DbRepository repository;
 
   AddUser(this.repository);
 
+  // Adds a user to the database
+  // Returns the user ID
   Future<void> call(User user, {String? companyId}) async {
-    // Primero añadimos el usuario a la colección general de usuarios y obtenemos el userId
+    // First, add the user to the general users collection and get the userId
     final userId = await repository.addUser(user);
 
-    // Luego, según el tipo de usuario, lo añadimos a su colección específica usando el userId
+    // Then, based on the user type, add them to their specific collection using the userId
     switch (user.userType) {
       case UserType.owner:
         final owner = Owner(
           ownerId: userId,
           userId: userId,
-          address: '', // Valores por defecto, se pueden actualizar después
+          address: '', // Default values, can be updated later
           phone: '',
         );
         await repository.addOwner(owner, userId);
         break;
       case UserType.company:
-        // Crear un nuevo objeto MaintenanceCompany con los datos del usuario
+        // Create a new MaintenanceCompany object with the user's data
         final company = MaintenanceCompany(
-          companyId: userId, // Usamos el mismo ID para la compañía
+          companyId: userId, // Use the same ID for the company
           userId: userId,
-          companyName: user.name, // Usamos el nombre del usuario como nombre de la compañía
-          address: '', // Valores por defecto, se pueden actualizar después
+          companyName: user.name, // Use the user's name as the company name
+          address: '', // Default values, can be updated later
           phone: '',
         );
         await repository.addMaintenanceCompany(company, userId);
@@ -36,8 +41,8 @@ class AddUser {
         final operator = Operator(
           operatorId: userId,
           userId: userId,
-          companyId: companyId ?? '', // Usar cadena vacía si no se proporciona companyId
-          phone: '', // Valor por defecto, se puede actualizar después
+          companyId: companyId ?? '', // Use empty string if companyId is not provided
+          phone: '', // Default value, can be updated later
         );
         await repository.addOperator(operator, userId);
         break;

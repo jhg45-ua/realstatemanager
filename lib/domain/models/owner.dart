@@ -1,8 +1,10 @@
+// Owner domain model representing a property owner
+// Contains information about the owner and links to its user account
 class Owner { 
   final String ownerId;
   final String address;
   final String phone;
-  final String userId; // Relación con usuarios
+  final String userId; // Reference to the user account
 
   Owner({
     required this.ownerId,
@@ -11,7 +13,7 @@ class Owner {
     required this.userId,
   });
 
-  // Constructor factory para crear un Owner desde JSON
+  // Factory constructor to create an Owner from JSON data
   factory Owner.fromJson(Map<String, dynamic> json) {
     return Owner(
       ownerId: json['ownerId'] as String? ?? '',
@@ -29,7 +31,7 @@ class Owner {
     return value as String? ?? '';
   }
 
-  // Método para convertir un Owner a JSON
+  // Converts the Owner instance to a JSON Map
   Map<String, dynamic> toJson() {
     return {
       'ownerId': ownerId,
@@ -39,7 +41,7 @@ class Owner {
     };
   }
 
-  // Método copyWith para crear una nueva instancia con valores actualizados
+  // Creates a new instance with updated values
   Owner copyWith({
     String? ownerId,
     String? address,
@@ -54,6 +56,7 @@ class Owner {
     );
   }
 
+  // Equality operator for Owner comparison
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
@@ -64,6 +67,7 @@ class Owner {
         other.userId == userId;
   }
 
+  // Hash code implementation for proper object comparison
   @override
   int get hashCode {
     return ownerId.hashCode ^
@@ -72,6 +76,7 @@ class Owner {
         userId.hashCode;
   }
 
+  // Returns a string representation of the Owner
   @override
   String toString() {
     return 'Owner(ownerId: $ownerId, address: $address, phone: $phone, userId: $userId)';

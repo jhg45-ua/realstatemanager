@@ -14,6 +14,8 @@ import 'package:realstatemanager/presentation/controllers/controllers.dart';
 import 'package:realstatemanager/presentation/widgets/widgets.dart';
 import 'package:realstatemanager/presentation/widgets/missing_user_type_dialog.dart';
 
+// Home screen that allows users to view their incidents
+// Provides a list of incidents and a floating action button to report an incident
 class HomeScreen extends ConsumerStatefulWidget {
   static const String name = 'home_screen';
 
@@ -26,13 +28,13 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   static final Logger _logger = LoggingConfig.getLogger('HomeScreen');
   
-  // Variable para almacenar los datos del usuario de la base de datos
+  // Variable to store the user data from the database
   Map<String, dynamic>? _dbUserData;
   
-  // Flag para evitar múltiples cargas simultáneas
+  // Flag to avoid multiple simultaneous loads
   bool _isLoading = false;
   
-  // Flag para evitar múltiples logouts automáticos
+  // Flag to avoid multiple automatic logouts
   bool _isLoggingOut = false;
   
   @override
@@ -41,17 +43,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     _loadUserIncidents();
   }
 
+  // Load the user incidents
   Future<void> _loadUserIncidents() async {
-    // Evitar múltiples cargas simultáneas
+    // Avoid multiple simultaneous loads
     if (_isLoading || _isLoggingOut) return;
     _isLoading = true;
 
     try {
-      // Obtener el usuario actual
+      // Get the current user
       final currentUser = await ref.read(getCurrentUserProvider.future);
       final userId = currentUser['id'];
       
-      // Primero verificar si el usuario existe en la base de datos
+      // First check if the user exists in the database
       Map<String, dynamic>? userData;
       try {
         userData = await ref.read(getUserByIdProvider(userId).future);
@@ -60,7 +63,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         if (error.toString().contains('Document with the requested ID could not be found')) {
           _logger.warning('User document not found in database');
           
-          // En lugar de crear automáticamente, mostrar error y hacer logout
+          // Instead of creating automatically, show error and do logout
           await _handleMissingUserError(userId);
           return;
         } else {
@@ -68,16 +71,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         }
       }
       
-      // Almacenar los datos para usarlos en el build
+      // Store the data to use in the build
       if (mounted) {
         setState(() {
           _dbUserData = userData;
         });
       }
 
-      // Solo cargar incidencias si el usuario es propietario
+      // Only load incidents if the user is an owner
       if (userData!['userType'] == 'owner') {
-        // Cargar las incidencias del propietario
+        // Load the incidents of the owner
         await ref.read(incidentControllerProvider.notifier).loadIncidentsByOwner(userId);
       }
     } catch (error) {
@@ -85,7 +88,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       _logger.severe('Error loading user incidents: $error');
       }
       
-      // Si hay error de autorización, intentar logout automático
+      // If there is an authorization error, try automatic logout
       if (error.toString().contains('not authorized to perform the requested action')) {
         if (mounted && !_isLoggingOut) {
       _logger.info('Authorization error detected, performing automatic logout...');
@@ -97,23 +100,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
-  /// Maneja el caso cuando el usuario no existe en la base de datos
+  // Handle the case when the user does not exist in the database
   Future<void> _handleMissingUserError(String userId) async {
     _logger.warning('User document not found in database for userId: $userId');
     
     if (!mounted) return;
     
     try {
-      // Mostrar diálogo para seleccionar el tipo de usuario
+      // Show dialog to select the user type
       final userType = await MissingUserTypeDialog.show(context);
       
       if (userType == null) {
-        // Usuario canceló el diálogo, hacer logout
+        // User cancelled the dialog, do logout
         await _handleAutomaticLogout();
         return;
       }
       
-      // Crear el documento de usuario usando el use case
+      // Create the user document using the use case
       await ref.read(createMissingUserDocumentUseCaseProvider).call(
         userId: userId,
         userType: userType,
@@ -121,7 +124,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       
       _logger.info('Missing user document created successfully');
       
-      // Mostrar mensaje de éxito
+      // Show success message
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -132,7 +135,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         );
       }
       
-      // Recargar los datos del usuario
+      // Reload the user data
       await _loadUserIncidents();
       
     } catch (error) {
@@ -157,37 +160,37 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Future<void> _handleLogout() async {
-    // Evitar múltiples logouts simultáneos
+    // Avoid multiple simultaneous logouts
     if (_isLoggingOut) return;
     _isLoggingOut = true;
 
     _logger.info('=== MANUAL LOGOUT STARTED ===');
     
     try {
-      // Limpiar los datos locales primero
+      // Clear the local data first
       if (mounted) {
         setState(() {
           _dbUserData = null;
         });
       }
       
-      // Limpiar el estado del controlador de incidencias
+      // Clear the incident controller state
       ref.read(incidentControllerProvider.notifier).clearIncidents();
       
-      // Invalidar providers relacionados con el usuario y sus datos (simplificado)
+      // Invalidate providers related to the user and their data (simplified)
       ref.invalidate(getCurrentUserProvider);
       ref.invalidate(getUserByIdProvider);
       ref.invalidate(incidentControllerProvider);
       ref.invalidate(profileControllerProvider);
-      // Si ves datos viejos tras login, vuelve a añadir los otros providers
+      // If you see old data after login, add the other providers again
       
-      // Hacer logout completo y explícito en Appwrite
+      // Complete and explicit logout in Appwrite
       await ref.read(authRepositoryProvider).logout();
       
       _logger.info('Manual logout completed successfully');
       
       if (mounted) {
-        // Ir a login y limpiar el stack de navegación
+        // Go to login and clear the navigation stack
         context.go('/login');
         
         ScaffoldMessenger.of(context).showSnackBar(
@@ -202,7 +205,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       _logger.warning('Error during manual logout: $e');
       
       if (mounted) {
-        // Incluso si hay error, ir a login para evitar estados inconsistentes
+        // Even if there is an error, go to login to avoid inconsistent states
         context.go('/login');
         
         ScaffoldMessenger.of(context).showSnackBar(
@@ -219,14 +222,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Future<void> _handleAutomaticLogout() async {
-    // Evitar múltiples logouts simultáneos
+    // Avoid multiple simultaneous logouts
     if (_isLoggingOut) return;
     _isLoggingOut = true;
 
     _logger.info('=== AUTOMATIC LOGOUT STARTED ===');
     
     try {
-      // Limpiar estados locales
+      // Clear local states
       if (mounted) {
         setState(() {
           _dbUserData = null;
@@ -235,7 +238,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       
       ref.read(incidentControllerProvider.notifier).clearIncidents();
       
-      // Invalidar providers relacionados con el usuario y sus datos
+      // Invalidate providers related to the user and their data
       ref.invalidate(getCurrentUserProvider);
       ref.invalidate(getUserByIdProvider);
       ref.invalidate(getOwnerByIdProvider);
@@ -243,9 +246,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ref.invalidate(getOperatorByIdProvider);
       ref.invalidate(incidentControllerProvider);
       ref.invalidate(profileControllerProvider);
-      // Si tienes más providers relacionados con datos de usuario, agrégalos aquí
+      // If you have more providers related to user data, add them here
       
-      // Logout completo y explícito
+      // Complete and explicit logout
       await ref.read(authRepositoryProvider).logout();
       
       _logger.info('Automatic logout completed successfully');
@@ -327,7 +330,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildBody(IncidentControllerState incidentState) {
-    // Si aún no tenemos los datos del usuario de la base de datos, mostrar loading
+    // If we still don't have the user data from the database, show loading
     if (_dbUserData == null) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -340,7 +343,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     _logger.info('Building incidents list for user type: ${userData['userType']}');
     }
 
-    // Solo mostrar incidencias si el usuario es propietario
+    // Only show incidents if the user is an owner
     if (userData['userType'] != 'owner') {
       return Center(
         child: Column(
@@ -449,6 +452,8 @@ class _IncidentListView extends ConsumerWidget {
   }
 }
 
+// Incident card that displays the incident details
+// Provides a list tile with the incident details
 class _IncidentCard extends StatelessWidget {
   const _IncidentCard({
     required this.incident,
@@ -524,6 +529,7 @@ class _IncidentCard extends StatelessWidget {
     );
   }
 
+  // Get the color of the incident status
   Color _getStatusColor(IncidentState state) {
     switch (state) {
       case IncidentState.todo:
@@ -535,6 +541,7 @@ class _IncidentCard extends StatelessWidget {
     }
   }
 
+  // Get the text of the incident status
   String _getStatusText(IncidentState state) {
     switch (state) {
       case IncidentState.todo:
@@ -546,6 +553,7 @@ class _IncidentCard extends StatelessWidget {
     }
   }
 
+  // Get the icon of the incident status
   IconData _getStatusIcon(IncidentState state) {
     switch (state) {
       case IncidentState.todo:
@@ -557,6 +565,7 @@ class _IncidentCard extends StatelessWidget {
     }
   }
 
+  // Format the date of the incident
   String _formatDate(DateTime date) {
     return '${date.day}/${date.month}/${date.year}';
   }

@@ -26,6 +26,8 @@ class StorageRepositoryImpl implements StorageRepository {
   }
 
   // ==================== STORAGE OPERATIONS ====================
+
+  // Uploads a file to the storage
   @override
   Future<String> uploadFile(String filePath, String fileName) => _execute('uploadFile', () async {
     final result = await storage.createFile(
@@ -36,17 +38,16 @@ class StorageRepositoryImpl implements StorageRepository {
     return result.$id;
   });
 
+  // Gets the URL of a file from the storage
   @override
   Future<String> getFileUrl(String fileId) => _execute('getFileUrl', () async {
     // Construct the direct URL for the image using AppwriteConstants
-    final endpoint = AppwriteConstants.endpoint;
-    final projectId = AppwriteConstants.projectId;
-    final bucketId = AppwriteConstants.incidentsImagesId;
-    
-    final url = '$endpoint/storage/buckets/$bucketId/files/$fileId/view?project=$projectId';
+    final url = '$AppwriteConstants.endpoint/storage/buckets/$AppwriteConstants.incidentsImagesId/files/$fileId/view?project=$AppwriteConstants.projectId';
+    _logger.info('[STORAGE] File URL: $url');
     return url;
   });
 
+  // Deletes a file from the storage
   @override
   Future<void> deleteFile(String fileId) => _execute('deleteFile', () async {
     await storage.deleteFile(

@@ -11,8 +11,8 @@ import 'package:realstatemanager/presentation/providers/providers.dart';
 import 'package:realstatemanager/presentation/widgets/widgets.dart';
 import 'package:realstatemanager/presentation/controllers/controllers.dart';
 
-/// Login screen that allows users to authenticate using email/password or Google OAuth
-/// Provides a form-based login interface with social authentication options
+// Login screen that allows users to authenticate using email/password or Google OAuth
+// Provides a form-based login interface with social authentication options
 class LoginScreen extends ConsumerStatefulWidget {
   static const String name = 'login_screen';
   const LoginScreen({super.key});

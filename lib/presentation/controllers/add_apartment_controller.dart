@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:realstatemanager/domain/models/apartment.dart';
 import 'package:realstatemanager/presentation/providers/apartments_provider.dart';
 
+// State class for the add apartment controller
+// Manages the current state, error messages, and selected user type
 class AddApartmentState {
   final bool isSubmitting;
   final String? errorMessage;
@@ -11,10 +13,7 @@ class AddApartmentState {
     this.errorMessage,
   });
 
-  AddApartmentState copyWith({
-    bool? isSubmitting,
-    String? errorMessage,
-  }) {
+  AddApartmentState copyWith({bool? isSubmitting, String? errorMessage}) {
     return AddApartmentState(
       isSubmitting: isSubmitting ?? this.isSubmitting,
       errorMessage: errorMessage,
@@ -22,6 +21,7 @@ class AddApartmentState {
   }
 }
 
+// Add apartment controller that manages the add apartment process
 class AddApartmentController extends StateNotifier<AddApartmentState> {
   final Ref ref;
 

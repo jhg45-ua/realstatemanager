@@ -29,11 +29,13 @@ class UsersRepositoryImpl implements UsersRepository {
   
   // ==================== USER OPERATIONS ====================
 
+  // Updates the labels of a user
   @override
   Future<void> updateLabels({required String userId, required List<String> labels}) => 
     _execute('update user labels', () => 
       users.updateLabels(userId: userId, labels: labels));
 
+  // Gets the labels of a user
   @override
   Future<List<String>> getUserLabels(String userId) => 
     _execute('get user labels', () async {

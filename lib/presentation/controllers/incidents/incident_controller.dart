@@ -4,10 +4,10 @@ import 'package:realstatemanager/domain/models/models.dart';
 import 'package:realstatemanager/domain/usecases/usecases.dart';
 import 'package:realstatemanager/presentation/providers/providers.dart';
 
-// Estados posibles del proceso de reportar incidencia
+// Possible states for the incident reporting process
 enum IncidentReportState { initial, loading, success, error }
 
-// Provider para los casos de uso de incidencias
+// Provider for the incident use cases
 final createIncidentUseCaseProvider = Provider<CreateIncidentUseCase>((ref) {
   final dbRepository = ref.watch(dbRepositoryProvider);
   return CreateIncidentUseCase(dbRepository);
@@ -23,12 +23,13 @@ final updateIncidentUseCaseProvider = Provider<UpdateIncidentUseCase>((ref) {
   return UpdateIncidentUseCase(dbRepository);
 });
 
-// Provider para el controlador de incidencias
+// Provider for the incident controller
 final incidentControllerProvider = StateNotifierProvider<IncidentController, IncidentControllerState>((ref) {
   return IncidentController(ref);
 });
 
-// Clase para el estado del controlador de incidencias
+// State class for the incident controller
+// Manages the current state, error messages, and selected user type
 class IncidentControllerState {
   final IncidentReportState reportState;
   final List<Incident> incidents;
@@ -58,13 +59,13 @@ class IncidentControllerState {
   }
 }
 
-// Clase para el controlador de incidencias
+// Incident controller that manages the incident reporting process
 class IncidentController extends StateNotifier<IncidentControllerState> {
   final Ref _ref;
 
   IncidentController(this._ref) : super(IncidentControllerState());
 
-  // Reportar una nueva incidencia
+  // Report a new incident
   Future<bool> reportIncident({
     required String description,
     required String apartmentId,
@@ -90,7 +91,7 @@ class IncidentController extends StateNotifier<IncidentControllerState> {
     try {
       List<String> imageIDs = [];
       
-      // Subir fotos si existen
+      // Upload photos if they exist
       if (photoPaths.isNotEmpty) {
         incidentLogger.info('Uploading ${photoPaths.length} photos for incident...');
         final uploadUseCase = _ref.read(uploadIncidentPhotoUseCaseProvider);
@@ -113,7 +114,7 @@ class IncidentController extends StateNotifier<IncidentControllerState> {
         reportState: IncidentReportState.success,
       );
 
-      // Recargar incidencias
+      // Reload incidents
       await loadIncidents();
 
       return true;
@@ -127,7 +128,7 @@ class IncidentController extends StateNotifier<IncidentControllerState> {
     }
   }
 
-  // Cargar todas las incidencias
+  // Load all incidents
   Future<void> loadIncidents() async {
     incidentLogger.info('Loading all incidents...');
     state = state.copyWith(isLoadingIncidents: true);
@@ -150,7 +151,7 @@ class IncidentController extends StateNotifier<IncidentControllerState> {
     }
   }
 
-  // Cargar incidencias por apartamento
+  // Load incidents by apartment
   Future<void> loadIncidentsByApartment(String apartmentId) async {
     incidentLogger.info('Loading incidents by apartment: $apartmentId');
     state = state.copyWith(isLoadingIncidents: true);
@@ -173,7 +174,7 @@ class IncidentController extends StateNotifier<IncidentControllerState> {
     }
   }
 
-  // Cargar incidencias por empresa
+  // Load incidents by company
   Future<void> loadIncidentsByCompany(String companyId) async {
     incidentLogger.info('Loading incidents by company: $companyId');
     state = state.copyWith(isLoadingIncidents: true);
@@ -196,9 +197,9 @@ class IncidentController extends StateNotifier<IncidentControllerState> {
     }
   }
 
-  // Cargar incidencias por operador
+  // Load incidents by operator
   Future<void> loadIncidentsByOperator(String operatorId) async {
-    incidentLogger.info('Cargando incidencias por operador: $operatorId');
+    incidentLogger.info('Loading incidents by operator: $operatorId');
     state = state.copyWith(isLoadingIncidents: true);
 
     try {
@@ -219,9 +220,9 @@ class IncidentController extends StateNotifier<IncidentControllerState> {
     }
   }
 
-  // Cargar incidencias por propietario
+  // Load incidents by owner
   Future<void> loadIncidentsByOwner(String ownerId) async {
-    incidentLogger.info('Cargando incidencias por propietario: $ownerId');
+    incidentLogger.info('Loading incidents by owner: $ownerId');
     state = state.copyWith(isLoadingIncidents: true);
 
     try {
@@ -242,7 +243,7 @@ class IncidentController extends StateNotifier<IncidentControllerState> {
     }
   }
 
-  // Actualizar estado de una incidencia
+  // Update the state of an incident
   Future<bool> updateIncidentState(String incidentId, IncidentState newState) async {
     incidentLogger.info('Actualizando estado de incidencia $incidentId a $newState');
     try {
@@ -250,7 +251,7 @@ class IncidentController extends StateNotifier<IncidentControllerState> {
       await updateIncidentUseCase.updateIncidentState(incidentId, newState);
 
       incidentLogger.info('Estado de incidencia $incidentId actualizado a $newState');
-      // Recargar incidencias
+      // Reload incidents
       await loadIncidents();
 
       return true;
@@ -263,7 +264,7 @@ class IncidentController extends StateNotifier<IncidentControllerState> {
     }
   }
 
-  // Limpiar el estado del reporte
+  // Clear the report state
   void clearReportState() {
     state = state.copyWith(
       reportState: IncidentReportState.initial,
@@ -271,12 +272,12 @@ class IncidentController extends StateNotifier<IncidentControllerState> {
     );
   }
 
-  // Limpiar error
+  // Clear error
   void clearError() {
     state = state.copyWith(clearError: true);
   }
 
-  // Limpiar incidencias (útil para logout)
+  // Clear incidents (useful for logout)
   void clearIncidents() {
     state = state.copyWith(
       incidents: [],

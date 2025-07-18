@@ -38,10 +38,7 @@ class AppTheme {
       );
 
   /// Creates a copy of the current theme with updated properties
-  AppTheme copyWith({
-    int? selectedColor,
-    bool? isDarkMode,
-  }) =>
+  AppTheme copyWith({int? selectedColor, bool? isDarkMode}) =>
       AppTheme(
         selectedColor: selectedColor ?? this.selectedColor,
         isDarkMode: isDarkMode ?? this.isDarkMode,

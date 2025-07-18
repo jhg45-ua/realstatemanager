@@ -2,24 +2,24 @@ import 'package:realstatemanager/domain/models/models.dart';
 import 'package:realstatemanager/domain/repositories/auth_repository.dart';
 import 'package:realstatemanager/domain/repositories/db_repository.dart';
 
-/// Use case para crear un documento de usuario faltante en la base de datos
-/// Esto puede suceder si el proceso de registro se interrumpe
+// Use case for creating a missing user document in the database
+// This can happen if the registration process is interrupted
 class CreateMissingUserDocumentUseCase {
   final AuthRepository authRepository;
   final DbRepository dbRepository;
 
   CreateMissingUserDocumentUseCase(this.authRepository, this.dbRepository);
 
-  /// Crea el documento de usuario en la base de datos si no existe
-  /// Utiliza la información del usuario autenticado en Appwrite Auth
+  // Creates the user document in the database if it doesn't exist
+  // Uses the authenticated user's information from Appwrite Auth
   Future<void> call({
     required String userId,
     required UserType userType,
   }) async {
-    // Obtener información del usuario desde Appwrite Auth
+    // Get user information from Appwrite Auth
     final userData = await authRepository.getCurrentUser();
     
-    // Crear el usuario en la base de datos
+    // Create the user in the database
     final newUser = User(
       userId: userId,
       name: userData['name'] ?? 'Usuario',
@@ -30,10 +30,10 @@ class CreateMissingUserDocumentUseCase {
       updateDate: DateTime.now(),
     );
 
-    // Primero añadir el usuario a la colección general
+    // First, add the user to the general users collection
     await dbRepository.addUser(newUser);
 
-    // Luego, según el tipo de usuario, añadirlo a su colección específica
+    // Then, based on the user type, add them to their specific collection
     switch (userType) {
       case UserType.owner:
         final owner = Owner(

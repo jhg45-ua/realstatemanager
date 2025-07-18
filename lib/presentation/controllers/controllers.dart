@@ -5,7 +5,9 @@
 // - auth: Authentication flow controllers (login, signup)
 // - profile: User profile management controllers
 // - incidents: Incident management and tracking controllers
+// - add_apartment: Apartment management and tracking controllers
 
 export 'auth/auth_controllers.dart';
 export 'profile/profile_controllers.dart';
 export 'incidents/incident_controller.dart';
+export 'add_apartment_controller.dart';

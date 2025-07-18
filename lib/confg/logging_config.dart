@@ -2,25 +2,25 @@ import 'dart:developer' as developer;
 import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 
-/// Configuración centralizada del sistema de logging
+// Centralized logging system configuration
 class LoggingConfig {
   static bool _initialized = false;
 
-  /// Inicializa el sistema de logging
+  // Initializes the logging system
   static void initialize() {
     if (_initialized) return;
 
-    // Configurar el nivel de logging según el modo de compilación
+    // Set the logging level based on the build mode
     if (kDebugMode) {
       Logger.root.level = Level.ALL;
     } else {
       Logger.root.level = Level.INFO;
     }
 
-    // Configurar el listener para manejar los logs
+    // Set the listener to handle the logs
     Logger.root.onRecord.listen((record) {
       if (kDebugMode) {
-        // En modo debug, usar dart:developer log para mejor integración con DevTools
+        // In debug mode, use dart:developer log for better integration with DevTools
         developer.log(
           record.message,
           time: record.time,
@@ -29,21 +29,13 @@ class LoggingConfig {
           error: record.error,
           stackTrace: record.stackTrace,
         );
-      } else {
-        // En producción, se puede configurar para enviar a un servicio de logging
-        if (record.level >= Level.INFO) {
-          // Aquí se podría implementar envío a servicios como Crashlytics, Sentry, etc.
-          // Para evitar el warning de avoid_print, comentamos esta línea:
-          // print('${record.level.name}: ${record.time}: ${record.loggerName}: ${record.message}');
-        }
       }
     });
-
     _initialized = true;
   }
 
-  /// Creates and returns a logger instance for a specific class or component
-  /// Automatically initializes the logging system if not already done
+  // Creates and returns a logger instance for a specific class or component
+  // Automatically initializes the logging system if not already done
   static Logger getLogger(String name) {
     if (!_initialized) {
       initialize();

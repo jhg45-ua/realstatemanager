@@ -4,15 +4,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:realstatemanager/domain/models/models.dart';
 import 'package:realstatemanager/presentation/providers/providers.dart';
 
-// Estados posibles del proceso de registro
+// Possible states for the signup process
 enum SignupState { initial, loading, success, error }
 
-// Provider para el controlador de registro
+// Provider for the signup controller
 final signupControllerProvider = StateNotifierProvider<SignupController, SignupControllerState>((ref) {
   return SignupController(ref);
 });
 
-// Clase para el estado del controlador de registro
+// State class for the signup controller
+// Manages the current state, error messages, and selected user type
 class SignupControllerState {
   final SignupState state;
   final String? errorMessage;
@@ -35,17 +36,17 @@ class SignupControllerState {
   }
 }
 
-// Clase para el controlador de registro
+// Signup controller that manages the signup process
 class SignupController extends StateNotifier<SignupControllerState> {
   final Ref _ref;
   
   SignupController(this._ref) : super(SignupControllerState());
   
-  // Maneja el cambio de tipo de usuario
+  // Handles the change of user type
   void onUserTypeChanged(UserType value) {
     final currentSelected = state.selectedUserType;
     
-    // Si el tipo seleccionado es el mismo, lo deseleccionamos
+    // If the selected type is the same, deselect it
     if (currentSelected == value) {
       state = state.copyWith(clearSelectedUserType: true);
     } else {
@@ -53,20 +54,20 @@ class SignupController extends StateNotifier<SignupControllerState> {
     }
   }
   
-  // Maneja el proceso de registro
+  // Handles the signup process
   Future<bool> handleSignup({
     required String email, 
     required String password,
     required String name,
   }) async {
-    // Validación básica
+    // Basic validation
     if (email.isEmpty || password.isEmpty || name.isEmpty || state.selectedUserType == null) {
       signupLogger.warning('Attempt to sign up with empty fields. Email: $email, Name: $name');
       state = state.copyWith(state: SignupState.error, errorMessage: 'Please fill in all fields');
       return false;
     }
     signupLogger.info('Starting signup for $email');
-    // Actualizar estado a cargando
+    // Update state to loading
     state = state.copyWith(
       state: SignupState.loading,
       clearError: true
@@ -78,13 +79,13 @@ class SignupController extends StateNotifier<SignupControllerState> {
         userType: state.selectedUserType!.name,
         name: name,
       );
-      // Llamar al caso de uso para el registro
+      // Call the use case for the registration
       final result = await _ref.read(signupUserProvider(params).future);
       final userId = result['userId']!;
       
       signupLogger.info('Appwrite user created successfully with ID: $userId');
       
-      // Verificar si el usuario ya existe en nuestra base de datos personalizada
+      // Check if the user already exists in our custom database
       bool userExistsInCustomDB = false;
       try {
         await _ref.read(getUserByIdProvider(userId).future);
@@ -100,16 +101,16 @@ class SignupController extends StateNotifier<SignupControllerState> {
         }
       }
       
-      // Solo añadir etiquetas y crear documento si no existe en la DB personalizada
+      // Only add labels and create document if the user does not exist in the custom database
       if (!userExistsInCustomDB) {
-        // Añadir etiqueta según el tipo de usuario seleccionado
+        // Add label according to the selected user type
         final labelParams = UpdateUserLabelsParams(
           userId: userId,
           labels: [state.selectedUserType!.name],
         );
         await _ref.read(updateUserLabelsProvider(labelParams).future);
         
-        // Guardar en la base de datos personalizada
+        // Save in the custom database
         final user = User(
           userId: userId,
           name: name,
@@ -126,7 +127,7 @@ class SignupController extends StateNotifier<SignupControllerState> {
       }
       
       signupLogger.info('Signup process completed for $email');
-      // Actualizar estado a éxito
+      // Update state to success
       state = state.copyWith(
         state: SignupState.success,
         clearError: true
@@ -134,7 +135,7 @@ class SignupController extends StateNotifier<SignupControllerState> {
       return true;
     } catch (error, stack) {
       signupLogger.severe('Signup error for $email: $error', error, stack);
-      // Actualizar estado a error
+      // Update state to error
       state = state.copyWith(
         state: SignupState.error,
         errorMessage: error.toString()

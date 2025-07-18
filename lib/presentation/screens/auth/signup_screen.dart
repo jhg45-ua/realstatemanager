@@ -10,6 +10,8 @@ import 'package:realstatemanager/presentation/providers/providers.dart';
 import 'package:realstatemanager/presentation/widgets/widgets.dart';
 import 'package:realstatemanager/presentation/controllers/controllers.dart';
 
+// Signup screen that allows users to sign up
+// Provides a form-based interface for signing up
 class SignupScreen extends ConsumerStatefulWidget {
   static const String name = 'signup_screen';
   const SignupScreen({super.key});
@@ -21,10 +23,12 @@ class SignupScreen extends ConsumerStatefulWidget {
 class _SignupScreenView extends ConsumerState<SignupScreen> {
   static final Logger _logger = LoggingConfig.getLogger('SignupScreen');
 
+  // Controllers for the signup form
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _nameController = TextEditingController();
 
+  // Dispose the controllers
   @override
   void dispose() {
     super.dispose();
@@ -33,21 +37,22 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
     _nameController.dispose();
   }
 
+  // Build the screen
   @override
   Widget build(BuildContext context) {
     final isDarkMode = ref.watch(themeNotifierProvider).isDarkMode;
     
-    // Observamos el estado del controlador
+    // Watch the signup controller state
     final signupState = ref.watch(signupControllerProvider);
     final signupController = ref.read(signupControllerProvider.notifier);
     
-    // Manejar errores cuando cambia el estado
+    // Handle errors when the state changes
     ref.listen(signupControllerProvider, (previous, current) {
       if (current.state == SignupState.error && current.errorMessage != null) {
         showCustomSnackbar(context, current.errorMessage!);
       } else if (current.state == SignupState.success) {
         showCustomSnackbar(context, 'Usuario registrado con éxito');
-        // Navegar a home después del registro exitoso
+        // Navigate to home after successful registration
         context.go('/home');
       }
     });
@@ -55,6 +60,7 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
     return Scaffold(
       appBar: AppBar(
         actions: [
+          // Theme toggle button
           IconButton(
             onPressed: (){
               // ref.read(isDarkModeProvider.notifier).update((state) => !state);
@@ -73,9 +79,10 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
 
-                // Logo
+                // App logo
                 // const Image(image: AssetImage('assets/images/logo-color-fixflats-light.png'), width: double.infinity,),
-                const Image(image: AssetImage('assets/images/PANTALLA-APP.png'), height: 250, width: 300,),
+                // Alternative design option:
+                // const Image(image: AssetImage('assets/images/PANTALLA-APP.png'), height: 250, width: 300,),
 
                 // Debug Space
                 // Container(
@@ -87,7 +94,7 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
 
                 const SizedBox(height: 20),
 
-                // Name
+                // Name field
                 TextField(
                   controller: _nameController,
                   decoration: const InputDecoration(
@@ -98,7 +105,7 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
 
                 const SizedBox(height: 20),
 
-                // Email
+                // Email field  
                 TextField(
                   controller: _emailController,
                   decoration: const InputDecoration(
@@ -109,7 +116,7 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
 
                 const SizedBox(height: 20),
 
-                // Password
+                // Password field
                 TextField(
                   controller: _passwordController,
                   obscureText: true,
@@ -123,7 +130,7 @@ class _SignupScreenView extends ConsumerState<SignupScreen> {
 
                 const SizedBox(height: 20),
 
-                // Boton de Registro
+                // Register button
                 LoadingButton(
                   onPressed: signupState.state == SignupState.loading
                     ? null

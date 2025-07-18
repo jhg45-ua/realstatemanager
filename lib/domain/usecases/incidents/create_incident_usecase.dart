@@ -1,11 +1,16 @@
 import 'package:realstatemanager/domain/models/models.dart';
 import 'package:realstatemanager/domain/repositories/db_repository.dart';
 
+// Use case for creating an incident
+// This use case is responsible for creating an incident in the database
+// It takes the incident data as input and returns the incident ID
 class CreateIncidentUseCase {
   final DbRepository _repository;
 
   CreateIncidentUseCase(this._repository);
 
+  // Creates an incident in the database
+  // Returns the incident ID
   Future<String> call({
     required String description,
     required String apartmentId,
@@ -14,7 +19,7 @@ class CreateIncidentUseCase {
     List<String> imageIDs = const [],
   }) async {
     final incident = Incident(
-      incidentId: '', // Se generará automáticamente en el repositorio
+      incidentId: '', // Will be generated automatically in the repository
       description: description,
       state: IncidentState.todo,
       reportDate: DateTime.now(),

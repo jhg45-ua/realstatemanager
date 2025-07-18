@@ -1,8 +1,8 @@
-// Documentación de Relaciones entre Modelos de Base de Datos
-// Este archivo documenta las relaciones entre todos los modelos en la app de gestión inmobiliaria
+// Documentation of relationships between database models
+// This file documents the relationships between all models in the real estate management app
 
 /*
-Relaciones del Esquema de Base de Datos:
+Relationships in the database schema:
 
 1. USERS (Tabla base para todos los tipos de usuario)
    - userId (Clave Primaria)
@@ -10,29 +10,29 @@ Relaciones del Esquema de Base de Datos:
    - userType (enum: owner, company, operator)
    - creationDate, updateDate
 
-2. OWNERS (Extiende Users)
+2. OWNERS (Extends Users)
    - ownerId (Clave Primaria)
    - address, phone
    - userId -> USERS.userId (Clave Foránea)
 
-3. MAINTENANCE_COMPANIES (Extiende Users)
+3. MAINTENANCE_COMPANIES (Extends Users)
    - companyId (Clave Primaria)
    - companyName, address, phone
    - userId -> USERS.userId (Clave Foránea)
 
-4. OPERATORS (Extiende Users)
+4. OPERATORS (Extends Users)
    - operatorId (Clave Primaria)
    - phone
    - userId -> USERS.userId (Clave Foránea)
    - companyId -> MAINTENANCE_COMPANIES.companyId (Clave Foránea)
 
-5. APARTMENTS
+5. APARTMENTS (Extends Users)
    - apartmentId (Clave Primaria)
    - nickname, address
    - rentType (enum: rental, sale, both)
    - ownerId -> OWNERS.ownerId (Clave Foránea)
 
-6. INCIDENTS
+6. INCIDENTS (Extends Users)
    - incidentId (Clave Primaria)
    - description
    - state (enum: open, inProgress, resolved, closed)
@@ -41,11 +41,11 @@ Relaciones del Esquema de Base de Datos:
    - companyId -> MAINTENANCE_COMPANIES.companyId (Clave Foránea)
    - operatorId -> OPERATORS.operatorId (Clave Foránea)
 
-Resumen de Relaciones:
-- Los usuarios tienen diferentes roles (Propietario, Empresa, Operador)
-- Los propietarios pueden tener múltiples apartamentos
-- Los apartamentos pueden tener múltiples incidentes
-- Las empresas de mantenimiento pueden manejar múltiples incidentes
-- Los operadores trabajan para empresas de mantenimiento y manejan incidentes
-- Cada incidente está asignado a un apartamento, una empresa y un operador
+Summary of Relationships:
+- Users have different roles (Owner, Company, Operator)
+- Owners can have multiple apartments
+- Apartments can have multiple incidents
+- Maintenance companies can handle multiple incidents
+- Operators work for maintenance companies and handle incidents
+- Each incident is assigned to an apartment, a company and an operator
 */

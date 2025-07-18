@@ -1,12 +1,12 @@
-/// Storage repository interface for managing file uploads and downloads
-/// Defines the contract for all storage-related functionality in the application
+// Storage repository interface for managing file uploads and downloads
+// Defines the contract for all storage-related functionality in the application
 abstract class StorageRepository {
-  /// Uploads a file to the storage and returns the file ID
+  // Uploads a file to the storage and returns the file ID
   Future<String> uploadFile(String filePath, String fileName);
   
-  /// Gets the URL for viewing a file using its ID
+  // Gets the URL for viewing a file using its ID
   Future<String> getFileUrl(String fileId);
   
-  /// Deletes a file from the storage using its ID
+  // Deletes a file from the storage using its ID
   Future<void> deleteFile(String fileId);
 }

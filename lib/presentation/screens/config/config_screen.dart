@@ -3,10 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:realstatemanager/confg/theme/app_theme.dart';
 import 'package:realstatemanager/presentation/providers/providers.dart';
 
+// Config screen that allows users to configure the app
+// Provides a list of options for the user to configure the app
 class ConfigScreen extends StatelessWidget {
   static const String name = 'config_screen';
   const ConfigScreen({super.key});
 
+  // Build the screen
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -18,6 +21,8 @@ class ConfigScreen extends StatelessWidget {
   }
 }
 
+// Config screen view that allows users to configure the app
+// Provides a list of options for the user to configure the app
 class _ConfigScreenView extends ConsumerWidget {
   const _ConfigScreenView();
 

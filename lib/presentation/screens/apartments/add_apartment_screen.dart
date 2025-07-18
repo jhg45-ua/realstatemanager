@@ -1,12 +1,16 @@
-import 'package:appwrite/appwrite.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:realstatemanager/domain/models/apartment.dart';
-import 'package:realstatemanager/presentation/controllers/add_apartment_controller.dart';
-import 'package:realstatemanager/presentation/providers/auth_provider.dart';
-import 'package:realstatemanager/presentation/providers/db_provider.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:appwrite/appwrite.dart';
+
+import 'package:realstatemanager/domain/models/apartment.dart';
+import 'package:realstatemanager/presentation/controllers/controllers.dart';
+import 'package:realstatemanager/presentation/providers/auth_provider.dart';
+import 'package:realstatemanager/presentation/providers/db_provider.dart';
+
+// Add apartment screen that allows users to add an apartment
+// Provides a form-based interface for adding an apartment
 class AddApartmentScreen extends ConsumerWidget {
   static const String name = 'add_apartment_screen';
   const AddApartmentScreen({super.key});
@@ -21,6 +25,7 @@ class AddApartmentScreen extends ConsumerWidget {
     final addApartmentState = ref.watch(addApartmentControllerProvider);
     final addApartmentController = ref.read(addApartmentControllerProvider.notifier);
 
+    // Submit the apartment data
     void submit(String ownerId) {
       if (!formKey.currentState!.validate() || selectedRentType == null) return;
       final apartment = Apartment(
@@ -33,6 +38,7 @@ class AddApartmentScreen extends ConsumerWidget {
       addApartmentController.submitApartment(apartment);
     }
 
+    // Build the screen
     return ref.watch(getCurrentUserProvider).when(
       data: (currentUser) {
         if (currentUser.isEmpty) {

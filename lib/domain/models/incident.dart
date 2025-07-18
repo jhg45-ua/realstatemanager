@@ -1,8 +1,8 @@
-/// Enumeration of possible incident states in the system
+// Enumeration of possible incident states in the system
 enum IncidentState { todo, inProgress, done }
 
-/// Incident domain model representing a maintenance or repair request
-/// Links apartments with maintenance companies and operators
+// Incident domain model representing a maintenance or repair request
+// Links apartments with maintenance companies and operators
 class Incident {
   final String incidentId;
   final String description;     // Description of the incident/problem
@@ -26,8 +26,8 @@ class Incident {
     this.imageID = const [],
   });
 
-  /// Factory constructor to create an Incident from JSON data
-  /// Handles various data formats and provides safe defaults
+  // Factory constructor to create an Incident from JSON data
+  // Handles various data formats and provides safe defaults
   factory Incident.fromJson(Map<String, dynamic> json) {
     return Incident(
       incidentId: json['incidentId'] as String? ?? '',
@@ -44,7 +44,7 @@ class Incident {
     );
   }
   
-  /// Helper method to parse image IDs from various formats
+  // Helper method to parse image IDs from various formats
   static List<String> _parseImageIds(dynamic imageIds) {
     if (imageIds == null) return [];
     if (imageIds is List) {
@@ -56,8 +56,8 @@ class Incident {
     return [];
   }
   
-  /// Helper method to extract ID from potentially expanded relations
-  /// Handles both string IDs and object references with $id field
+  // Helper method to extract ID from potentially expanded relations
+  // Handles both string IDs and object references with $id field
   static String _extractId(dynamic value) {
     if (value is Map<String, dynamic>) {
       return value['\$id'] as String? ?? '';
@@ -65,7 +65,7 @@ class Incident {
     return value as String? ?? '';
   }
   
-  /// Helper method to safely parse date values from various formats
+  // Helper method to safely parse date values from various formats
   static DateTime _parseDate(dynamic dateValue) {
     if (dateValue == null) return DateTime.now();
     if (dateValue is DateTime) return dateValue;
@@ -76,7 +76,7 @@ class Incident {
     }
   }
   
-  /// Helper method to safely convert string to IncidentState enum
+  // Helper method to safely convert string to IncidentState enum
   static IncidentState _stateFromString(String value) {
     switch (value.toLowerCase()) {
       case 'todo':
@@ -91,7 +91,7 @@ class Incident {
     }
   }
 
-  /// Converts the Incident instance to a JSON Map
+  // Converts the Incident instance to a JSON Map
   Map<String, dynamic> toJson() {
     return {
       'incidentId': incidentId,
@@ -106,7 +106,7 @@ class Incident {
     };
   }
 
-  // Método copyWith para crear una nueva instancia con valores actualizados
+  // Method to create a new instance with updated values
   Incident copyWith({
     String? incidentId,
     String? description,
@@ -131,10 +131,10 @@ class Incident {
     );
   }
 
-  // Método auxiliar para verificar si el incidente está resuelto
+  // Method to check if the incident is resolved
   bool get isResolved => state == IncidentState.done;
 
-  // Método auxiliar para verificar si el incidente está activo
+  // Method to check if the incident is active
   bool get isActive => state == IncidentState.todo || state == IncidentState.inProgress;
 
   @override
@@ -152,7 +152,7 @@ class Incident {
         _listEquals(other.imageID, imageID);
   }
   
-  /// Helper method to compare lists
+  // Helper method to compare lists
   bool _listEquals(List<String> a, List<String> b) {
     if (a.length != b.length) return false;
     for (int i = 0; i < a.length; i++) {
@@ -174,6 +174,7 @@ class Incident {
         imageID.fold(0, (prev, id) => prev ^ id.hashCode);
   }
 
+  // Returns a string representation of the Incident
   @override
   String toString() {
     return 'Incident(incidentId: $incidentId, description: $description, state: $state, reportDate: $reportDate, resolveDate: $resolveDate, apartmentId: $apartmentId, companyId: $companyId, operatorId: $operatorId, imageID: $imageID)';

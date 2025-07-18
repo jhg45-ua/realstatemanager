@@ -4,16 +4,16 @@ import 'package:realstatemanager/domain/models/models.dart';
 import 'package:realstatemanager/presentation/providers/providers.dart';
 import 'package:flutter/material.dart';
 
-/// Possible states for the login process
+// Possible states for the login process
 enum LoginState { initial, loading, success, error }
 
-/// Provider for the login controller
+// Provider for the login controller
 final loginControllerProvider = StateNotifierProvider<LoginController, LoginControllerState>((ref) {
   return LoginController(ref);
 });
 
-/// State class for the login controller
-/// Manages the current state, error messages, and selected user type
+// State class for the login controller
+// Manages the current state, error messages, and selected user type
 class LoginControllerState {
   final LoginState state;
   final String? errorMessage;
@@ -25,7 +25,7 @@ class LoginControllerState {
     this.selectedUserType,
   });
 
-  /// Creates a copy of the current state with updated values
+  // Creates a copy of the current state with updated values
   LoginControllerState copyWith({
     LoginState? state,
     String? errorMessage,
@@ -41,14 +41,14 @@ class LoginControllerState {
   }
 }
 
-/// Login controller that manages authentication state and operations
+// Login controller that manages authentication state and operations
 class LoginController extends StateNotifier<LoginControllerState> {
   final Ref _ref;
 
   LoginController(this._ref) : super(LoginControllerState());
 
-  /// Handles user type selection change (for Google login)
-  /// Toggles selection if same type is selected again
+  // Handles user type selection change (for Google login)
+  // Toggles selection if same type is selected again
   void onUserTypeChanged(UserType value) {
     final currentSelected = state.selectedUserType;
     if (currentSelected == value) {
@@ -58,8 +58,8 @@ class LoginController extends StateNotifier<LoginControllerState> {
     }
   }
 
-  /// Handles email and password login process
-  /// Returns true if login is successful, false otherwise
+  // Handles email and password login process
+  // Returns true if login is successful, false otherwise
   Future<bool> handleEmailLogin({required String email, required String password}) async {
     if (email.isEmpty || password.isEmpty) {
       loginLogger.warning('Attempt to login with empty fields. Email: $email');
@@ -74,10 +74,10 @@ class LoginController extends StateNotifier<LoginControllerState> {
       final params = LoginParams(email: email, password: password);
       await _ref.read(loginUserProvider(params).future);
       loginLogger.info('Login successful for $email');
-      // Invalida los providers de usuario tras login exitoso
+      // Invalidate the user providers after successful login
       _ref.invalidate(getCurrentUserProvider);
       _ref.invalidate(getUserByIdProvider);
-      // Log extra para ver el usuario autenticado tras login
+      // Log extra to see the user authenticated after login
       final user = await _ref.read(getCurrentUserProvider.future);
       loginLogger.info('Usuario tras login: $user');
       state = state.copyWith(state: LoginState.success, clearError: true);
@@ -89,7 +89,7 @@ class LoginController extends StateNotifier<LoginControllerState> {
     }
   }
 
-  /// Intenta obtener el usuario varias veces tras login con Google
+  // Try to get the user several times after Google login
   Future<Map<String, dynamic>> getUserWithRetry(Ref ref, {int retries = 5, Duration delay = const Duration(seconds: 1)}) async {
     for (int i = 0; i < retries; i++) {
       final userData = await ref.read(getCurrentUserProvider.future);
@@ -101,8 +101,8 @@ class LoginController extends StateNotifier<LoginControllerState> {
     return {};
   }
 
-  /// Handles Google login process including new user flow
-  /// Manages the complete flow including user type selection for new users
+  // Handles Google login process including new user flow
+  // Manages the complete flow including user type selection for new users
   Future<bool> handleGoogleLoginWithFlow({
     required Future<UserType?> Function() onSelectUserType,
     required BuildContext context,
@@ -129,7 +129,7 @@ class LoginController extends StateNotifier<LoginControllerState> {
       }
       final userId = userData['id'];
 
-      // Verificar si el usuario existe en nuestra base de datos personalizada
+      // Check if the user exists in our custom database
       bool userExistsInCustomDB = false;
       try {
         await _ref.read(getUserByIdProvider(userId).future);
@@ -143,13 +143,13 @@ class LoginController extends StateNotifier<LoginControllerState> {
         }
       }
 
-      // Si el usuario ya existe en la DB personalizada, continuar normalmente
+      // If the user already exists in the custom database, continue normally
       if (userExistsInCustomDB) {
         loginLogger.info('Usuario Google ya existe en DB personalizada: $userId');
-        // Invalida los providers de usuario tras login exitoso
+        // Invalidate the user providers after successful login
         _ref.invalidate(getCurrentUserProvider);
         _ref.invalidate(getUserByIdProvider);
-        // Log extra para ver el usuario autenticado tras login
+        // Log extra to see the user authenticated after login
         final user = await _ref.read(getCurrentUserProvider.future);
         loginLogger.info('Usuario tras login (Google): $user');
         state = state.copyWith(state: LoginState.success, clearError: true);
@@ -157,14 +157,14 @@ class LoginController extends StateNotifier<LoginControllerState> {
         return true;
       }
 
-      // Si no existe en la DB personalizada, necesitamos crear el registro
-      // Verificar si es usuario nuevo o existente
+      // If the user does not exist in the custom database, we need to create the record
+      // Check if the user is new or existing
       final isNewUserParams = IsNewUserParams(
         userCreatedAt: userData['createdAt'] ?? DateTime.now().toIso8601String(),
         beforeAuthTime: beforeAuth,
       );
       if (userData['createdAt'] == null) {
-        final msg = 'No se pudo obtener la fecha de creación del usuario tras login con Google. Intenta de nuevo.';
+        final msg = 'Could not get the creation date of the user after Google login. Try again.';
         loginLogger.severe(msg);
         state = state.copyWith(state: LoginState.error, errorMessage: msg);
         if (onError != null) onError(msg);
@@ -172,7 +172,7 @@ class LoginController extends StateNotifier<LoginControllerState> {
       }
       final isNewUser = await _ref.read(isNewUserProvider(isNewUserParams).future);
 
-      // Pedir tipo de usuario (tanto para nuevos como para existentes sin registro en DB)
+      // Request user type (both for new and existing users without a record in the DB)
       final selectedUserType = await onSelectUserType();
       if (selectedUserType == null) {
         loginLogger.warning('Login Google cancelado: tipo de usuario no seleccionado');
@@ -182,12 +182,12 @@ class LoginController extends StateNotifier<LoginControllerState> {
       state = state.copyWith(selectedUserType: selectedUserType);
 
       if (isNewUser) {
-        // Solo para usuarios completamente nuevos: actualizar en Google Auth
+        // Only for completely new users: update in Google Auth
         await _ref.read(loginWithGoogleProvider(selectedUserType.name).future);
-        // Volver a obtener la info del usuario tras el segundo login
+        // Get the user info after the second login
         userData = await _ref.read(getCurrentUserProvider.future);
 
-        // Añadir etiqueta según el tipo de usuario seleccionado
+        // Add label according to the selected user type
         final labelParams = UpdateUserLabelsParams(
           userId: userData['id'],
           labels: [selectedUserType.name],
@@ -195,7 +195,7 @@ class LoginController extends StateNotifier<LoginControllerState> {
         await _ref.read(updateUserLabelsProvider(labelParams).future);
       }
 
-      // Crear el registro en la base de datos personalizada (para nuevos y existentes)
+      // Create the record in the custom database (for new and existing users)
       final newUser = User(
         userId: userData['id'],
         name: userData['name'],
@@ -207,18 +207,18 @@ class LoginController extends StateNotifier<LoginControllerState> {
       );
       await _ref.read(addUserDbProvider(newUser).future);
 
-      loginLogger.info('Usuario Google registrado en DB personalizada: $userId');
-      // Invalida los providers de usuario tras login exitoso
+      loginLogger.info('Google user registered in custom database: $userId');
+      // Invalidate the user providers after successful login
       _ref.invalidate(getCurrentUserProvider);
       _ref.invalidate(getUserByIdProvider);
-      // Log extra para ver el usuario autenticado tras login
+      // Log extra to see the user authenticated after login
       final user = await _ref.read(getCurrentUserProvider.future);
       loginLogger.info('Usuario tras login (Google): $user');
       state = state.copyWith(state: LoginState.success, clearError: true);
       if (onSuccess != null) onSuccess(result['message'] ?? 'Inicio de sesión exitoso');
       return true;
     } catch (error, stack) {
-      loginLogger.severe('Error en login con Google: $error', error, stack);
+      loginLogger.severe('Error in Google login: $error', error, stack);
       state = state.copyWith(state: LoginState.error, errorMessage: error.toString());
       if (onError != null) onError(error.toString());
       return false;

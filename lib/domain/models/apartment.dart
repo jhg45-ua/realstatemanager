@@ -1,4 +1,4 @@
-/// Enumeration of rent types available for apartments
+// Enumeration of rent types available for apartments
 enum RentType {
   longStay,    // Long-term rental
   shortStay,   // Short-term rental
@@ -7,13 +7,13 @@ enum RentType {
   other,       // Other types
 }
 
-/// Apartment domain model representing a rental property
-/// Contains information about the apartment and links to its owner
+// Apartment domain model representing a rental property
+// Contains information about the apartment and links to its owner
 class Apartment {
   final String apartmentId;
   final String nickname;      // Display name for the apartment
   final String address;       // Physical address
-  final RentType rentType;    // Type of rental
+  final RentType rentType;    // Type of rental (longStay, shortStay, temporal, vacation, other)
   final String ownerId;       // Reference to the owner
 
   Apartment({
@@ -24,8 +24,8 @@ class Apartment {
     required this.ownerId,
   });
 
-  /// Factory constructor to create an Apartment from JSON data
-  /// Handles null safety and provides default values
+  // Factory constructor to create an Apartment from JSON data
+  // Handles null safety and provides default values
   factory Apartment.fromJson(Map<String, dynamic> json) {
     return Apartment(
       apartmentId: json['apartmentId'] as String? ?? '',
@@ -36,7 +36,7 @@ class Apartment {
     );
   }
 
-  /// Converts the Apartment instance to a JSON Map
+  // Converts the Apartment instance to a JSON Map
   Map<String, dynamic> toJson() {
     return {
       'apartmentId': apartmentId,
@@ -47,7 +47,7 @@ class Apartment {
     };
   }
 
-  /// Helper method to safely convert string to RentType enum
+  // Helper method to safely convert string to RentType enum
   static RentType _rentTypeFromString(String value) {
     switch (value) {
       case 'longStay':
@@ -65,7 +65,7 @@ class Apartment {
     }
   }
 
-  /// Helper method to convert RentType enum to string
+  // Helper method to convert RentType enum to string
   static String _rentTypeToString(RentType type) {
     switch (type) {
       case RentType.longStay:
@@ -81,8 +81,8 @@ class Apartment {
     }
   }
 
-  /// Creates a new Apartment instance with updated values
-  /// Uses the copyWith pattern for immutable updates
+  // Creates a new Apartment instance with updated values
+  // Uses the copyWith pattern for immutable updates
   Apartment copyWith({
     String? apartmentId,
     String? nickname,
@@ -99,7 +99,7 @@ class Apartment {
     );
   }
 
-  /// Equality operator for Apartment comparison
+  // Equality operator for Apartment comparison
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
@@ -111,7 +111,7 @@ class Apartment {
         other.ownerId == ownerId;
   }
 
-  /// Hash code implementation for proper object comparison
+  // Hash code implementation for proper object comparison
   @override
   int get hashCode {
     return apartmentId.hashCode ^
@@ -121,6 +121,7 @@ class Apartment {
         ownerId.hashCode;
   }
 
+  // Returns a string representation of the Apartment
   @override
   String toString() {
     return 'Apartment(apartmentId: $apartmentId, nickname: $nickname, address: $address, rentType: $rentType, ownerId: $ownerId)';

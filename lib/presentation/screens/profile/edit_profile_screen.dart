@@ -5,11 +5,15 @@ import 'package:go_router/go_router.dart';
 import 'package:realstatemanager/presentation/widgets/widgets.dart';
 import 'package:realstatemanager/presentation/controllers/controllers.dart';
 
+// Edit profile screen that allows users to edit their profile
+// Provides a form-based interface for editing the profile
 class EditProfileScreen extends ConsumerStatefulWidget {
   static const String name = 'edit_profile_screen';
 
+  // Constructor for the edit profile screen
   const EditProfileScreen({super.key});
 
+  // Create the state for the edit profile screen
   @override
   ConsumerState<EditProfileScreen> createState() => _EditProfileScreenState();
 }
@@ -17,6 +21,7 @@ class EditProfileScreen extends ConsumerStatefulWidget {
 class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
 
+  // Initialize the state
   @override
   void initState() {
     super.initState();
@@ -25,12 +30,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     });
   }
 
+  // Build the screen
   @override
   Widget build(BuildContext context) {
     final editController = ref.watch(editProfileControllerProvider);
     final profileController = ref.watch(profileControllerProvider);
 
-    // Inicializar el formulario si no está inicializado y hay datos disponibles
+    // Initialize the form if it is not initialized and there are data available
     if (!editController.isInitialized && profileController.userData != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         editController.initializeForm();
@@ -90,6 +96,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     );
   }
 
+  // Build the user header
   Widget _buildUserHeader(EditProfileController editController) {
     final headerData = editController.getUserHeaderData();
     final avatarInfo = editController.getAvatarInfo();
@@ -158,6 +165,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     );
   }
 
+  // Build the basic info section
   Widget _buildBasicInfoSection() {
     final editController = ref.read(editProfileControllerProvider);
     
@@ -197,6 +205,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     );
   }
 
+  // Build the specific info section
   Widget _buildSpecificInfoSection(EditProfileController editController) {
     final userType = editController.getCurrentUserType();
     
@@ -212,6 +221,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     }
   }
 
+  // Build the owner section
   Widget _buildOwnerSection(EditProfileController editController) {
     return _buildSection(
       title: 'Información del Propietario',
@@ -250,6 +260,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     );
   }
 
+  // Build the company section
   Widget _buildCompanySection(EditProfileController editController) {
     return _buildSection(
       title: 'Información de la Empresa',
@@ -303,6 +314,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     );
   }
 
+  // Build the operator section
   Widget _buildOperatorSection(EditProfileController editController) {
     return _buildSection(
       title: 'Información del Operario',
@@ -325,11 +337,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     );
   }
 
-  Widget _buildSection({
-    required String title,
-    required IconData icon,
-    required List<Widget> children,
-  }) {
+  // Build the section
+  Widget _buildSection({required String title, required IconData icon, required List<Widget> children}) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
@@ -386,6 +395,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     );
   }
 
+  // Build the action buttons
   Widget _buildActionButtons() {
     final editController = ref.watch(editProfileControllerProvider);
     
@@ -451,6 +461,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     );
   }
 
+  // Save the profile
   Future<void> _saveProfile() async {
     if (!_formKey.currentState!.validate()) {
       return;
@@ -472,7 +483,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         ),
       );
       
-      // Volver a la pantalla anterior
+      // Go back to the previous screen
       context.pop();
     } else if (mounted && editController.errorMessage != null) {
       ScaffoldMessenger.of(context).showSnackBar(

@@ -1,9 +1,11 @@
+// MaintenanceCompany domain model representing a maintenance or repair company
+// Contains information about the company and links to its user account
 class MaintenanceCompany {
   final String companyId;
   final String companyName;
   final String address;
   final String phone;
-  final String userId; // Relación con usuarios
+  final String userId; // Reference to the user account
 
   MaintenanceCompany({
     required this.companyId,
@@ -13,7 +15,7 @@ class MaintenanceCompany {
     required this.userId,
   });
 
-  // Constructor factory para crear una MaintenanceCompany desde JSON
+  // Factory constructor to create a MaintenanceCompany from JSON data
   factory MaintenanceCompany.fromJson(Map<String, dynamic> json) {
     return MaintenanceCompany(
       companyId: json['companyId'] as String? ?? '',
@@ -32,7 +34,7 @@ class MaintenanceCompany {
     return value as String? ?? '';
   }
 
-  // Método para convertir una MaintenanceCompany a JSON
+  // Converts the MaintenanceCompany instance to a JSON Map
   Map<String, dynamic> toJson() {
     return {
       'companyId': companyId,
@@ -43,7 +45,7 @@ class MaintenanceCompany {
     };
   }
 
-  // Método copyWith para crear una nueva instancia con valores actualizados
+  // Creates a new instance with updated values
   MaintenanceCompany copyWith({
     String? companyId,
     String? companyName,
@@ -60,6 +62,7 @@ class MaintenanceCompany {
     );
   }
 
+  // Equality operator for MaintenanceCompany comparison
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
@@ -71,6 +74,7 @@ class MaintenanceCompany {
         other.userId == userId;
   }
 
+  // Hash code implementation for proper object comparison
   @override
   int get hashCode {
     return companyId.hashCode ^
@@ -80,6 +84,7 @@ class MaintenanceCompany {
         userId.hashCode;
   }
 
+  // Returns a string representation of the MaintenanceCompany
   @override
   String toString() {
     return 'MaintenanceCompany(companyId: $companyId, companyName: $companyName, address: $address, phone: $phone, userId: $userId)';

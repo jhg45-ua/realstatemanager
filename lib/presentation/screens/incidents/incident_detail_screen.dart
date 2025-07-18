@@ -3,18 +3,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:realstatemanager/domain/models/models.dart';
 import 'package:realstatemanager/presentation/widgets/incident_photo_gallery.dart';
 
+// Incident detail screen that allows users to view the details of an incident
+// Provides a list of options for the user to configure the app
 class IncidentDetailScreen extends ConsumerWidget {
   static const String name = 'incident_detail_screen';
   
   final Incident incident;
   final String apartmentName;
 
+  // Constructor for the incident detail screen
   const IncidentDetailScreen({
     super.key,
     required this.incident,
     required this.apartmentName,
   });
 
+  // Build the screen
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
@@ -51,6 +55,7 @@ class IncidentDetailScreen extends ConsumerWidget {
     );
   }
 
+  // Build the header of the incident detail screen
   Widget _buildHeader() {
     return Card(
       elevation: 3,
@@ -111,6 +116,7 @@ class IncidentDetailScreen extends ConsumerWidget {
     );
   }
 
+  // Build the info card of the incident detail screen
   Widget _buildInfoCard() {
     return Card(
       elevation: 3,
@@ -138,6 +144,7 @@ class IncidentDetailScreen extends ConsumerWidget {
     );
   }
 
+  // Build the detail row of the incident detail screen
   Widget _buildDetailRow(String label, String value) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -168,6 +175,7 @@ class IncidentDetailScreen extends ConsumerWidget {
     );
   }
 
+  // Get the color of the incident status
   Color _getStatusColor(IncidentState state) {
     switch (state) {
       case IncidentState.todo:
@@ -179,6 +187,7 @@ class IncidentDetailScreen extends ConsumerWidget {
     }
   }
 
+  // Get the text of the incident status
   String _getStatusText(IncidentState state) {
     switch (state) {
       case IncidentState.todo:
@@ -190,6 +199,7 @@ class IncidentDetailScreen extends ConsumerWidget {
     }
   }
 
+  // Get the icon of the incident status
   IconData _getStatusIcon(IncidentState state) {
     switch (state) {
       case IncidentState.todo:
@@ -201,6 +211,7 @@ class IncidentDetailScreen extends ConsumerWidget {
     }
   }
 
+  // Format the date of the incident
   String _formatDate(DateTime date) {
     return '${date.day}/${date.month}/${date.year} ${date.hour}:${date.minute.toString().padLeft(2, '0')}';
   }

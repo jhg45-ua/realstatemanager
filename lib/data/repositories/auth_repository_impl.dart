@@ -5,7 +5,7 @@ import 'package:logging/logging.dart';
 import 'package:realstatemanager/confg/logging_config.dart';
 import 'package:realstatemanager/domain/repositories/auth_repository.dart';
 
-/// Simplified implementation of the authentication repository using Appwrite
+// Simplified implementation of the authentication repository using Appwrite
 class AuthRepositoryImpl implements AuthRepository {
   static final Logger _logger = LoggingConfig.getLogger('AuthRepositoryImpl');
   final Account account;
@@ -14,7 +14,7 @@ class AuthRepositoryImpl implements AuthRepository {
   
   // ==================== CORE AUTH OPERATIONS ====================
   
-  /// Executes authentication operations with unified error handling
+  // Executes authentication operations with unified error handling
   Future<T> _execute<T>(String operation, Future<T> Function() authOperation) async {
     try {
       _logger.info('[AUTH] Starting operation: $operation');
@@ -29,7 +29,7 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
   
-  /// Creates a session and handles email verification
+  // Creates a session and handles email verification
   Future<String> _createSessionWithVerification(String email, String password) async {
     await _cleanupExistingSession();
     final session = await account.createEmailPasswordSession(email: email, password: password);
@@ -41,7 +41,7 @@ class AuthRepositoryImpl implements AuthRepository {
     return 'Session started successfully: ${session.$id}';
   }
   
-  /// Cleans up existing sessions before creating a new one
+  // Cleans up existing sessions before creating a new one
   Future<void> _cleanupExistingSession() async {
     try {
       final session = await account.getSession(sessionId: 'current');
@@ -53,7 +53,7 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
   
-  /// Creates a user and session in one operation
+  // Creates a user and session in one operation
   Future<Map<String, String>> _createUserAndSession(String email, String password, String name) async {
     final userId = ID.unique();
     final result = await account.create(userId: userId, email: email, password: password, name: name);
@@ -86,7 +86,7 @@ class AuthRepositoryImpl implements AuthRepository {
     bool sessionDeleted = false;
     
     try {
-      // 1. Intentar eliminar la sesión actual
+      // 1. Try to delete the current session
       _logger.info('Attempting to delete current session...');
       await account.deleteSession(sessionId: 'current');
       sessionDeleted = true;
@@ -94,7 +94,7 @@ class AuthRepositoryImpl implements AuthRepository {
     } catch (e) {
       _logger.warning('Failed to delete current session: $e');
       
-      // 2. Si falla, intentar eliminar todas las sesiones
+      // 2. If it fails, try to delete all sessions
       try {
         _logger.info('Attempting to delete all sessions...');
         await account.deleteSessions();
@@ -103,7 +103,7 @@ class AuthRepositoryImpl implements AuthRepository {
       } catch (e2) {
         _logger.warning('Failed to delete all sessions: $e2');
         
-        // 3. Como último recurso, verificar si hay sesiones activas
+        // 3. As a last resort, check if there are active sessions
         try {
           _logger.info('Checking for active sessions...');
           final sessions = await account.listSessions();
@@ -112,7 +112,7 @@ class AuthRepositoryImpl implements AuthRepository {
             sessionDeleted = true;
           } else {
             _logger.warning('Active sessions still exist: ${sessions.sessions.length}');
-            // Intentar eliminar cada sesión individualmente
+            // Try to delete each session individually
             for (final session in sessions.sessions) {
               try {
                 await account.deleteSession(sessionId: session.$id);
@@ -125,7 +125,7 @@ class AuthRepositoryImpl implements AuthRepository {
           }
         } catch (e3) {
           _logger.warning('Failed to list sessions: $e3');
-          // Asumir que no hay sesiones si no podemos listarlas
+          // Assume there are no sessions if we can't list them
           sessionDeleted = true;
         }
       }
@@ -166,9 +166,8 @@ class AuthRepositoryImpl implements AuthRepository {
     });
 
   @override
-  Future<void> createEmailVerification() => 
-    _execute('create email verification', () => 
-      account.createVerification(url: 'https://fixflats.tech'));
+  Future<void> createEmailVerification() => _execute('create email verification', () => 
+    account.createVerification(url: 'https://fixflats.tech'));
 
   @override
   Future<void> updateEmailVerification({required String userId, required String secret}) => 
@@ -188,14 +187,14 @@ class AuthRepositoryImpl implements AuthRepository {
       };
     } on AppwriteException catch (e) {
       if (e.code == 401 || (e.message?.contains('missing scope') ?? false)) {
-        // Usuario no autenticado, devolver mapa vacío
+        // User not authenticated, return empty map
         return {};
       }
       rethrow;
     }
   });
 
-  /// Checks if the current session is valid
+  // Checks if the current session is valid
   Future<bool> isSessionValid() async {
     try {
       await account.get();

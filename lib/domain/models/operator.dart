@@ -1,8 +1,10 @@
+// Operator domain model representing a maintenance operator
+// Contains information about the operator and links to its user account and maintenance company
 class Operator {
   final String operatorId;
   final String phone;
-  final String userId; // Relación con usuarios
-  final String companyId; // Relación con empresas de mantenimiento
+  final String userId; // Reference to the user account
+  final String companyId; // Reference to the maintenance company
 
   Operator({
     required this.operatorId,
@@ -11,7 +13,7 @@ class Operator {
     required this.companyId,
   });
 
-  // Constructor factory para crear un Operator desde JSON
+  // Factory constructor to create an Operator from JSON data
   factory Operator.fromJson(Map<String, dynamic> json) {
     return Operator(
       operatorId: json['operatorId'] as String? ?? '',
@@ -29,7 +31,7 @@ class Operator {
     return value as String? ?? '';
   }
 
-  // Método para convertir un Operator a JSON
+  // Converts the Operator instance to a JSON Map
   Map<String, dynamic> toJson() {
     return {
       'operatorId': operatorId,
@@ -39,7 +41,7 @@ class Operator {
     };
   }
 
-  // Método copyWith para crear una nueva instancia con valores actualizados
+  // Creates a new instance with updated values
   Operator copyWith({
     String? operatorId,
     String? phone,
@@ -54,6 +56,7 @@ class Operator {
     );
   }
 
+  // Equality operator for Operator comparison
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
@@ -64,6 +67,7 @@ class Operator {
         other.companyId == companyId;
   }
 
+  // Hash code implementation for proper object comparison
   @override
   int get hashCode {
     return operatorId.hashCode ^
@@ -72,6 +76,7 @@ class Operator {
         companyId.hashCode;
   }
 
+  // Returns a string representation of the Operator
   @override
   String toString() {
     return 'Operator(operatorId: $operatorId, phone: $phone, userId: $userId, companyId: $companyId)';

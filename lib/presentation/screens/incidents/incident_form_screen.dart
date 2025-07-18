@@ -5,6 +5,8 @@ import 'package:realstatemanager/presentation/controllers/controllers.dart';
 import 'package:realstatemanager/presentation/providers/apartments_provider.dart';
 import 'package:image_picker/image_picker.dart';
 
+// Incident form screen that allows users to report an incident
+// Provides a form-based interface for reporting an incident
 class IncidentFormScreen extends ConsumerStatefulWidget {
   static const String name = 'incident_form_screen';
 
@@ -18,15 +20,15 @@ class _IncidentFormScreenState extends ConsumerState<IncidentFormScreen> {
   final _formKey = GlobalKey<FormState>();
   final _descriptionController = TextEditingController();
   
-  // Lista de fotos adjuntas
+  // List of attached photos
   List<String> uploadedPhotos = [];
   
-  // Valores seleccionados
+  // Selected values
   String? selectedApartment;
   String? selectedCompany;
   String? selectedOperator;
 
-  // Opciones temporales (en el futuro se cargarán desde la base de datos)
+  // Temporary options (in the future they will be loaded from the database)
   final List<Map<String, String>> companies = [
     {'id': '1', 'name': 'Empresa Mantenimiento A'},
     {'id': '2', 'name': 'Empresa Mantenimiento B'},
@@ -37,12 +39,14 @@ class _IncidentFormScreenState extends ConsumerState<IncidentFormScreen> {
     {'id': '3', 'name': 'Operador Carlos'},
   ];
 
+  // Dispose the controllers
   @override
   void dispose() {
     _descriptionController.dispose();
     super.dispose();
   }
 
+  // Submit the report
   void _submitReport() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -67,6 +71,7 @@ class _IncidentFormScreenState extends ConsumerState<IncidentFormScreen> {
     }
   }
 
+  // Reset the form
   void _resetForm() {
     _descriptionController.clear();
     setState(() {
@@ -77,6 +82,7 @@ class _IncidentFormScreenState extends ConsumerState<IncidentFormScreen> {
     });
   }
 
+  // Build the screen
   @override
   Widget build(BuildContext context) {
     final incidentState = ref.watch(incidentControllerProvider);
@@ -93,7 +99,7 @@ class _IncidentFormScreenState extends ConsumerState<IncidentFormScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Descripción del incidente
+                  // Incident description
                   Text(
                     'Descripción del incidente',
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
@@ -119,14 +125,14 @@ class _IncidentFormScreenState extends ConsumerState<IncidentFormScreen> {
                   
                   const SizedBox(height: 20),
                   
-                  // Selector de fotos
+                  // Photo selector
                   Text(
                     'Fotos adjuntas',
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
                   
-                  // Botón para agregar fotos
+                  // Button to add photos
                   OutlinedButton.icon(
                     onPressed: _pickImages,
                     icon: const Icon(Icons.camera_alt),
@@ -138,7 +144,7 @@ class _IncidentFormScreenState extends ConsumerState<IncidentFormScreen> {
                     ),
                   ),
                   
-                  // Lista de fotos seleccionadas
+                  // Selected photos list
                   if (uploadedPhotos.isNotEmpty) ...[
                     const SizedBox(height: 12),
                     Container(
@@ -222,7 +228,7 @@ class _IncidentFormScreenState extends ConsumerState<IncidentFormScreen> {
                   
                   const SizedBox(height: 20),
                   
-                  // Apartamento
+                  // Apartment
                   Text(
                     'Apartamento',
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
@@ -381,7 +387,7 @@ class _IncidentFormScreenState extends ConsumerState<IncidentFormScreen> {
                   
                   const SizedBox(height: 30),
                   
-                  // Botón de envío
+                  // Send button
                   SizedBox(
                     width: double.infinity,
                     height: 50,
@@ -418,7 +424,7 @@ class _IncidentFormScreenState extends ConsumerState<IncidentFormScreen> {
     );
   }
 
-  // Método para seleccionar imágenes
+  // Method to select images
   Future<void> _pickImages() async {
     final ImagePicker picker = ImagePicker();
     final List<XFile> images = await picker.pickMultiImage();

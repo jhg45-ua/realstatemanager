@@ -6,25 +6,32 @@ import 'package:realstatemanager/presentation/widgets/widgets.dart';
 import 'package:realstatemanager/presentation/providers/auth_provider.dart';
 import 'package:realstatemanager/presentation/controllers/controllers.dart';
 
+// Profile screen that allows users to view their profile
+// Provides a list of options for the user to configure the app
 class ProfileScreen extends ConsumerStatefulWidget {
   static const String name = 'profile_screen';
 
+  // Constructor for the profile screen
   const ProfileScreen({super.key});
 
+  // Create the state for the profile screen
   @override
   ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+
+  // Initialize the state
   @override
   void initState() {
     super.initState();
-    // Cargar datos al inicializar
+    // Load data when initializing
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(profileControllerProvider).loadUserData();
     });
   }
 
+  // Build the screen
   @override
   Widget build(BuildContext context) {
     final getCurrentUser = ref.watch(getCurrentUserProvider);
@@ -60,6 +67,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
+  // Build the error state
   Widget _buildErrorState(VoidCallback onRetry) {
     return Center(
       child: Column(
@@ -78,6 +86,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
+  // Build the profile content
   Widget _buildProfileContent(ProfileController controller) {
     if (controller.isLoading) {
       return _buildLoadingState();
@@ -90,15 +99,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     return SingleChildScrollView(
       child: Column(
         children: [
-          // Header con avatar y información principal
+          // Header with avatar and main information
           _buildProfileHeader(controller),
           
-          // Contenido principal
+          // Main content
           Padding(
             padding: const EdgeInsets.all(20),
             child: Column(
               children: [
-                // Información del usuario principal
+                // Main user information
                 _buildDataSection(
                   title: 'Información Personal',
                   data: controller.getBasicUserData(),
@@ -115,7 +124,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 
                 const SizedBox(height: 20),
                 
-                // Información específica según el tipo de usuario
+                // Specific information according to the user type
                 if (controller.specificUserData != null)
                   _buildDataSection(
                     title: controller.getSpecificDataTitle(),
@@ -133,7 +142,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 
                 const SizedBox(height: 20),
                 
-                // Acciones rápidas
+                // Quick actions
                 _buildQuickActions(controller),
               ],
             ),
@@ -143,6 +152,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
+  // Build the loading state
   Widget _buildLoadingState() {
     return Center(
       child: Column(
@@ -164,6 +174,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
+  // Build the error content
   Widget _buildErrorContent(ProfileController controller) {
     return Center(
       child: Container(
@@ -225,6 +236,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
+  // Build the profile header
   Widget _buildProfileHeader(ProfileController controller) {
     final userName = controller.userData?['name'] ?? 'Usuario';
     final userEmail = controller.userData?['email'] ?? '';
@@ -251,7 +263,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
           child: Column(
             children: [
-              // Avatar
+              // User avatar
               Container(
                 width: 100,
                 height: 100,
@@ -275,7 +287,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               
               const SizedBox(height: 16),
               
-              // Nombre
+              // Name
               Text(
                 userName,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
@@ -299,7 +311,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               
               const SizedBox(height: 8),
               
-              // Tipo de usuario
+              // User type
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                 decoration: BoxDecoration(
@@ -325,6 +337,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
+  // Build the data section
   Widget _buildDataSection({required String title, required Map<String, dynamic> data, required IconData icon, required Gradient gradient}) {
     return Container(
       width: double.infinity,
@@ -347,7 +360,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header de la sección
+            // Section header
             Row(
               children: [
                 Container(
@@ -377,7 +390,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             
             const SizedBox(height: 20),
             
-            // Datos
+            // Data
             ...data.entries.map((entry) => _buildDataRow(entry.key, entry.value)),
           ],
         ),
@@ -385,13 +398,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
+  // Build the data row
   Widget _buildDataRow(String key, dynamic value) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Ícono indicativo
+          // Indicative icon
           Container(
             margin: const EdgeInsets.only(top: 2),
             width: 6,
@@ -404,7 +418,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           
           const SizedBox(width: 12),
           
-          // Contenido
+          // Content
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -433,6 +447,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
+  // Build the quick actions
   Widget _buildQuickActions(ProfileController controller) {
     return Container(
       width: double.infinity,
@@ -480,7 +495,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           
           const SizedBox(height: 20),
           
-          // Botones de acción
+          // Action buttons
           Row(
             children: [
               Expanded(
@@ -509,6 +524,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
+  // Build the action button
   Widget _buildActionButton({required IconData icon, required String label, required VoidCallback onTap}) {
     return Material(
       color: Colors.transparent,

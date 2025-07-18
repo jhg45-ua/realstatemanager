@@ -1,19 +1,17 @@
 import 'package:realstatemanager/domain/repositories/auth_repository.dart';
 
-/// Caso de uso para comprobar si un usuario es nuevo
+// Use case for checking if a user is new
+// This use case is responsible for checking if a user is new based on their creation date
+// It takes the user creation date and a timestamp before authentication as input
+// It returns true if the user is new, false otherwise
 class IsNewUser {
   final AuthRepository repository;
 
   IsNewUser(this.repository);
 
-  /// Comprueba si un usuario es nuevo basado en su fecha de creación
-  /// @param userCreatedAt Fecha de creación del usuario (formato ISO)
-  /// @param beforeAuthTime Marca de tiempo antes de la autenticación
-  /// @return true si el usuario es nuevo, false en caso contrario
-  Future<bool> call({
-    required String userCreatedAt,
-    required DateTime beforeAuthTime,
-  }) async {
+  // Checks if a user is new based on their creation date
+  // Returns true if the user is new, false otherwise
+  Future<bool> call({required String userCreatedAt, required DateTime beforeAuthTime}) async {
     return await repository.isNewUser(userCreatedAt, beforeAuthTime);
   }
 } 
