@@ -174,6 +174,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       // Limpiar el estado del controlador de incidencias
       ref.read(incidentControllerProvider.notifier).clearIncidents();
       
+      // Invalidar providers relacionados con el usuario y sus datos (simplificado)
+      ref.invalidate(getCurrentUserProvider);
+      ref.invalidate(getUserByIdProvider);
+      ref.invalidate(incidentControllerProvider);
+      ref.invalidate(profileControllerProvider);
+      // Si ves datos viejos tras login, vuelve a añadir los otros providers
+      
       // Hacer logout completo y explícito en Appwrite
       await ref.read(authRepositoryProvider).logout();
       
@@ -228,6 +235,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       
       ref.read(incidentControllerProvider.notifier).clearIncidents();
       
+      // Invalidar providers relacionados con el usuario y sus datos
+      ref.invalidate(getCurrentUserProvider);
+      ref.invalidate(getUserByIdProvider);
+      ref.invalidate(getOwnerByIdProvider);
+      ref.invalidate(getCompanyByIdProvider);
+      ref.invalidate(getOperatorByIdProvider);
+      ref.invalidate(incidentControllerProvider);
+      ref.invalidate(profileControllerProvider);
+      // Si tienes más providers relacionados con datos de usuario, agrégalos aquí
+      
       // Logout completo y explícito
       await ref.read(authRepositoryProvider).logout();
       
@@ -259,7 +276,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Scaffold(
       appBar: CustomAppbar(
         title: userAsyncValue.when(
-          data: (userData) => 'Bienvenido/a: ${userData['name'] ?? 'Usuario'}',
+          data: (userData) {
+            if (userData.isEmpty) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                context.go('/login');
+              });
+              return '';
+            }
+            return 'Bienvenido/a: ${userData['name'] ?? 'Usuario'}';
+          },
           loading: () => 'Cargando...',
           error: (_, __) => 'Error',
         ),
@@ -277,10 +302,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ],
       ),
 
-      body: _buildBody(incidentState),
+      body: userAsyncValue.when(
+        data: (userData) {
+          if (userData.isEmpty) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              context.go('/login');
+            });
+            return const SizedBox.shrink();
+          }
+          return _buildBody(incidentState);
+        },
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (_, __) => const Center(child: Text('Error al cargar usuario')),
+      ),
       
       floatingActionButton: FloatingActionButton(
-        onPressed: () => context.push('/incidents'),
+        onPressed: () => context.push('/incident-form'),
         tooltip: 'Reportar Incidencia',
         child: const Icon(Icons.add),
       ),

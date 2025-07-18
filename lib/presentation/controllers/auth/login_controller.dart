@@ -74,6 +74,12 @@ class LoginController extends StateNotifier<LoginControllerState> {
       final params = LoginParams(email: email, password: password);
       await _ref.read(loginUserProvider(params).future);
       loginLogger.info('Login successful for $email');
+      // Invalida los providers de usuario tras login exitoso
+      _ref.invalidate(getCurrentUserProvider);
+      _ref.invalidate(getUserByIdProvider);
+      // Log extra para ver el usuario autenticado tras login
+      final user = await _ref.read(getCurrentUserProvider.future);
+      loginLogger.info('Usuario tras login: $user');
       state = state.copyWith(state: LoginState.success, clearError: true);
       return true;
     } catch (error, stack) {
@@ -81,6 +87,18 @@ class LoginController extends StateNotifier<LoginControllerState> {
       state = state.copyWith(state: LoginState.error, errorMessage: error.toString());
       return false;
     }
+  }
+
+  /// Intenta obtener el usuario varias veces tras login con Google
+  Future<Map<String, dynamic>> getUserWithRetry(Ref ref, {int retries = 5, Duration delay = const Duration(seconds: 1)}) async {
+    for (int i = 0; i < retries; i++) {
+      final userData = await ref.read(getCurrentUserProvider.future);
+      if (userData['id'] != null && userData['id'].toString().isNotEmpty) {
+        return userData;
+      }
+      await Future.delayed(delay);
+    }
+    return {};
   }
 
   /// Handles Google login process including new user flow
@@ -100,8 +118,15 @@ class LoginController extends StateNotifier<LoginControllerState> {
       // First attempt Google login without user type
       final result = await _ref.read(loginWithGoogleProvider('').future);
 
-      // Get current user information
-      var userData = await _ref.read(getCurrentUserProvider.future);
+      // Get current user information (con retry)
+      var userData = await getUserWithRetry(_ref);
+      if (userData['id'] == null || userData['id'].toString().isEmpty) {
+        final msg = 'No se pudo obtener el ID del usuario tras login con Google. Intenta de nuevo.';
+        loginLogger.severe(msg);
+        state = state.copyWith(state: LoginState.error, errorMessage: msg);
+        if (onError != null) onError(msg);
+        return false;
+      }
       final userId = userData['id'];
 
       // Verificar si el usuario existe en nuestra base de datos personalizada
@@ -121,6 +146,12 @@ class LoginController extends StateNotifier<LoginControllerState> {
       // Si el usuario ya existe en la DB personalizada, continuar normalmente
       if (userExistsInCustomDB) {
         loginLogger.info('Usuario Google ya existe en DB personalizada: $userId');
+        // Invalida los providers de usuario tras login exitoso
+        _ref.invalidate(getCurrentUserProvider);
+        _ref.invalidate(getUserByIdProvider);
+        // Log extra para ver el usuario autenticado tras login
+        final user = await _ref.read(getCurrentUserProvider.future);
+        loginLogger.info('Usuario tras login (Google): $user');
         state = state.copyWith(state: LoginState.success, clearError: true);
         if (onSuccess != null) onSuccess(result['message'] ?? 'Inicio de sesión exitoso');
         return true;
@@ -132,6 +163,13 @@ class LoginController extends StateNotifier<LoginControllerState> {
         userCreatedAt: userData['createdAt'] ?? DateTime.now().toIso8601String(),
         beforeAuthTime: beforeAuth,
       );
+      if (userData['createdAt'] == null) {
+        final msg = 'No se pudo obtener la fecha de creación del usuario tras login con Google. Intenta de nuevo.';
+        loginLogger.severe(msg);
+        state = state.copyWith(state: LoginState.error, errorMessage: msg);
+        if (onError != null) onError(msg);
+        return false;
+      }
       final isNewUser = await _ref.read(isNewUserProvider(isNewUserParams).future);
 
       // Pedir tipo de usuario (tanto para nuevos como para existentes sin registro en DB)
@@ -170,6 +208,12 @@ class LoginController extends StateNotifier<LoginControllerState> {
       await _ref.read(addUserDbProvider(newUser).future);
 
       loginLogger.info('Usuario Google registrado en DB personalizada: $userId');
+      // Invalida los providers de usuario tras login exitoso
+      _ref.invalidate(getCurrentUserProvider);
+      _ref.invalidate(getUserByIdProvider);
+      // Log extra para ver el usuario autenticado tras login
+      final user = await _ref.read(getCurrentUserProvider.future);
+      loginLogger.info('Usuario tras login (Google): $user');
       state = state.copyWith(state: LoginState.success, clearError: true);
       if (onSuccess != null) onSuccess(result['message'] ?? 'Inicio de sesión exitoso');
       return true;

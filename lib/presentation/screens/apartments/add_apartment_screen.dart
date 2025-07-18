@@ -5,6 +5,7 @@ import 'package:realstatemanager/domain/models/apartment.dart';
 import 'package:realstatemanager/presentation/controllers/add_apartment_controller.dart';
 import 'package:realstatemanager/presentation/providers/auth_provider.dart';
 import 'package:realstatemanager/presentation/providers/db_provider.dart';
+import 'package:go_router/go_router.dart';
 
 class AddApartmentScreen extends ConsumerWidget {
   static const String name = 'add_apartment_screen';
@@ -34,6 +35,12 @@ class AddApartmentScreen extends ConsumerWidget {
 
     return ref.watch(getCurrentUserProvider).when(
       data: (currentUser) {
+        if (currentUser.isEmpty) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            context.go('/login');
+          });
+          return const SizedBox.shrink();
+        }
         final userId = currentUser['id'] as String;
         return ref.watch(getOwnerByIdProvider(userId)).when(
           data: (ownerData) {

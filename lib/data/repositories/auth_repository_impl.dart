@@ -177,14 +177,22 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Map<String, dynamic>> getCurrentUser() => _execute('get current user', () async {
-    final user = await account.get();
-    return {
-      'id': user.$id,
-      'name': user.name,
-      'email': user.email,
-      'emailVerification': user.emailVerification,
-      'createdAt': user.$createdAt,
-    };
+    try {
+      final user = await account.get();
+      return {
+        'id': user.$id,
+        'name': user.name,
+        'email': user.email,
+        'emailVerification': user.emailVerification,
+        'createdAt': user.$createdAt,
+      };
+    } on AppwriteException catch (e) {
+      if (e.code == 401 || (e.message?.contains('missing scope') ?? false)) {
+        // Usuario no autenticado, devolver mapa vacío
+        return {};
+      }
+      rethrow;
+    }
   });
 
   /// Checks if the current session is valid

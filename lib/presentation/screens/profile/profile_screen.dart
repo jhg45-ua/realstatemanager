@@ -41,7 +41,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       extendBodyBehindAppBar: true,
       body: UnfocusOnTap(
         child: getCurrentUser.when(
-          data: (currentUser) => _buildProfileContent(profileController),
+          data: (currentUser) {
+            if (currentUser.isEmpty) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                context.go('/login');
+              });
+              return const SizedBox.shrink();
+            }
+            return _buildProfileContent(profileController);
+          },
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (error, stackTrace) => _buildErrorState(() {
             ref.invalidate(getCurrentUserProvider);

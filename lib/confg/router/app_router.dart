@@ -46,7 +46,7 @@ final appRouter = GoRouter(
     // Incident management routes
     GoRoute(
       name: IncidentFormScreen.name,
-      path: '/incidents',
+      path: '/incident-form',
       builder:(context, state) => IncidentFormScreen(),
     ),
     GoRoute(
