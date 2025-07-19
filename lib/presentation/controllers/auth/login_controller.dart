@@ -74,9 +74,8 @@ class LoginController extends StateNotifier<LoginControllerState> {
       final params = LoginParams(email: email, password: password);
       await _ref.read(loginUserProvider(params).future);
       loginLogger.info('Login successful for $email');
-      // Invalidate the user providers after successful login
-      _ref.invalidate(getCurrentUserProvider);
-      _ref.invalidate(getUserByIdProvider);
+      // Use centralized cleanup service after successful login
+      _ref.read(stateCleanupServiceProvider).cleanupAfterLogin(reason: 'email login');
       // Log extra to see the user authenticated after login
       final user = await _ref.read(getCurrentUserProvider.future);
       loginLogger.info('Usuario tras login: $user');
@@ -146,9 +145,8 @@ class LoginController extends StateNotifier<LoginControllerState> {
       // If the user already exists in the custom database, continue normally
       if (userExistsInCustomDB) {
         loginLogger.info('Usuario Google ya existe en DB personalizada: $userId');
-        // Invalidate the user providers after successful login
-        _ref.invalidate(getCurrentUserProvider);
-        _ref.invalidate(getUserByIdProvider);
+        // Use centralized cleanup service after successful login
+        _ref.read(stateCleanupServiceProvider).cleanupAfterLogin(reason: 'google login existing user');
         // Log extra to see the user authenticated after login
         final user = await _ref.read(getCurrentUserProvider.future);
         loginLogger.info('Usuario tras login (Google): $user');
@@ -208,9 +206,8 @@ class LoginController extends StateNotifier<LoginControllerState> {
       await _ref.read(addUserDbProvider(newUser).future);
 
       loginLogger.info('Google user registered in custom database: $userId');
-      // Invalidate the user providers after successful login
-      _ref.invalidate(getCurrentUserProvider);
-      _ref.invalidate(getUserByIdProvider);
+      // Use centralized cleanup service after successful login
+      _ref.read(stateCleanupServiceProvider).cleanupAfterLogin(reason: 'google login new user');
       // Log extra to see the user authenticated after login
       final user = await _ref.read(getCurrentUserProvider.future);
       loginLogger.info('Usuario tras login (Google): $user');

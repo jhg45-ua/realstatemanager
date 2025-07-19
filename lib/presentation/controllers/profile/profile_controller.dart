@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'logging_config_profile_controllers.dart';
 import 'package:logging/logging.dart';
-import 'package:realstatemanager/presentation/providers/auth_provider.dart';
-import 'package:realstatemanager/presentation/providers/db_provider.dart';
+import 'package:realstatemanager/presentation/providers/providers.dart';
 
 class ProfileController extends ChangeNotifier {
   final Ref _ref;
@@ -44,11 +43,8 @@ class ProfileController extends ChangeNotifier {
         _logger.info('Usuario cambió, limpiando datos anteriores. Nuevo ID: $userIdString');
         _clearUserData();
         _currentUserId = userIdString;
-        // Invalidar los providers de datos del usuario anterior
-        _ref.invalidate(getUserByIdProvider);
-        _ref.invalidate(getOwnerByIdProvider);
-        _ref.invalidate(getCompanyByIdProvider);
-        _ref.invalidate(getOperatorByIdProvider);
+        // Use centralized cleanup service for profile data
+        _ref.read(stateCleanupServiceProvider).cleanupProfileData(reason: 'user change');
       }
       // Obtenemos los datos completos de la base de datos
       final userDbData = await _ref.read(getUserByIdProvider(userIdString).future);
@@ -350,11 +346,8 @@ class ProfileController extends ChangeNotifier {
         }
       }
 
-      // Invalidar los providers para refrescar los datos desde la BD
-      _ref.invalidate(getUserByIdProvider);
-      _ref.invalidate(getOwnerByIdProvider);
-      _ref.invalidate(getCompanyByIdProvider);
-      _ref.invalidate(getOperatorByIdProvider);
+      // Use centralized cleanup service for profile data
+      _ref.read(stateCleanupServiceProvider).cleanupProfileData(reason: 'profile update');
 
       _setLoading(false);
       notifyListeners();

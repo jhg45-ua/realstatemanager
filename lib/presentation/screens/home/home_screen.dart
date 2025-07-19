@@ -8,11 +8,9 @@ import 'package:go_router/go_router.dart';
 
 import 'package:realstatemanager/confg/logging_config.dart';
 import 'package:realstatemanager/domain/models/models.dart';
-import 'package:realstatemanager/presentation/providers/auth_provider.dart';
-import 'package:realstatemanager/presentation/providers/db_provider.dart';
+import 'package:realstatemanager/presentation/providers/providers.dart';
 import 'package:realstatemanager/presentation/controllers/controllers.dart';
 import 'package:realstatemanager/presentation/widgets/widgets.dart';
-import 'package:realstatemanager/presentation/widgets/missing_user_type_dialog.dart';
 
 // Home screen that allows users to view their incidents
 // Provides a list of incidents and a floating action button to report an incident
@@ -174,15 +172,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         });
       }
       
-      // Clear the incident controller state
-      ref.read(incidentControllerProvider.notifier).clearIncidents();
-      
-      // Invalidate providers related to the user and their data (simplified)
-      ref.invalidate(getCurrentUserProvider);
-      ref.invalidate(getUserByIdProvider);
-      ref.invalidate(incidentControllerProvider);
-      ref.invalidate(profileControllerProvider);
-      // If you see old data after login, add the other providers again
+      // Use centralized cleanup service
+      await ref.read(stateCleanupServiceProvider).fullCleanup(reason: 'manual logout');
       
       // Complete and explicit logout in Appwrite
       await ref.read(authRepositoryProvider).logout();
@@ -236,17 +227,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         });
       }
       
-      ref.read(incidentControllerProvider.notifier).clearIncidents();
-      
-      // Invalidate providers related to the user and their data
-      ref.invalidate(getCurrentUserProvider);
-      ref.invalidate(getUserByIdProvider);
-      ref.invalidate(getOwnerByIdProvider);
-      ref.invalidate(getCompanyByIdProvider);
-      ref.invalidate(getOperatorByIdProvider);
-      ref.invalidate(incidentControllerProvider);
-      ref.invalidate(profileControllerProvider);
-      // If you have more providers related to user data, add them here
+      // Use centralized cleanup service
+      await ref.read(stateCleanupServiceProvider).fullCleanup(reason: 'automatic logout');
       
       // Complete and explicit logout
       await ref.read(authRepositoryProvider).logout();

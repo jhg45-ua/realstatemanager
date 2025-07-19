@@ -35,7 +35,7 @@ class AuthRepositoryImpl implements AuthRepository {
     final session = await account.createEmailPasswordSession(email: email, password: password);
     final user = await account.get();
     if (!user.emailVerification) {
-      await account.createVerification(url: 'https://fixflats.tech');
+      await account.createVerification(url: 'https://fixflats.appwrite.network');
       throw Exception('email_not_verified');
     }
     return 'Session started successfully: ${session.$id}';
@@ -58,7 +58,7 @@ class AuthRepositoryImpl implements AuthRepository {
     final userId = ID.unique();
     final result = await account.create(userId: userId, email: email, password: password, name: name);
     await account.createEmailPasswordSession(email: email, password: password);
-    await account.createVerification(url: 'https://fixflats.tech');
+    await account.createVerification(url: 'https://fixflats.appwrite.network');
     return {
       'userId': userId,
       'message': 'User created successfully: ${result.email}'
@@ -167,7 +167,7 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> createEmailVerification() => _execute('create email verification', () => 
-    account.createVerification(url: 'https://fixflats.tech'));
+    account.createVerification(url: 'https://fixflats.appwrite.network'));
 
   @override
   Future<void> updateEmailVerification({required String userId, required String secret}) => 

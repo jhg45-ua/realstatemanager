@@ -42,7 +42,8 @@ class StorageRepositoryImpl implements StorageRepository {
   @override
   Future<String> getFileUrl(String fileId) => _execute('getFileUrl', () async {
     // Construct the direct URL for the image using AppwriteConstants
-    final url = '$AppwriteConstants.endpoint/storage/buckets/$AppwriteConstants.incidentsImagesId/files/$fileId/view?project=$AppwriteConstants.projectId';
+    // Format: https://[endpoint]/storage/buckets/[bucketId]/files/[fileId]/view?project=[projectId]
+    final url = '${AppwriteConstants.endpoint}/storage/buckets/${AppwriteConstants.incidentsImagesId}/files/$fileId/view?project=${AppwriteConstants.projectId}';
     _logger.info('[STORAGE] File URL: $url');
     return url;
   });

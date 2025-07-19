@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:realstatemanager/presentation/widgets/widgets.dart';
 import 'package:realstatemanager/presentation/controllers/controllers.dart';
 import 'package:realstatemanager/presentation/providers/apartments_provider.dart';
@@ -86,7 +87,7 @@ class _IncidentFormScreenState extends ConsumerState<IncidentFormScreen> {
   @override
   Widget build(BuildContext context) {
     final incidentState = ref.watch(incidentControllerProvider);
-    final apartmentsAsync = ref.watch(getAllApartmentsProvider);
+    final apartmentsAsync = ref.watch(getCurrentUserApartmentsProvider);
     
     return Scaffold(
       appBar: AppBar(title: const Text('Reportar Incidente')),
@@ -238,13 +239,54 @@ class _IncidentFormScreenState extends ConsumerState<IncidentFormScreen> {
                     data: (apartments) {
                       if (apartments.isEmpty) {
                         return Container(
-                          height: 60,
+                          constraints: const BoxConstraints(minHeight: 140),
                           decoration: BoxDecoration(
-                            border: Border.all(color: Colors.grey),
+                            border: Border.all(color: Colors.orange),
                             borderRadius: BorderRadius.circular(8),
+                            color: Colors.orange.shade50,
                           ),
-                          child: const Center(
-                            child: Text('No hay apartamentos disponibles'),
+                          child: Padding(
+                            padding: const EdgeInsets.all(16.0),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(Icons.warning, color: Colors.orange, size: 24),
+                                const SizedBox(height: 8),
+                                const Text(
+                                  'No tienes apartamentos registrados',
+                                  style: TextStyle(
+                                    color: Colors.orange,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 14,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                                const SizedBox(height: 4),
+                                const Text(
+                                  'Debes añadir un apartamento primero',
+                                  style: TextStyle(
+                                    color: Colors.orange,
+                                    fontSize: 12,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                                const SizedBox(height: 12),
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: ElevatedButton.icon(
+                                    onPressed: () => context.push('/add-apartment'),
+                                    icon: const Icon(Icons.add, size: 16),
+                                    label: const Text('Añadir Apartamento'),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.orange,
+                                      foregroundColor: Colors.white,
+                                      padding: const EdgeInsets.symmetric(vertical: 12),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         );
                       }

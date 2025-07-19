@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:realstatemanager/presentation/widgets/widgets.dart';
-import 'package:realstatemanager/presentation/providers/auth_provider.dart';
 import 'package:realstatemanager/presentation/controllers/controllers.dart';
+import 'package:realstatemanager/presentation/providers/providers.dart';
 
 // Profile screen that allows users to view their profile
 // Provides a list of options for the user to configure the app
@@ -59,7 +59,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           },
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (error, stackTrace) => _buildErrorState(() {
-            ref.invalidate(getCurrentUserProvider);
+            ref.read(stateCleanupServiceProvider).cleanupAfterLogin(reason: 'profile screen error');
           }),
         ),
       ),
