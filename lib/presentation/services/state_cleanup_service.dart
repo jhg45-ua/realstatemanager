@@ -48,10 +48,7 @@ class StateCleanupService {
   // 
   // [clearControllers] - If true, also cleans the state of the controllers
   // [reason] - Reason for the cleanup for logging
-  Future<void> cleanupUserState({
-    bool clearControllers = true,
-    String reason = 'unknown',
-  }) async {
+  Future<void> cleanupUserState({bool clearControllers = true, String reason = 'unknown'}) async {
     _logger.info('=== CLEANUP USER STATE STARTED ===');
     _logger.info('Reason: $reason, Clear controllers: $clearControllers');
 
@@ -71,7 +68,7 @@ class StateCleanupService {
     }
   }
 
-    // Cleans only the providers related to the user's profile.
+  // Cleans only the providers related to the user's profile.
   // It is mainly used for profile updates.
   // 
   // [reason] - Reason for the cleanup for logging
