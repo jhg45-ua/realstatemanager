@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:realstatemanager/presentation/providers/storage_provider.dart';
 
+// Widget that displays a gallery of incident photos
 class IncidentPhotoGallery extends ConsumerWidget {
   final List<String> imageIds;
 
@@ -48,6 +49,7 @@ class IncidentPhotoGallery extends ConsumerWidget {
     );
   }
 
+  // Shows a full-screen image in a dialog
   void _showFullScreenImage(BuildContext context, WidgetRef ref, String imageId) {
     showDialog(
       context: context,
@@ -78,6 +80,7 @@ class IncidentPhotoGallery extends ConsumerWidget {
   }
 }
 
+// Widget that displays a thumbnail of an incident photo
 class _PhotoThumbnail extends ConsumerWidget {
   final String imageId;
   final VoidCallback onTap;
@@ -192,6 +195,7 @@ class _PhotoThumbnail extends ConsumerWidget {
   }
 }
 
+// Widget that displays a full-size image in a dialog
 class _FullSizePhoto extends ConsumerWidget {
   final String imageId;
 

@@ -8,11 +8,7 @@ class CustomAppbar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final List<Widget>? actions;
 
-  const CustomAppbar({
-    super.key, 
-    required this.title, 
-    this.actions
-  });
+  const CustomAppbar({super.key, required this.title, this.actions});
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +17,7 @@ class CustomAppbar extends StatelessWidget implements PreferredSizeWidget {
       actions: [
           // Default actions available in all screens
           IconButton(
-            onPressed: (){}, 
+            onPressed: null,
             icon: Icon(Icons.notifications_active_outlined), 
             tooltip: 'Notifications',
           ),
@@ -30,7 +26,11 @@ class CustomAppbar extends StatelessWidget implements PreferredSizeWidget {
             icon: Icon(Icons.settings), 
             tooltip: 'Settings',
           ),
-
+          IconButton(
+            onPressed: () => context.push('/add-apartment'),
+            icon: const Icon(Icons.apartment),
+            tooltip: 'Añadir Apartamento',
+          ),
           // Add any additional actions passed as parameter
           if (actions != null) ...actions!,
       ],

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+// Custom snackbar for the app
+// Shows a snackbar with a message and an action button
 void showCustomSnackbar(BuildContext context, String msg) {
     ScaffoldMessenger.of(context).clearSnackBars();
 

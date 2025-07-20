@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:realstatemanager/domain/models/models.dart';
 
+// Dialog that appears when a user is missing a user type
 class MissingUserTypeDialog extends StatelessWidget {
   const MissingUserTypeDialog({super.key});
 
+  // Shows the dialog
   static Future<UserType?> show(BuildContext context) {
     return showDialog<UserType>(
       context: context,
@@ -12,6 +14,7 @@ class MissingUserTypeDialog extends StatelessWidget {
     );
   }
 
+  // Builds the dialog
   @override
   Widget build(BuildContext context) {
     return AlertDialog(

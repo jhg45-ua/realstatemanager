@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Custom button widget that displays a loading indicator when processing
-/// Automatically disables the button and shows a spinner during loading states
+// Custom button widget that displays a loading indicator when processing
+// Automatically disables the button and shows a spinner during loading states
 class LoadingButton extends StatelessWidget {
   final VoidCallback? onPressed;    // Callback function when button is pressed
   final bool isLoading;             // Whether to show loading state
@@ -11,6 +11,7 @@ class LoadingButton extends StatelessWidget {
   final ButtonStyle? style;         // Custom button styling
   final double indicatorSize;       // Size of the loading indicator
 
+  // Constructor for the LoadingButton widget
   const LoadingButton({
     super.key,
     required this.onPressed,
@@ -22,6 +23,7 @@ class LoadingButton extends StatelessWidget {
     this.indicatorSize = 24.0,
   });
 
+  // Builds the LoadingButton widget
   @override
   Widget build(BuildContext context) {
     return ElevatedButton(

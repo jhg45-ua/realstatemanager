@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:realstatemanager/domain/models/models.dart';
 
-/// Diálogo reutilizable para seleccionar el tipo de usuario
+// Dialog that appears when a user is missing a user type
 class UserTypeSelectionDialog extends StatelessWidget {
   const UserTypeSelectionDialog({super.key});
 
+  // Shows the dialog
   static Future<UserType?> show(BuildContext context) {
     return showDialog<UserType>(
       context: context,
@@ -13,6 +14,7 @@ class UserTypeSelectionDialog extends StatelessWidget {
     );
   }
 
+  // Builds the dialog
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
@@ -41,7 +43,7 @@ class UserTypeSelectionDialog extends StatelessWidget {
               children: [
                 Icon(Icons.business),
                 SizedBox(width: 8),
-                Text('Empresa'),
+                Text('Empresa (WIP)'),
               ],
             ),
           ),
@@ -53,7 +55,7 @@ class UserTypeSelectionDialog extends StatelessWidget {
               children: [
                 Icon(Icons.build),
                 SizedBox(width: 8),
-                Text('Operario'),
+                Text('Operario (WIP)'),
               ],
             ),
           ),
